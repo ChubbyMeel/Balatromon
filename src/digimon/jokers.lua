@@ -75,6 +75,25 @@ function BM.register_digimon(def)
                 vars.colours = dynamic.colours
             end
 
+            if def.glitch then
+                local chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+                local rolls = {}
+                for i = 1, 60 do
+                    local str = ''
+                    for j = 1, 6 do
+                        local n = (i * (j * 7 + 11) + j * 13 + i * i) % #chars + 1
+                        str = str .. chars:sub(n, n)
+                    end
+                    rolls[i] = str
+                end
+                return {
+                    vars = vars,
+                    main_start = {
+                        {n = G.UIT.T, config = {text = ' +', colour = G.C.CHIPS, scale = 0.32}},
+                        {n = G.UIT.O, config = {object = DynaText({string = rolls, colours = {G.C.CHIPS}, pop_in_rate = 9999999, silent = true, random_element = true, pop_delay = 0.12, scale = 0.32, min_cycle_time = 0})}}
+                    }
+                }
+            end
             return {vars = vars}
         end,
 

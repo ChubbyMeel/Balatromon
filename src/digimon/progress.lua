@@ -25,7 +25,14 @@ local normal = {
     loogamon = {{'mult', 'mult'}}, loogarmon = {{'mult', 'mult'}},
     soloogarmon = {{'solo_xmult', 'xmult'}},
     helloogarmon = {{'hello_xmult', 'xmult'}},
-    fenrirloogamon = {{'solo_xmult', 'xmult'}, {'hello_xmult', 'xmult'}}
+    fenrirloogamon = {{'solo_xmult', 'xmult'}, {'hello_xmult', 'xmult'}},
+    bibimon = {{'chips', 'chips'}},
+    runnermon = {{'chips', 'chips'}}, pistmon = {{'chips', 'chips'}},
+    exermon = {{'chips', 'chips'}}, namakemon = {{'chips', 'chips'}},
+    footmon = {{'xchips', 'xchips'}},
+    archillesmon = {{'chips', 'chips'}, {'xchips', 'xchips'}},
+    climbmon = {{'xmult', 'xmult'}}, shivamon = {{'xmult', 'xmult'}},
+    fenrirloogamon_takemikazuchi = {{'emult', 'emult'}, {'echips', 'echips'}}
 }
 
 local xforms = {

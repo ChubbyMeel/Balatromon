@@ -1047,7 +1047,7 @@ H.angewomon = function(card,context)
 end
 H.magnadramon = function(card,context)
     local inherited = H.angewomon(card, context)
-    if context.individual and context.cardarea==G.play and BM.has_enhancement(context.other_card,'m_glass') and SMODS.pseudorandom_probability(card,'magnadramon',1,2) then return {xmult=3} end
+    if context.individual and context.cardarea==G.play and BM.has_enhancement(context.other_card,'m_glass') and (BM.shivamon_guarantees(context.other_card) or SMODS.pseudorandom_probability(card,'magnadramon',1,2)) then return {xmult=3} end
     return inherited
 end
 H.pagumon = boss_negative_tarot('c_chariot',2)
