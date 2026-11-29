@@ -705,12 +705,17 @@ function BM.add_digivice_requirement_tooltip(info_queue)
     }
 end
 
+local poromon_line = {
+    hawkmon = true, biyomon = true, birdramon = true,
+    aquilamon = true, halsemon = true, garudamon = true,
+    parrotmon = true, hippogryphonmon = true,
+    phoenixmon = true, valkyrimon = true,
+}
+
 function BM.has_passive_deck_effect(slug)
     return slug == 'pururumon'
         or slug == 'poromon'
-        or slug == 'hawkmon'
-        or slug == 'aquilamon'
-        or slug == 'halsemon'
+        or poromon_line[slug]
         or slug == 'herculeskabuterimon'
 end
 
@@ -724,30 +729,13 @@ function BM.apply_passive_deck_effect(card, slug)
 
     e._bm_passive_applied = true
     e._bm_passive_removed = nil
-    e._bm_passive_slug = slug
+    e._bm_passive_slug = poromon_line[slug] and 'poromon' or slug
 
     if slug == 'pururumon' then
-        G.GAME.round_resets.hands = G.GAME.round_resets.hands + 1
+        G.hand:change_size(1)
 
-    elseif slug == 'poromon' then
+    elseif slug == 'poromon' or poromon_line[slug] then
         SMODS.change_discard_limit(1)
-
-    elseif slug == 'hawkmon' then
-        SMODS.change_discard_limit(1)
-        e.hawk_hand_size = e.hawk_hand_size or 0
-        local gained = e.hawk_hand_size or 0
-        if gained ~= 0 then
-            G.hand:change_size(-gained)
-            e.hawk_hand_size = 0
-        end
-
-    elseif slug == 'aquilamon' then
-        G.hand:change_size(2)
-        G.GAME.round_resets.hands = G.GAME.round_resets.hands - 1
-
-    elseif slug == 'halsemon' then
-        G.GAME.round_resets.discards = G.GAME.round_resets.discards + 3
-        G.hand:change_size(-1)
 
     elseif slug == 'herculeskabuterimon' then
         e.hercules_spectral_rate =
@@ -767,7 +755,7 @@ function BM.remove_passive_deck_effect(card, slug)
     local applied_slug = e._bm_passive_slug or slug
 
     if applied_slug == 'pururumon' then
-        G.GAME.round_resets.hands = G.GAME.round_resets.hands - 1
+        G.hand:change_size(-1)
 
     elseif applied_slug == 'poromon' then
         SMODS.change_discard_limit(-1)
@@ -3147,6 +3135,8 @@ function BM.on_add(card, slug)
 
     if BM.has_passive_deck_effect(slug) then
         BM.apply_passive_deck_effect(card, slug)
+    elseif card.ability.extra._bm_passive_slug then
+        BM.remove_passive_deck_effect(card, slug)
     end
 
     if slug == 'digitamamon' then
@@ -3196,7 +3186,7 @@ function BM.on_add(card, slug)
 end
 
 function BM.on_remove(card, slug)
-    if BM.has_passive_deck_effect(slug) then
+    if BM.has_passive_deck_effect(slug) or card.ability.extra._bm_passive_slug then
         BM.remove_passive_deck_effect(card, slug)
     end
 

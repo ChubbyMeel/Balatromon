@@ -91,7 +91,7 @@ BM.register_digimon({
     slug = 'flarerizamon',
     name = 'Flarerizamon',
     stage = 'Champion',
-    evolves_to = 'Lavogaritamon',
+    evolves_to = '-',
     pos = {x = 7, y = 18},
     digimon_tooltips = {
         'solarmon',
@@ -134,9 +134,9 @@ BM.register_digimon({
     evolves_to = 'HippoGryphonmon',
     pos = {x = 9, y = 18},
     text = {
-        'Each {C:planet}Planet{} card held in your',
-        'consumable slots gives {X:mult,C:white}X1.2{} Mult',
+        'Each played {C:attention}Wild Card{} draws',
+        'an additional random card from the deck',
     },
-    effect = 'Each Planet card held in consumable slots gives X1.2 Mult'
+    effect = 'Each played Wild Card draws an additional random card from the deck'
 })
 

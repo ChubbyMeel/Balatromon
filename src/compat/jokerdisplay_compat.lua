@@ -736,36 +736,34 @@ SPECIAL.saberleomon = function(card, e, scoring, out)
     out.xchips = e._saberleomon_release or 1
 end
 
+local function jd_signal(c)
+    return has_enhancement(c, 'm_' .. BM.PREFIX .. '_signal')
+end
+
 SPECIAL.birdramon = function(card, e, scoring, out)
-    out.mult = 4 * matching(scoring, suit(e.target_suit))
+    out.xmult = e.xmult or 1
 end
-
-SPECIAL.parrotmon = function(card, e, scoring, out)
-    out.xmult = boost(scoring, suit(e.target_suit), 1.5)
+SPECIAL.garudamon = SPECIAL.birdramon
+SPECIAL.phoenixmon = SPECIAL.birdramon
+SPECIAL.grizzlymon = function(card, e, scoring, out)
+    out.xchips = e.xchips or 1
+    SPECIAL.bearmon(card, e, scoring, out)
 end
-
-SPECIAL.hippogryphonmon = function(card, e, scoring, out)
-    out.xmult = boost(scoring, function(c)
-        return card_matches_target(c, e.target_rank, e.target_suit)
-    end, 2)
-end
-
-SPECIAL.valkyrimon = function(card, e, scoring, out)
-    out.xmult = boost(scoring, function(c)
-        return card_has_rank(c, 13) or card_has_rank(c, 12)
-    end, 2)
-end
-
-SPECIAL.garudamon = function(card, e, scoring, out)
-    if e.mode == 2 then
-        out.chips = 50 * matching(scoring, suit('Spades'))
-    elseif e.mode == 3 then
-        out.mult = 7 * matching(scoring, suit('Clubs'))
-    elseif e.mode == 4 then
-        out.dollars = matching(scoring, suit('Diamonds'))
+SPECIAL.greatgrizzlymon = SPECIAL.grizzlymon
+SPECIAL.callismon = SPECIAL.grizzlymon
+SPECIAL.aquilamon = function(card, e, scoring, out)
+    local n = 0
+    for _, c in ipairs(G.hand and G.hand.cards or {}) do
+        if jd_signal(c) then n = n + 1 end
+    end
+    out.mult = 0
+    for _, c in ipairs(scoring) do
+        if jd_signal(c) then out.mult = out.mult + 4 * math.max(0, n - 1) end
     end
 end
-
+SPECIAL.valkyrimon = function(card, e, scoring, out)
+    out.xmult = boost(scoring, jd_signal, 2)
+end
 SPECIAL.yukimibotamon = function(card, e, scoring, out)
     out.chips = 30 * matching(scoring, function(c)
         return has_enhancement(c, 'm_glass')
@@ -921,25 +919,17 @@ SPECIAL.gargomon = function(card, e, scoring, out)
 end
 
 SPECIAL.aoibotamamon = function(card, e, scoring, out)
-    out.mult = 3 * count_cards(
-        scoring,
-        function(c)
-            return card_has_suit(c, 'Hearts')
-                or card_has_suit(c, 'Spades')
-        end,
-        false
-    )
+    local ranks = {}
+    for _, c in ipairs(G.hand and G.hand.highlighted or scoring) do
+        local rank = rank_of(c)
+        if rank then ranks[rank] = true end
+    end
+    out.mult = 0
+    for _ in pairs(ranks) do out.mult = out.mult + 1 end
 end
-
 SPECIAL.wanyamon = function(card, e, scoring, out)
-    out.mult = 3 * count_cards(
-        scoring,
-        function(c)
-            return card_has_suit(c, 'Diamonds')
-                or card_has_suit(c, 'Clubs')
-        end,
-        false
-    )
+    SPECIAL.aoibotamamon(card, e, scoring, out)
+    out.mult = out.mult * 2
 end
 
 SPECIAL.bearmon = function(card, e, scoring, out)
@@ -979,8 +969,6 @@ SPECIAL.bearmon = function(card, e, scoring, out)
     out.mult = total
 end
 
-SPECIAL.greatgrizzlymon = SPECIAL.bearmon
-SPECIAL.callismon = SPECIAL.bearmon
 
 SPECIAL.taomon = function(card, e, scoring, out)
     out.xmult = BM.cash_mult(15)
@@ -1826,6 +1814,22 @@ local function joker_triggers(card)
         and JD.calculate_joker_triggers(card)
         or 1
 end
+
+RETRIGGER.parrotmon = function(c, hand, held, joker)
+    return not held and jd_signal(c) and 2 * joker_triggers(joker) or 0
+end
+RETRIGGER.greatgrizzlymon = function(c, hand, held, joker)
+    if held or not hand then return 0 end
+    local rank = rank_of(c)
+    if not rank then return 0 end
+    for _, other in ipairs(hand) do
+        if rank_of(other) == rank then
+            return c == other and joker_triggers(joker) or 0
+        end
+    end
+    return 0
+end
+RETRIGGER.callismon = RETRIGGER.greatgrizzlymon
 
 RETRIGGER.chibomon = function(
     playing_card,
