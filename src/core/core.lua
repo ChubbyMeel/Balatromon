@@ -1505,7 +1505,7 @@ function BM.has_room(area)
 end
 
 function BM.get_rank(card)
-    if not card then return nil end
+    if not card or SMODS.has_no_rank(card) then return nil end
     if card.get_id then return card:get_id() end
     return nil
 end
@@ -2022,8 +2022,8 @@ end
 function BM.highest_card(cards, only_unenhanced)
     local best, best_rank = nil, -math.huge
     for _, c in ipairs(cards or {}) do
-        local r = BM.get_rank(c) or -1
-        if r > best_rank and (not only_unenhanced or BM.is_unenhanced(c)) then
+        local r = BM.get_rank(c)
+        if r and r > best_rank and (not only_unenhanced or BM.is_unenhanced(c)) then
             best, best_rank = c, r
         end
     end

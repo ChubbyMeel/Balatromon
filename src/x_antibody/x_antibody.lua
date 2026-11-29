@@ -144,9 +144,9 @@ local function x_highest_card(cards)
     local best_value = -math.huge
 
     for _, played in ipairs(cards or {}) do
-        local value = played:get_id() or 0
+        local value = BM.get_rank(played)
 
-        if value > best_value then
+        if value and value > best_value then
             best = played
             best_value = value
         end
