@@ -425,7 +425,7 @@ H.hisyaryumon = function(card, context)
         end
         local count = held_consumables(non_negative)
         if count > 0 then
-            e.xmult = e.xmult * (1.4 ^ count)
+            e.xmult = e.xmult + 0.4 * count
             return {message = 'X' .. string.format('%.2f', e.xmult) .. ' Mult', colour = G.C.MULT}
         end
     end
@@ -446,7 +446,7 @@ H.ouryumon = function(card, context)
         end
         local count = held_consumables(non_negative)
         if count > 0 then
-            e.emult = e.emult * (1.04 ^ count)
+            e.emult = e.emult + 0.04 * count
             return {message = '^' .. string.format('%.2f', e.emult) .. ' Mult', colour = G.C.MULT}
         end
     end
@@ -584,4 +584,109 @@ function BM.on_x_antibody_seen(area, card)
             end
         end
     end
+end
+
+local loog_rolls = {
+    fusamon = {2, 3},
+    bowmon = {3, 4, 5},
+    loogamon = {6, 7, 8, 9, 10}
+}
+
+local function loog_roll(card, slug)
+    return BM.random_element(loog_rolls[slug], slug .. '_' .. tostring(card.sort_id or 0))
+end
+
+local function loog_used(context, sets)
+    return context.using_consumeable and context.consumeable
+        and sets[context.consumeable.config.center.set]
+        and not context.blueprint and not context.retrigger_joker
+end
+
+local function loog_boss_reset(context)
+    return context.blind_defeated and BM.is_boss()
+        and not context.blueprint and not context.retrigger_joker
+end
+
+H.fusamon = function(card, context)
+    local e = card.ability.extra
+    if loog_used(context, {Tarot = true}) then
+        local n = loog_roll(card, 'fusamon')
+        e.mult = (e.mult or 0) + n
+        return {message = '+' .. n .. ' Mult', colour = G.C.MULT}
+    end
+    if context.end_of_round and context.main_eval and not context.blueprint and not context.retrigger_joker then
+        e.mult = 0
+    end
+    if context.joker_main then return {mult = e.mult or 0} end
+end
+
+H.bowmon = function(card, context)
+    local e = card.ability.extra
+    if loog_used(context, {Tarot = true, DigiItem = true}) then
+        local n = loog_roll(card, 'bowmon')
+        e.mult = (e.mult or 0) + n
+        return {message = '+' .. n .. ' Mult', colour = G.C.MULT}
+    end
+    if context.end_of_round and context.main_eval and not context.blueprint and not context.retrigger_joker then
+        e.rounds = (e.rounds or 0) + 1
+        if e.rounds >= 2 then
+            e.mult = 0
+            e.rounds = 0
+        end
+    end
+    if context.joker_main then return {mult = e.mult or 0} end
+end
+
+H.loogamon = function(card, context)
+    local e = card.ability.extra
+    if context.using_consumeable and not context.blueprint and not context.retrigger_joker then
+        local n = loog_roll(card, 'loogamon')
+        e.mult = (e.mult or 0) + n
+        return {message = '+' .. n .. ' Mult', colour = G.C.MULT}
+    end
+    if loog_boss_reset(context) then e.mult = 0 end
+    if context.joker_main then return {mult = e.mult or 0} end
+end
+
+H.loogarmon = function(card, context)
+    local e = card.ability.extra
+    if context.selling_card and context.card and context.card.area == G.consumeables
+        and not context.blueprint and not context.retrigger_joker then
+        e.mult = (e.mult or 0) + 20
+        return {message = '+20 Mult', colour = G.C.MULT}
+    end
+    if context.end_of_round and context.main_eval and not context.blueprint and not context.retrigger_joker then
+        e.mult = 0
+    end
+    if context.joker_main then return {mult = e.mult or 0} end
+end
+
+H.soloogarmon = function(card, context)
+    local e = card.ability.extra
+    if context.using_consumeable and not context.blueprint and not context.retrigger_joker then
+        e.solo_xmult = (e.solo_xmult or 1) + 0.25
+        return {message = 'XMult Up!', colour = G.C.MULT}
+    end
+    if loog_boss_reset(context) then e.solo_xmult = 1 end
+    if context.joker_main then return {xmult = e.solo_xmult or 1} end
+end
+
+H.helloogarmon = function(card, context)
+    local e = card.ability.extra
+    if context.selling_card and not context.blueprint and not context.retrigger_joker then
+        e.hello_xmult = (e.hello_xmult or 1) + 0.75
+        return {message = 'XMult Up!', colour = G.C.MULT}
+    end
+    if loog_boss_reset(context) then e.hello_xmult = 1 end
+    if context.joker_main then return {xmult = e.hello_xmult or 1} end
+end
+
+H.fenrirloogamon = function(card, context)
+    local solo = H.soloogarmon(card, context)
+    local hello = H.helloogarmon(card, context)
+    if context.joker_main then
+        local e = card.ability.extra
+        return {xmult = (e.solo_xmult or 1) * (e.hello_xmult or 1)}
+    end
+    return solo or hello
 end

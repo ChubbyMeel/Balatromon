@@ -1225,6 +1225,26 @@ SPECIAL.alphamon_ouryuken = function(card, e, scoring, out)
     out.emult_chips = 1.05 ^ consumables()
 end
 
+SPECIAL.fusamon = function(card, e, scoring, out)
+    out.mult = e.mult or 0
+end
+
+SPECIAL.bowmon = SPECIAL.fusamon
+SPECIAL.loogamon = SPECIAL.fusamon
+SPECIAL.loogarmon = SPECIAL.fusamon
+
+SPECIAL.soloogarmon = function(card, e, scoring, out)
+    out.xmult = e.solo_xmult or 1
+end
+
+SPECIAL.helloogarmon = function(card, e, scoring, out)
+    out.xmult = e.hello_xmult or 1
+end
+
+SPECIAL.fenrirloogamon = function(card, e, scoring, out)
+    out.xmult = (e.solo_xmult or 1) * (e.hello_xmult or 1)
+end
+
 SPECIAL.fufumon = function(card, e, scoring, out)
     out.mult = 2 * consumables(function(c)
         local center = c.config and c.config.center

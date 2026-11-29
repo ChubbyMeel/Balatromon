@@ -76,15 +76,15 @@ BM.register_digimon({
     natural_x = true,
     extra = {xmult = 1},
     text = {
-        "At end of round, multiply this Joker's {X:mult,C:white}XMult{}",
-        'by {X:mult,C:white}X1.4{} for each non-{C:dark_edition}Negative{} consumable held',
+        'At end of round, gain {X:mult,C:white}X0.4{} Mult for each',
+        'non-{C:dark_edition}Negative{} consumable held',
         'Resets to {X:mult,C:white}X1{} if consumable slots are empty',
         '{C:inactive}(Currently {X:mult,C:white}X#4#{} {C:inactive}Mult){}'
     },
     dynamic_vars = function(card, e)
         return {string.format('%.2f', e.xmult or 1)}
     end,
-    effect = 'Gain X1.4 Mult for every non-Negative consumable held at end of round. Reset if consumable slots are empty'
+    effect = 'Gain X0.4 Mult for every non-Negative consumable held at end of round. Reset if consumable slots are empty'
 })
 
 BM.register_digimon({
@@ -97,13 +97,13 @@ BM.register_digimon({
     natural_x = true,
     extra = {emult = 1},
     text = {
-        "At end of round, multiply this Joker's {C:attention}^Mult{}",
-        'by {C:attention}^1.04{} for each non-{C:dark_edition}Negative{} consumable held',
+        'At end of round, gain {C:attention}^0.04{} Mult for each',
+        'non-{C:dark_edition}Negative{} consumable held',
         'Resets to {C:attention}^1{} if consumable slots are empty',
         '{C:inactive}(Currently {C:attention}^#4#{} {C:inactive}Mult){}'
     },
     dynamic_vars = function(card, e)
         return {string.format('%.2f', e.emult or 1)}
     end,
-    effect = 'Gain ^1.04 Mult for every non-Negative consumable held at end of round. Reset if consumable slots are empty'
+    effect = 'Gain ^0.04 Mult for every non-Negative consumable held at end of round. Reset if consumable slots are empty'
 })
