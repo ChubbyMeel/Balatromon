@@ -1166,6 +1166,7 @@ function BM.apply_x_antibody(card)
 
     card.ability.extra = card.ability.extra or {}
 
+    BM.start_x_progress(card)
     card.ability.extra.x_antibody_rounds = BM.X_ANTIBODY_ROUNDS
 
     card:add_sticker(x_sticker_key(), true)
@@ -1227,6 +1228,8 @@ function BM.remove_x_antibody(card)
     if not card or card.REMOVED or BM.is_natural_x(card) then
         return false
     end
+
+    BM.end_x_progress(card)
 
     G.E_MANAGER:add_event(Event({
         trigger = 'after',
