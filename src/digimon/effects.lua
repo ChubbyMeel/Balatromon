@@ -1390,98 +1390,111 @@ H.hiandromon = function(card,context)
     if context.discard and BM.card_has_suit(context.other_card,e.target_suit) and not context.blueprint then e.suit_count=e.suit_count+1; if e.suit_count>=7 then local n=math.floor(e.suit_count/7); e.suit_count=e.suit_count%7; e.xmult=e.xmult+n; return {message='XMult Up!'} end end
     if context.joker_main then return {xmult=e.xmult} end
 end
+local function signal_card(c)
+    return BM.has_enhancement(c, 'm_' .. BM.PREFIX .. '_signal')
+end
+
+local function drawn_cards(context)
+    return context.hand_drawn or context.other_drawn
+end
+
+local function signal_gains(card, context, amount, rank)
+    local e = card.ability.extra
+    local drawn = drawn_cards(context)
+    if drawn and context.main_eval and not context.blueprint and not context.retrigger_joker then
+        local n = 0
+        for _, c in ipairs(drawn) do
+            if signal_card(c) or (rank and BM.card_has_rank(c, rank)) then n = n + 1 end
+        end
+        if n > 0 then
+            e.xmult = (e.xmult or 1) + amount * n
+            return {message = 'XMult Up!', colour = G.C.MULT}
+        end
+    end
+    if context.joker_main then return {xmult = e.xmult or 1} end
+end
+
 H.pururumon = function() end
 H.poromon = function() end
 H.hawkmon = function(card, context)
-    local e = card.ability.extra
-    e.hawk_hand_size = e.hawk_hand_size or 0
-
-    if context.pre_discard
-    and context.main_eval
-    and not context.blueprint
-    and BM.get_poker_hand_name(G.hand.highlighted) == 'Flush' then
-        e.hawk_hand_size = e.hawk_hand_size + 1
-        G.hand:change_size(1)
-
-        return {
-            message = '+1 Hand Size'
-        }
-    end
-
-    if context.blind_defeated
-    and BM.is_boss()
-    and not context.blueprint
-    and e.hawk_hand_size > 0 then
-        G.hand:change_size(-e.hawk_hand_size)
-        e.hawk_hand_size = 0
+    if context.individual and context.cardarea == G.play and context.other_card
+    and not context.blueprint and not signal_card(context.other_card)
+    and SMODS.pseudorandom_probability(card, 'hawkmon_signal', 1, 10) then
+        BM.set_enhancement(context.other_card, 'm_' .. BM.PREFIX .. '_signal')
+        return {message = 'Signal!', colour = G.C.BLUE}
     end
 end
-H.biyomon = function(card,context)
-    if context.pre_discard and context.main_eval and not context.blueprint then
-        local h = BM.get_poker_hand_name(G.hand.highlighted)
-        if h == 'Four of a Kind' or h == 'Straight Flush' then ease_hands_played(2); return {message = '+2 Hands'} end
+H.biyomon = function(card, context)
+    local drawn = context.hand_drawn
+    if not (drawn and context.main_eval and not context.blueprint and not context.retrigger_joker) then return end
+    local ranks = {}
+    for _, c in ipairs(drawn) do
+        local rank = signal_card(c) and BM.get_rank(c)
+        if rank and next(ranks) and not ranks[rank] then
+            ease_hands_played(1)
+            return {message = '+1 Hand'}
+        end
+        if rank then ranks[rank] = true end
     end
 end
-H.birdramon = function(card,context)
-    local e=card.ability.extra; BM.ensure_target(card,'target_suit',BM.SUITS,'birdramon_suit')
-    if context.individual and context.cardarea==G.play and BM.card_has_suit(context.other_card,e.target_suit) then return {mult=4} end
-    if context.after and context.main_eval and not context.blueprint then BM.reroll_target(card,'target_suit',BM.SUITS,'birdramon_suit'); return BM.target_change_return(card,'Target: '..tostring(e.target_suit),(G.C.SUITS and G.C.SUITS[e.target_suit]) or G.C.FILTER) end
+H.birdramon = function(card, context)
+    return signal_gains(card, context, 0.01)
 end
-H.aquilamon = function() end
-H.halsemon = function() end
-H.garudamon = function(card,context)
-    local e=card.ability.extra; e.mode=e.mode or 1
-    local c=context.other_card
-    if context.individual and context.cardarea==G.play then
-        if e.mode==1 and BM.card_has_suit(c,'Hearts') and SMODS.pseudorandom_probability(card,'garudamon_bloodstone',1,2) then return {xmult=1.5}
-        elseif e.mode==2 and BM.card_has_suit(c,'Spades') then return {chips=50}
-        elseif e.mode==3 and BM.card_has_suit(c,'Clubs') then return {mult=7}
-        elseif e.mode==4 and BM.card_has_suit(c,'Diamonds') then return {dollars=1} end
+H.aquilamon = function(card, context)
+    if not (context.individual and context.cardarea == G.play and signal_card(context.other_card)) then return end
+    local n = 0
+    for _, c in ipairs(context.full_hand or {}) do
+        if c ~= context.other_card and signal_card(c) then n = n + 1 end
     end
-    if context.after and context.main_eval and not context.blueprint then e.mode=e.mode%4+1; card:juice_up(0.8,0.5); return {message='Changed: '..({'Bloodstone','Arrowhead','Onyx Agate','Rough Gem'})[e.mode], colour=G.C.ATTENTION} end
+    for _, c in ipairs(G.hand and G.hand.cards or {}) do
+        if signal_card(c) then n = n + 1 end
+    end
+    if n > 0 then return {mult = 4 * n} end
 end
-H.parrotmon = function(card,context)
-    local e=card.ability.extra; BM.ensure_target(card,'target_suit',BM.SUITS,'parrot_suit')
-    if context.individual and context.cardarea==G.play and BM.card_has_suit(context.other_card,e.target_suit) then return {xmult=1.5} end
-    if context.end_of_round and context.main_eval and not context.blueprint then BM.reroll_target(card,'target_suit',BM.SUITS,'parrot_suit'); return BM.target_change_return(card,'Target: '..tostring(e.target_suit),(G.C.SUITS and G.C.SUITS[e.target_suit]) or G.C.FILTER) end
+H.halsemon = function(card, context)
+    if context.discard and signal_card(context.other_card) and not context.blueprint and not context.retrigger_joker then
+        ease_discard(1)
+        return {message = '+1 Discard'}
+    end
 end
-H.hippogryphonmon = function(card,context)
-    local e=card.ability.extra; e.target_rank,e.target_suit=BM.ensure_shared_card_target('hippogryphonmon_card','hippo_card')
-    if context.end_of_round and context.main_eval and not context.blueprint then e.target_rank,e.target_suit=BM.reroll_shared_card_target('hippogryphonmon_card','hippo_card'); return BM.target_change_return(card,'Target: '..BM.rank_name(e.target_rank)..' of '..tostring(e.target_suit),G.C.ATTENTION) end
-    if context.individual and context.cardarea==G.play and BM.card_matches_target(context.other_card,e.target_rank,e.target_suit) then return {xmult=2} end
+H.garudamon = function(card, context)
+    return signal_gains(card, context, 0.2)
+end
+H.parrotmon = function(card, context)
+    if context.repetition and context.cardarea == G.play and signal_card(context.other_card) then
+        return {repetitions = 2}
+    end
+end
+H.hippogryphonmon = function(card, context)
+    if not (context.first_hand_drawn and context.main_eval and not context.blueprint and not context.retrigger_joker) then return end
+    local targets = {}
+    for _, c in ipairs(G.deck and G.deck.cards or {}) do
+        if signal_card(c) then targets[#targets + 1] = c end
+        if #targets == 2 then break end
+    end
+    if #targets == 0 then return end
+    local payout = 0
+    for i, c in ipairs(targets) do
+        payout = payout + (BM.get_rank(c) or 0)
+        draw_card(G.deck, G.hand, i * 100 / #targets, 'up', true, c)
+    end
+    if payout > 0 then ease_dollars(payout) end
+    return {message = 'Signal!'}
 end
 H.phoenixmon = function(card, context)
-    if context.selling_card
-    and context.card
-    and context.card.config
-    and context.card.config.center
-    and context.card.config.center.set == 'Joker' then
-        BM.last_sold_joker_key =
-            context.card.config.center.key
+    local e = card.ability.extra
+    local rank = BM.ensure_target(card, 'target_rank', BM.deck_ranks(), 'phoenix_rank')
+    if context.end_of_round and context.main_eval and not context.blueprint and not context.retrigger_joker then
+        BM.reroll_target(card, 'target_rank', BM.deck_ranks(), 'phoenix_rank')
+        return {message = 'Rank Changed!'}
     end
-
-    if context.blind_defeated
-    and BM.is_boss()
-    and BM.last_sold_joker_key
-    and not context.blueprint then
-
-        local c =
-            SMODS.add_card {
-                set = 'Joker',
-                area = G.jokers,
-                key = BM.last_sold_joker_key,
-                edition = 'e_negative',
-                key_append = 'phoenixmon_return'
-            }
-
-        if c then
-            return {
-                message = 'Returned!'
-            }
-        end
+    return signal_gains(card, context, 0.3, rank)
+end
+H.valkyrimon = function(card, context)
+    if context.individual and context.cardarea == G.play and signal_card(context.other_card) then
+        return {xmult = 2}
     end
 end
-H.valkyrimon = function(card,context) local played=context.other_card; if context.individual and context.cardarea==G.play and (BM.card_has_rank(played,13) or BM.card_has_rank(played,12)) then return {xmult=2} end end
 H.akatorimon = function(card,context)
     if context.end_of_round and context.main_eval and not context.blueprint then local pool={}; for _,c in ipairs(G.jokers.cards or {}) do if c~=card and BM.is_digimon(c) then pool[#pool+1]=c end end; for i=1,math.min(3,#pool) do local pick=BM.random_element(pool,'akatorimon'..i); BM.feed(pick,1); for j=#pool,1,-1 do if pool[j]==pick then table.remove(pool,j) break end end end; return {message='Fed!'} end
 end
@@ -3003,34 +3016,22 @@ H.dinobeemon = function(card, context)
     end
 end
 
-H.aoibotamamon = function(card, context)
-    if context.individual
-    and context.cardarea == G.play
-    and context.other_card
-    and not context.other_card.debuff
-    and (
-        BM.card_has_suit(context.other_card,'Hearts')
-        or BM.card_has_suit(context.other_card,'Spades')
-    ) then
-        return {
-            mult = 3
-        }
+local function played_ranks(context)
+    local ranks = {}
+    for _, c in ipairs(context.full_hand or context.scoring_hand or {}) do
+        local rank = not SMODS.has_no_rank(c) and BM.get_rank(c)
+        if rank then ranks[rank] = true end
     end
+    local n = 0
+    for _ in pairs(ranks) do n = n + 1 end
+    return n
 end
 
+H.aoibotamamon = function(card, context)
+    if context.joker_main then return {mult = played_ranks(context)} end
+end
 H.wanyamon = function(card, context)
-    if context.individual
-    and context.cardarea == G.play
-    and context.other_card
-    and not context.other_card.debuff
-    and (
-        BM.card_has_suit(context.other_card,'Diamonds')
-        or BM.card_has_suit(context.other_card,'Clubs')
-    ) then
-        return {
-            mult = 3
-        }
-    end
+    if context.joker_main then return {mult = 2 * played_ranks(context)} end
 end
 
 H.bearmon = function(card, context)
@@ -3098,86 +3099,43 @@ H.bearmon = function(card, context)
 end
 
 H.grizzlymon = function(card, context)
-    if not (
-        context.individual
-        and context.cardarea == G.play
-        and context.other_card
-        and not context.other_card.debuff
-        and BM.has_enhancement(
-            context.other_card,
-            'm_wild'
-        )
-    ) then
-        return
+    local e = card.ability.extra
+    local target = BM.ensure_target(card, 'target_sum', {4, 5, 6, 7, 8, 9, 10}, 'grizzly_sum')
+    if context.setting_blind and context.main_eval and not context.blueprint and not context.retrigger_joker then
+        BM.reroll_target(card, 'target_sum', {4, 5, 6, 7, 8, 9, 10}, 'grizzly_sum')
     end
-
-    local id = tostring(
-        context.other_card.playing_card
-        or context.other_card.sort_id
-        or 0
-    )
-
-    if not SMODS.pseudorandom_probability(
-        card,
-        'grizzlymon_wild_' .. id,
-        1,
-        2
-    ) then
-        return
+    if context.before and context.main_eval and not context.blueprint and not context.retrigger_joker then
+        local played = context.full_hand or {}
+        for i = 1, #played - 1 do
+            local a = not SMODS.has_no_rank(played[i]) and BM.get_rank(played[i])
+            if a then
+                for j = i + 1, #played do
+                    local b = not SMODS.has_no_rank(played[j]) and BM.get_rank(played[j])
+                    if b and a + b == target then
+                        e.xchips = (e.xchips or 1) + 0.5
+                        return {message = 'XChips Up!', colour = G.C.CHIPS}
+                    end
+                end
+            end
+        end
     end
-
-    local effect =
-        BM.random_element(
-            {
-                'bloodstone',
-                'arrowhead',
-                'onyx_agate',
-                'rough_gem'
-            },
-            'grizzlymon_effect_' .. id
-        )
-
-    if effect == 'bloodstone' then
-        return {
-            xmult = 1.5
-        }
-    elseif effect == 'arrowhead' then
-        return {
-            chips = 50
-        }
-    elseif effect == 'onyx_agate' then
-        return {
-            mult = 7
-        }
-    elseif effect == 'rough_gem' then
-        return {
-            dollars = 1
-        }
-    end
+    if context.joker_main then return {xchips = e.xchips or 1} end
+    return H.bearmon(card, context)
 end
 
 H.greatgrizzlymon = function(card, context)
-    local grizzly =
-        H.grizzlymon(
-            card,
-            context
-        )
-
-    local bear =
-        H.bearmon(
-            card,
-            context
-        )
-
-    if bear and bear.mult then
-        grizzly = grizzly or {}
-
-        grizzly.mult =
-            (grizzly.mult or 0)
-            + bear.mult
+    if context.repetition and context.cardarea == G.play and context.other_card then
+        local rank = not SMODS.has_no_rank(context.other_card) and BM.get_rank(context.other_card)
+        if rank then
+            for _, c in ipairs(context.scoring_hand or {}) do
+                if BM.get_rank(c) == rank then
+                    if c == context.other_card then return {repetitions = 1} end
+                    break
+                end
+            end
+        end
     end
-
-    return grizzly or bear
+    return H.grizzlymon(card, context)
 end
 
 local function bm_callismon_rescore(card, context)
@@ -3233,20 +3191,9 @@ local function bm_callismon_rescore(card, context)
 end
 
 H.callismon = function(card, context)
-    local inherited =
-        H.greatgrizzlymon(
-            card,
-            context
-        )
-
-    if inherited then
-        return inherited
-    end
-
-    return bm_callismon_rescore(
-        card,
-        context
-    )
+    local inherited = H.greatgrizzlymon(card, context)
+    if context.final_scoring_step then bm_callismon_rescore(card, context) end
+    return inherited
 end
 
 H.elecmon = function(card, context)
@@ -3596,24 +3543,23 @@ H.bluemeramon = function(card, context)
 end
 
 H.lavogaritamon = function(card, context)
-    if not context.joker_main then
-        return
+    if not (context.before and context.main_eval and not context.blueprint and not context.retrigger_joker) then return end
+    local n = 0
+    for _, c in ipairs(context.full_hand or {}) do
+        if BM.has_enhancement(c, 'm_wild') then n = n + 1 end
     end
-
-    for _, held in ipairs(
-        G.consumeables
-        and G.consumeables.cards
-        or {}
-    ) do
-        if is_planet_consumable(held) then
-            SMODS.calculate_effect(
-                {
-                    xmult = 1.2
-                },
-                held
-            )
+    if n == 0 then return end
+    local pool = {}
+    for _, c in ipairs(G.deck and G.deck.cards or {}) do pool[#pool + 1] = c end
+    n = math.min(n, #pool)
+    for i = 1, n do
+        local chosen = BM.random_element(pool, 'lavogaritamon_' .. tostring(card.sort_id or 0) .. '_' .. tostring(i))
+        for j, c in ipairs(pool) do
+            if c == chosen then table.remove(pool, j) break end
         end
+        draw_card(G.deck, G.hand, i * 100 / n, 'up', true, chosen)
     end
+    return {message = 'Draw ' .. n .. '!'}
 end
 
 H.omegamon = function(card, context)

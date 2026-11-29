@@ -7,10 +7,10 @@ BM.register_digimon({
     evolves_to = 'Wanyamon',
     pos = {x = 2, y = 17},
     text = {
-        'Each played {C:hearts}Heart{} and {C:spades}Spade{}',
-        'gives {C:mult}+3{} Mult when scored',
+        'Gives {C:mult}+1{} Mult for each distinct',
+        'rank played',
     },
-    effect = 'Each played Heart and Spade gives +3 Mult'
+    effect = 'Gives +1 Mult per distinct rank played'
 })
 
 BM.register_digimon({
@@ -20,10 +20,10 @@ BM.register_digimon({
     evolves_to = 'Bearmon',
     pos = {x = 3, y = 17},
     text = {
-        'Each played {C:diamonds}Diamond{} and {C:clubs}Club{}',
-        'gives {C:mult}+3{} Mult when scored',
+        'Gives {C:mult}+2{} Mult for each distinct',
+        'rank played',
     },
-    effect = 'Each played Diamond and Club gives +3 Mult'
+    effect = 'Gives +2 Mult per distinct rank played'
 })
 
 BM.register_digimon({
@@ -45,18 +45,19 @@ BM.register_digimon({
     stage = 'Champion',
     evolves_to = 'GreatGrizzlymon, LoaderLeomon',
     pos = {x = 5, y = 17},
-    joker_tooltips = {
-        'j_bloodstone',
-        'j_arrowhead',
-        'j_onyx_agate',
-        'j_rough_gem'
-    },
+    extra = {xchips = 1},
+    digimon_tooltips = {'bearmon'},
+    dynamic_vars = function(card, e)
+        local sum = card and BM.ensure_target(card, 'target_sum', {4, 5, 6, 7, 8, 9, 10}, 'grizzly_sum') or e.target_sum
+        return {sum or '?', e.xchips or 1}
+    end,
     text = {
-        'Scored {C:attention}Wild Cards{} have a {C:green}1 in 2{} chance',
-        'to activate {C:attention}Bloodstone{}, {C:attention}Arrowhead{},',
-        '{C:attention}Onyx Agate{}, or {C:attention}Rough Gem{} at random',
+        'If 2 played ranks add up to {C:attention}#4#{},',
+        'gain {X:chips,C:white}X0.5{} Chips',
+        '{C:inactive}(Currently {X:chips,C:white}X#5#{C:inactive} Chips){}',
+        'Also applies {C:attention}Bearmon{}',
     },
-    effect = 'Wild cards have a 1 in 2 chance to activate Bloodstone, Arrowhead, Onyx Agate, or Rough Gem at random'
+    effect = 'If two played ranks sum to a target (4-10), gain X0.5 Chips. Applies Bearmon'
 })
 
 BM.register_digimon({
@@ -65,21 +66,13 @@ BM.register_digimon({
     stage = 'Ultimate',
     evolves_to = 'Callismon',
     pos = {x = 6, y = 17},
-    digimon_tooltips = {
-        'grizzlymon',
-        'bearmon'
-    },
-    joker_tooltips = {
-        'j_bloodstone',
-        'j_arrowhead',
-        'j_onyx_agate',
-        'j_rough_gem'
-    },
+    extra = {xchips = 1},
+    digimon_tooltips = {'grizzlymon'},
     text = {
-        'Also applies {C:attention}Grizzlymon{} and',
-        '{C:attention}Bearmon{} effects',
+        'Retrigger the first scored card of each rank',
+        'Also applies {C:attention}Grizzlymon{}',
     },
-    effect = 'Applies Grizzlymon and Bearmon effects'
+    effect = 'Retrigger the first scored card of each rank; applies Grizzlymon'
 })
 
 BM.register_digimon({
@@ -88,23 +81,13 @@ BM.register_digimon({
     stage = 'Mega',
     evolves_to = '-',
     pos = {x = 7, y = 17},
-    digimon_tooltips = {
-        'greatgrizzlymon',
-        'grizzlymon',
-        'bearmon'
-    },
-    joker_tooltips = {
-        'j_bloodstone',
-        'j_arrowhead',
-        'j_onyx_agate',
-        'j_rough_gem'
-    },
+    extra = {xchips = 1},
+    digimon_tooltips = {'greatgrizzlymon'},
     text = {
-        'After the scoring hand finishes, rescore it repeatedly,',
-        'omitting the {C:attention}last card{} each time until',
-        'only {C:attention}1 card{} remains',
-        'Also applies {C:attention}GreatGrizzlymon{} effect',
+        'After scoring, rescore the hand repeatedly,',
+        'removing the last card each time until one remains',
+        'Also applies {C:attention}GreatGrizzlymon{}',
     },
-    effect = 'After the scoring hand finishes, repeatedly rescore it while omitting the last card until one remains; also applies GreatGrizzlymon'
+    effect = 'Rescore the hand repeatedly while omitting the last card; applies GreatGrizzlymon'
 })
 

@@ -1,4 +1,5 @@
 local BM = Balatromon
+assert(SMODS.load_file('src/digimon/progress.lua'))()
 
 
 BM.evolution_rules = {
@@ -628,12 +629,6 @@ BM.evolution_rules = {
 
     meramon = {
         bluemeramon = {
-            note = 'Standard route'
-        },
-    },
-
-    flarerizamon = {
-        lavogaritamon = {
             note = 'Standard route'
         },
     },
