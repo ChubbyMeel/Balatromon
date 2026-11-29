@@ -257,6 +257,13 @@ BM.digimon_attributes = {
     dorugoramon = 'Data',
     alphamon = 'Vaccine',
     alphamon_ouryuken = 'Vaccine',
+    fusamon = 'None',
+    bowmon = 'None',
+    loogamon = 'Virus',
+    loogarmon = 'Virus',
+    soloogarmon = 'Virus',
+    helloogarmon = 'Virus',
+    fenrirloogamon = 'Virus',
 }
 
 for slug, attribute in pairs(BM.digimon_attributes) do

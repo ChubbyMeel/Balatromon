@@ -142,3 +142,23 @@ BM.evolution_rules.grademon = {
 BM.evolution_rules.alphamon = {
     alphamon_ouryuken = {device = 'golden_digivice', note = 'Beyond route'}
 }
+
+BM.evolution_rules.fusamon = {
+    bowmon = {note = 'Standard route'}
+}
+BM.evolution_rules.bowmon = {
+    loogamon = {note = 'Standard route'}
+}
+BM.evolution_rules.loogamon = {
+    loogarmon = {note = 'Standard route'}
+}
+BM.evolution_rules.loogarmon = {
+    soloogarmon = {note = 'Standard route'},
+    helloogarmon = {note = 'Standard route'}
+}
+BM.evolution_rules.soloogarmon = {
+    fenrirloogamon = {note = 'Standard route'}
+}
+BM.evolution_rules.helloogarmon = {
+    fenrirloogamon = {note = 'Standard route'}
+}
