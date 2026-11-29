@@ -2033,8 +2033,10 @@ end
 function BM.lowest_card(cards)
     local best, best_rank = nil, math.huge
     for _, c in ipairs(cards or {}) do
-        local r = BM.get_rank(c) or math.huge
-        if r < best_rank then best, best_rank = c, r end
+        if not SMODS.has_no_rank(c) then
+            local r = BM.get_rank(c)
+            if r and r < best_rank then best, best_rank = c, r end
+        end
     end
     return best, best_rank
 end
