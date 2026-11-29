@@ -246,8 +246,8 @@ local tooltip_defs = {
         name = 'Virus Clip',
         text = {
             '{C:attention}#1#{}',
-            'Each modified playing card permanently gains',
-            '{C:mult}+#2#{} Mult and {C:chips}+#3#{} Chips',
+            'Each modified playing card permanently gives',
+            '{C:mult}+#2#{} Mult and {C:chips}+#3#{} Chips to this clip',
             '{C:inactive}(Stored +#4# Mult, +#5# Chips){}'
         }
     },
@@ -256,7 +256,7 @@ local tooltip_defs = {
         text = {
             '{C:attention}#1#{}',
             'Each modified playing card adds {C:mult}+#2#{} XMult',
-            'and {C:chips}+#3#{} XChips',
+            'and {C:chips}+#3#{} XChips to this clip',
             '{C:inactive}(Stored +#4# Mult, +#5# Chips){}',
             '{C:inactive}(Currently {X:mult,C:white}X#6#{C:inactive} Mult / {X:chips,C:white}X#7#{C:inactive} Chips){}'
         }

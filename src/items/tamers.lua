@@ -1,7 +1,6 @@
 local BM = Balatromon
 
 BM.TAMER_RATE = BM.TAMER_RATE or 0.003
-BM.TAMER_MATT_DENOMINATOR = BM.TAMER_MATT_DENOMINATOR or 4
 BM.TAMER_PRIMARY_COLOUR = BM.TAMER_PRIMARY_COLOUR or HEX('D8A3FF')
 BM.TAMER_SECONDARY_COLOUR = BM.TAMER_SECONDARY_COLOUR or HEX('6E4FB3')
 
@@ -442,49 +441,23 @@ local function tai_effect(
     end
 end
 
-local function matt_effect(
-    card,
-    context
-)
-    if context.discard
-    and context.other_card
-    and not context.retrigger_joker
-    and not context.other_card.edition
-    and SMODS.pseudorandom_probability(
-        card,
-        'balatromon_tamer_matt_'
-        .. tostring(
-            context.other_card.sort_id
-            or 0
-        ),
-        1,
-        BM.TAMER_MATT_DENOMINATOR
-    ) then
+local function matt_effect(card, context)
+    if context.pre_joker and not context.retrigger_joker then
+        local chips = SMODS.Scoring_Parameters and SMODS.Scoring_Parameters.chips
+        local mult_param = SMODS.Scoring_Parameters and SMODS.Scoring_Parameters.mult
+        local amount = ((chips and chips.current) or hand_chips) / 5
+        if amount == 0 then return end
 
-        local edition =
-            BM.random_element(
-                {
-                    'e_foil',
-                    'e_holo'
-                },
-                'balatromon_tamer_matt_edition_'
-                .. tostring(
-                    context.other_card.sort_id
-                    or 0
-                )
-            )
+        if chips and mult_param then
+            chips:modify(amount * -1)
+            mult_param:modify(amount)
+        else
+            hand_chips = mod_chips(hand_chips - amount)
+            mult = mod_mult(mult + amount)
+            update_hand_text({delay = 0}, {chips = hand_chips, mult = mult})
+        end
 
-        context.other_card:set_edition(
-            edition,
-            true
-        )
-
-        return {
-            message =
-                edition == 'e_foil'
-                and 'Foil!'
-                or 'Holographic!'
-        }
+        card_eval_status_text(card, 'extra', nil, nil, nil, {message = 'Converted!'})
     end
 end
 
@@ -577,30 +550,9 @@ local function izzy_effect(
     }
 end
 
-local function sora_effect(
-    card,
-    context
-)
-    if context.setting_blind
-    and context.main_eval
-    and not context.retrigger_joker then
-
-        ease_hands_played(4)
-
-        local discards =
-            G.GAME.current_round
-            .discards_left
-            or 0
-
-        if discards > 0 then
-            ease_discard(
-                -discards
-            )
-        end
-
-        return {
-            message = '+4 Hands'
-        }
+local function sora_effect(card, context)
+    if context.drawing_cards and not context.retrigger_joker then
+        return {cards_to_draw = context.amount + 2}
     end
 end
 
@@ -861,22 +813,10 @@ local TAMERS = {
         root = 'punimon',
         effect = matt_effect,
 
-        loc_vars = function(
-            self,
-            info_queue,
-            card
-        )
-            return {
-                vars = {
-                    BM.TAMER_MATT_DENOMINATOR
-                }
-            }
-        end,
-
         text = {
             {
-                'Each discarded card has a {C:green}1 in #1#{} chance',
-                'to become {C:attention}Foil{} or {C:attention}Holographic{}'
+                'After the final played card scores,',
+                'convert {C:attention}20%{} of {C:chips}Chips{} into {C:mult}Mult{}'
             },
             {
                 '{C:inactive}Passive:{} Retrigger all Digimon',
@@ -920,9 +860,8 @@ local TAMERS = {
 
         text = {
             {
-                'At the start of the round,',
-                'gain {C:blue}+4{} Hands and',
-                'lose {C:red}all Discards{}'
+                'Draw {C:attention}2{} additional cards',
+                'whenever cards are drawn to hand'
             },
             {
                 '{C:inactive}Passive:{} Retrigger all Digimon',
