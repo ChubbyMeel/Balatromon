@@ -828,18 +828,8 @@ SPECIAL.monochromon = function(card, e, scoring, out)
 end
 
 SPECIAL.gigadramon = function(card, e, scoring, out)
-    local lowest = nil
-
-    for _, held in ipairs(
-        G.hand and G.hand.cards or {}
-    ) do
-        local rank = rank_of(held)
-        if rank and (not lowest or rank < lowest) then
-            lowest = rank
-        end
-    end
-
-    out.mult = lowest and lowest * 3 or 0
+    local lowest, rank = BM.lowest_card(G.hand and G.hand.cards)
+    out.mult = lowest and not lowest.debuff and rank * 3 or 0
 end
 
 SPECIAL.mammothmon = function(card, e, scoring, out)

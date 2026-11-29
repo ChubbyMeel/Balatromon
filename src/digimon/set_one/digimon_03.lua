@@ -311,7 +311,7 @@ do
         balatromon_stage = stage, balatromon_evolves_to = 'Machinedramon, BlackWarGreymon',
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
-            local current = 0; if G.hand and G.hand.cards then local _,r=BM.lowest_card(G.hand.cards); if r and r<math.huge then current=r*3 end end
+            local current = 0; if G.hand and G.hand.cards then local c,r=BM.lowest_card(G.hand.cards); if c and not c.debuff then current=r*3 end end
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0,
 elements = {BM.care_bars(e, stage)},current}}
         end,

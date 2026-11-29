@@ -2035,7 +2035,7 @@ function BM.lowest_card(cards)
     for _, c in ipairs(cards or {}) do
         if not SMODS.has_no_rank(c) then
             local r = BM.get_rank(c)
-            if r and r < best_rank then best, best_rank = c, r end
+            if r and r <= best_rank then best, best_rank = c, r end
         end
     end
     return best, best_rank

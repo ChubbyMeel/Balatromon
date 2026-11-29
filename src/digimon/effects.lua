@@ -345,7 +345,15 @@ H.megadramon = function(card,context)
         return {message='Steel!'}
     end
 end
-H.gigadramon = function(card,context) if context.joker_main then local _,r=BM.lowest_card(G.hand.cards); if r and r<math.huge then return {mult=r*3} end end end
+H.gigadramon = function(card,context)
+    if context.individual and context.cardarea == G.hand and not context.end_of_round then
+        local lowest, rank = BM.lowest_card(G.hand.cards)
+        if lowest == context.other_card then
+            if lowest.debuff then return {message = localize('k_debuffed'), colour = G.C.RED} end
+            return {h_mult = rank * 3}
+        end
+    end
+end
 H.mammothmon = function(card,context) if context.joker_main and BM.all_four_suits(context.scoring_hand) then return {dollars=20,chips=50,xmult=2} end end
 H.triceramon = function(card,context)
     local e=card.ability.extra
