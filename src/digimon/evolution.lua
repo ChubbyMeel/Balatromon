@@ -1262,6 +1262,8 @@ function BM.perform_digivolution(card, option, device_key, opts)
         return true
     end
 
+    local saved_progress = BM.capture_digimon_progress(card, old_slug)
+
     local had_x_antibody =
         BM.has_x_antibody
         and BM.has_x_antibody(card)
@@ -1427,6 +1429,9 @@ function BM.perform_digivolution(card, option, device_key, opts)
     end
 
 
+    BM.restore_digimon_progress(card, option.slug, saved_progress,
+        had_x_antibody and BM.can_x_evolve_to(option.slug))
+
     card.ability.extra.bond = 0
     card.ability.extra._bond_shaking = nil
 
@@ -1465,6 +1470,9 @@ function BM.perform_digivolution(card, option, device_key, opts)
                 return true
             end
         }))
+    elseif x_antibody_rounds > 0 then
+        card:remove_sticker(BM.PREFIX .. '_x_antibody')
+        card.ability[BM.PREFIX .. '_x_antibody'] = nil
     end
 
     G.E_MANAGER:add_event(Event({
@@ -1812,6 +1820,9 @@ function BM.dedigivolve_one_stage(card)
 
     local old_extra =
         card.ability.extra
+    local saved_progress = BM.capture_digimon_progress(card, old_slug)
+    local had_x = BM.has_x_antibody(card) and not BM.is_natural_x(card)
+    local x_rounds = had_x and BM.get_x_antibody_rounds(card) or 0
 
     local history =
         copy_evolution_history(
@@ -1899,6 +1910,15 @@ function BM.dedigivolve_one_stage(card)
 
     card.ability.extra.previous_form_value =
         nil
+
+    local keep_x = had_x and BM.can_x_evolve_to(previous_slug)
+    BM.restore_digimon_progress(card, previous_slug, saved_progress, keep_x)
+    if keep_x then
+        BM.restore_x_antibody(card, x_rounds)
+    elseif had_x then
+        card:remove_sticker(BM.PREFIX .. '_x_antibody')
+        BM.restore_normal_digimon_sprite(card)
+    end
 
     if BM.on_add then
         BM.on_add(
