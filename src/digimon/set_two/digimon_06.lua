@@ -143,3 +143,24 @@ BM.register_digimon({
     },
     effect = 'Apply Soloogarmon and Helloogarmon'
 })
+
+BM.register_digimon({
+    slug = 'fenrirloogamon_takemikazuchi',
+    name = 'FenrirLoogamon Takemikazuchi',
+    stage = 'Beyond',
+    evolves_to = '-',
+    atlas = atlas,
+    pos = {x = 6, y = 6},
+    natural_x = true,
+    extra = {emult = 1, echips = 1},
+    text = {
+        'Gain {C:mult}^0.15{} Mult when a consumable is used',
+        'Gain {C:chips}^0.1{} Chips when a consumable is sold',
+        'Resets every {C:attention}2{} Antes',
+        '{C:inactive}(Currently {C:mult}^#4#{} Mult, {C:chips}^#5#{} Chips){}'
+    },
+    dynamic_vars = function(card, e)
+        return {string.format('%.2f', e.emult or 1), string.format('%.2f', e.echips or 1)}
+    end,
+    effect = 'Gain ^0.15 Mult from consumable use and ^0.1 Chips from consumable sales, reset every 2 Antes'
+})

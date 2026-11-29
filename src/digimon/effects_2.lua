@@ -690,3 +690,251 @@ H.fenrirloogamon = function(card, context)
     end
     return solo or hello
 end
+
+local function pulse_hand(context)
+    local hand = context.scoring_name
+    return hand and G.GAME.hands[hand] and G.GAME.hands[hand].played or 0
+end
+
+local function pulse_straight(context)
+    return BM.contains_hand(context, 'Straight')
+end
+
+local function pulse_low(cards)
+    local low
+    for _, played in ipairs(cards or {}) do
+        if not SMODS.has_no_rank(played) then
+            local rank = BM.get_rank(played)
+            if rank and (not low or rank < low) then low = rank end
+        end
+    end
+    return low
+end
+
+local function pulse_spawn(full)
+    if not BM.has_room(G.jokers) then return end
+    local new = SMODS.add_card{set = 'Joker', key = BM.center_key('pulsemon'), area = G.jokers, key_append = 'pulsemon_reborn'}
+    if new then
+        new:add_sticker(BM.PREFIX .. '_fasting', true)
+        if full then new.ability.extra.bond = BM.get_bond_max(new) end
+    end
+end
+
+H.dokimon = function(card, context)
+    if context.joker_main then
+        local round = G.GAME.current_round or {}
+        local seed = 'dokimon_' .. tostring(card.sort_id or 0) .. '_' .. tostring(round.hands_played or 0)
+        local roll = pseudorandom(pseudoseed(seed), 4, 40)
+        return {chips = roll}
+    end
+end
+
+H.bibimon = function(card, context)
+    local e = card.ability.extra
+    if context.before and context.main_eval and not context.blueprint and not context.retrigger_joker and context.scoring_name == 'High Card' then
+        e.chips = (e.chips or 0) + 2 * #(context.scoring_hand or {})
+        return {message = 'Chips Up!', colour = G.C.CHIPS}
+    end
+    if context.joker_main then return {chips = e.chips or 0} end
+end
+
+H.pulsemon = function(card, context)
+    if context.joker_main then return {chips = 3 * pulse_hand(context)} end
+end
+
+H.runnermon = function(card, context)
+    local e = card.ability.extra
+    if context.before and context.main_eval and not context.blueprint and not context.retrigger_joker and pulse_straight(context) then
+        e.chips = (e.chips or 0) + 20
+        return {message = '+20 Chips', colour = G.C.CHIPS}
+    end
+    if context.joker_main then return {chips = e.chips or 0} end
+end
+
+H.bulkmon = function(card, context)
+    if context.joker_main then return {xchips = math.max(1, pulse_hand(context))} end
+end
+
+H.exermon = function(card, context)
+    local e = card.ability.extra
+    if context.before and context.main_eval and not context.blueprint and not context.retrigger_joker and context.scoring_name == 'Two Pair' then
+        e.chips = (e.chips or 0) + 13
+        return {message = '+13 Chips', colour = G.C.CHIPS}
+    end
+    if context.joker_main then return {chips = e.chips or 0} end
+end
+
+H.namakemon = function(card, context)
+    local e = card.ability.extra
+    if context.before and context.main_eval and not context.blueprint and not context.retrigger_joker and BM.contains_hand(context, 'Flush') then
+        e.chips = (e.chips or 0) + 10
+        return {message = '+10 Chips', colour = G.C.CHIPS}
+    end
+    if context.joker_main then return {chips = e.chips or 0} end
+end
+
+H.pistmon = function(card, context)
+    local e = card.ability.extra
+    if context.before and context.main_eval and not context.blueprint and not context.retrigger_joker and pulse_straight(context) then
+        local amount = (pulse_low(context.scoring_hand) or 0) > 8 and 42 or 21
+        e.chips = (e.chips or 0) + amount
+        return {message = '+' .. amount .. ' Chips', colour = G.C.CHIPS}
+    end
+    if context.joker_main then return {chips = e.chips or 0} end
+end
+
+H.footmon = function(card, context)
+    local e = card.ability.extra
+    if context.joker_main then
+        if not context.blueprint and pulse_low(G.hand and G.hand.cards) == 2 then
+            e.xchips = (e.xchips or 1) + 0.1
+        end
+        return {xchips = e.xchips or 1}
+    end
+end
+
+H.boutmon = function(card, context)
+    if context.joker_main then return {xchips = math.max(1, 2 * pulse_hand(context))} end
+end
+
+H.divemon = function(card, context)
+    if context.selling_self and not context.blueprint then
+        ease_ante(-2)
+        G.E_MANAGER:add_event(Event({trigger = 'after', delay = 0.1, func = function()
+            pulse_spawn(false)
+            return true
+        end}))
+    end
+end
+
+H.climbmon = function(card, context)
+    local e = card.ability.extra
+    if context.before and context.main_eval and not context.blueprint and not context.retrigger_joker and BM.contains_hand(context, 'Pair') then
+        e.xmult = (e.xmult or 1) + 0.1
+        return {message = 'XMult Up!', colour = G.C.MULT}
+    end
+    if context.joker_main then return {xmult = e.xmult or 1} end
+end
+
+H.tempomon = function(card, context)
+    local e = card.ability.extra
+    if context.before and context.main_eval and not context.blueprint and not context.retrigger_joker then e.triggers = 0 end
+    if context.individual and context.cardarea == G.play and not context.blueprint then
+        e.triggers = (e.triggers or 0) + 1
+    end
+    if context.joker_main then return {xchips = 1 + (e.triggers or 0) * 0.2} end
+end
+
+H.archillesmon = function(card, context)
+    local e = card.ability.extra
+    if context.before and context.main_eval and not context.blueprint and not context.retrigger_joker then
+        e.has_two = BM.contains_rank(context.full_hand or context.scoring_hand, 2)
+        if not e.has_two then return H.pistmon(card, context) end
+    end
+    if context.individual and context.cardarea == G.play and BM.card_has_rank(context.other_card, 2) and not context.blueprint then
+        e.xchips = (e.xchips or 1) + 0.2
+        return {message = 'XChips Up!', colour = G.C.CHIPS}
+    end
+    if context.joker_main then
+        if e.has_two then return {xchips = e.xchips or 1} end
+        return {chips = e.chips or 0}
+    end
+end
+
+H.shroudmon = function(card, context)
+    local e = card.ability.extra
+    if context.before and context.main_eval and not context.blueprint and not context.retrigger_joker then
+        e.plays = e.plays or {}
+        local hand = context.scoring_name
+        e.plays[hand] = (e.plays[hand] or 0) + 1
+    end
+    if context.joker_main then
+        local count = e.plays and e.plays[context.scoring_name] or 0
+        BM.echips(card, 1 + count * 0.05)
+    end
+    if context.end_of_round and context.main_eval and not context.blueprint and not context.retrigger_joker then e.plays = {} end
+end
+
+local function pulse_most(hand)
+    local count = G.GAME.hands[hand] and G.GAME.hands[hand].played or 0
+    for key, data in pairs(G.GAME.hands) do
+        if key ~= hand and (data.played or 0) > count then return false end
+    end
+    return true
+end
+
+H.kazuchimon = function(card, context)
+    local e = card.ability.extra
+    if context.before and context.main_eval and not context.blueprint and not context.retrigger_joker then
+        e.most = pulse_most(context.scoring_name)
+    end
+    if context.before and context.main_eval and e.most and not context.blueprint and not context.retrigger_joker then
+        for _, played in ipairs(context.full_hand or {}) do
+            played.ability.perma_x_chips = (played.ability.perma_x_chips or 1) + 1
+        end
+        return {message = 'XChips Up!', colour = G.C.CHIPS}
+    end
+    if context.joker_main and not e.most then return H.bulkmon(card, context) end
+end
+
+H.surfimon = function(card, context)
+    if context.selling_self and not context.blueprint then
+        ease_ante(-4)
+        G.E_MANAGER:add_event(Event({trigger = 'after', delay = 0.1, func = function()
+            pulse_spawn(true)
+            return true
+        end}))
+    end
+end
+
+function BM.shivamon_guarantees(played)
+    for _, joker in ipairs(G.jokers.cards) do
+        if BM.get_card_slug(joker) == 'shivamon' and BM.is_active_digimon(joker)
+            and joker.ability.extra.pairs and joker.ability.extra.pairs[played.playing_card] then
+            return true
+        end
+    end
+    return false
+end
+
+H.shivamon = function(card, context)
+    local e = card.ability.extra
+    if context.before and context.main_eval and not context.blueprint and not context.retrigger_joker then
+        e.pairs = {}
+        for _, pair in ipairs(context.poker_hands and context.poker_hands.Pair or {}) do
+            for _, played in ipairs(pair) do e.pairs[played.playing_card] = true end
+        end
+        if next(e.pairs) then
+            e.xmult = (e.xmult or 1) + 0.2
+            return {message = 'XMult Up!', colour = G.C.MULT}
+        end
+    end
+    if context.fix_probability and context.from_roll and context.trigger_obj then
+        local target = context.trigger_obj
+        if target.playing_card and e.pairs and e.pairs[target.playing_card] then
+            return {numerator = context.denominator}
+        end
+    end
+    if context.joker_main then return {xmult = e.xmult or 1} end
+end
+
+H.fenrirloogamon_takemikazuchi = function(card, context)
+    local e = card.ability.extra
+    local ante = G.GAME.round_resets.ante
+    if not e.ante then e.ante = ante end
+    if ante >= e.ante + 2 or ante < e.ante then
+        e.emult, e.echips, e.ante = 1, 1, ante
+    end
+    if context.using_consumeable and not context.blueprint and not context.retrigger_joker then
+        e.emult = (e.emult or 1) + 0.15
+        return {message = '^Mult Up!', colour = G.C.MULT}
+    end
+    if context.selling_card and context.card.area == G.consumeables and not context.blueprint and not context.retrigger_joker then
+        e.echips = (e.echips or 1) + 0.1
+        return {message = '^Chips Up!', colour = G.C.CHIPS}
+    end
+    if context.joker_main then
+        BM.emult(card, e.emult or 1)
+        BM.echips(card, e.echips or 1)
+    end
+end

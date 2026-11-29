@@ -1245,6 +1245,105 @@ SPECIAL.fenrirloogamon = function(card, e, scoring, out)
     out.xmult = (e.solo_xmult or 1) * (e.hello_xmult or 1)
 end
 
+local function pulse_count(hand)
+    return hand and G.GAME and G.GAME.hands and G.GAME.hands[hand]
+        and G.GAME.hands[hand].played or 0
+end
+
+local function pulse_low(cards)
+    local low
+    for _, played in ipairs(cards or {}) do
+        local rank = rank_of(played)
+        if rank and (not low or rank < low) then low = rank end
+    end
+    return low
+end
+
+SPECIAL.dokimon = function(card, e, scoring, out)
+    out.chips = 22
+end
+
+SPECIAL.bibimon = function(card, e, scoring, out)
+    out.chips = e.chips or 0
+    if JD.evaluate_hand() == 'High Card' then out.chips = out.chips + 2 * #scoring end
+end
+
+SPECIAL.pulsemon = function(card, e, scoring, out)
+    out.chips = 3 * pulse_count(JD.evaluate_hand())
+end
+
+SPECIAL.runnermon = function(card, e, scoring, out, hands)
+    out.chips = (e.chips or 0) + (hand_contains(hands, 'Straight') and 20 or 0)
+end
+
+SPECIAL.bulkmon = function(card, e, scoring, out)
+    out.xchips = math.max(1, pulse_count(JD.evaluate_hand()))
+end
+
+SPECIAL.exermon = function(card, e, scoring, out)
+    out.chips = (e.chips or 0) + (JD.evaluate_hand() == 'Two Pair' and 13 or 0)
+end
+
+SPECIAL.namakemon = function(card, e, scoring, out, hands)
+    out.chips = (e.chips or 0) + (hand_contains(hands, 'Flush') and 10 or 0)
+end
+
+SPECIAL.pistmon = function(card, e, scoring, out, hands)
+    local amount = (pulse_low(scoring) or 0) > 8 and 42 or 21
+    out.chips = (e.chips or 0) + (hand_contains(hands, 'Straight') and amount or 0)
+end
+
+SPECIAL.footmon = function(card, e, scoring, out)
+    local low = pulse_low(G.hand and G.hand.cards)
+    out.xchips = (e.xchips or 1) + (low == 2 and 0.1 or 0)
+end
+
+SPECIAL.boutmon = function(card, e, scoring, out)
+    out.xchips = math.max(1, 2 * pulse_count(JD.evaluate_hand()))
+end
+
+SPECIAL.climbmon = function(card, e, scoring, out, hands)
+    out.xmult = (e.xmult or 1) + (hand_contains(hands, 'Pair') and 0.1 or 0)
+end
+
+SPECIAL.tempomon = function(card, e, scoring, out)
+    out.xchips = 1 + 0.2 * count_cards(scoring, function() return true end, false)
+end
+
+SPECIAL.archillesmon = function(card, e, scoring, out, hands)
+    local twos = count_cards(scoring, function(c) return card_has_rank(c, 2) end, false)
+    if twos > 0 then
+        out.xchips = (e.xchips or 1) + twos * 0.2
+    else
+        SPECIAL.pistmon(card, e, scoring, out, hands)
+    end
+end
+
+SPECIAL.shroudmon = function(card, e, scoring, out)
+    local hand = JD.evaluate_hand()
+    out.emult_chips = 1 + 0.05 * ((e.plays and e.plays[hand] or 0) + 1)
+end
+
+SPECIAL.kazuchimon = function(card, e, scoring, out)
+    local hand = JD.evaluate_hand()
+    local n = pulse_count(hand)
+    for name, data in pairs(G.GAME.hands or {}) do
+        if name ~= hand and (data.played or 0) > n then
+            out.xchips = math.max(1, 2 * n)
+            return
+        end
+    end
+end
+
+SPECIAL.shivamon = function(card, e, scoring, out, hands)
+    out.xmult = (e.xmult or 1) + (hand_contains(hands, 'Pair') and 0.2 or 0)
+end
+
+SPECIAL.fenrirloogamon_takemikazuchi = function(card, e, scoring, out)
+    out.emult = e.emult or 1
+    out.emult_chips = e.echips or 1
+end
+
 SPECIAL.fufumon = function(card, e, scoring, out)
     out.mult = 2 * consumables(function(c)
         local center = c.config and c.config.center

@@ -162,3 +162,55 @@ BM.evolution_rules.soloogarmon = {
 BM.evolution_rules.helloogarmon = {
     fenrirloogamon = {note = 'Standard route'}
 }
+
+BM.evolution_rules.fenrirloogamon = {
+    fenrirloogamon_takemikazuchi = {device = 'golden_digivice', note = 'Beyond route'}
+}
+BM.evolution_rules.dokimon = {
+    bibimon = {note = 'Standard route'}
+}
+BM.evolution_rules.bibimon = {
+    pulsemon = {note = 'Standard route'}
+}
+BM.evolution_rules.pulsemon = {
+    bulkmon = {max_care = 0, max_hunger = 1, note = 'Perfect-care route'},
+    runnermon = {max_care = 1, max_hunger = 2, min_bond = 3, note = 'Athletic-care route'},
+    exermon = {min_care = 1, max_care = 2, note = 'Average-care route'},
+    namakemon = {bad_path = true, min_care = 3, note = 'Care Crisis route'}
+}
+BM.evolution_rules.runnermon = {
+    pistmon = {max_care = 1, min_bond = 3, note = 'Disciplined route'},
+    footmon = {min_care = 1, note = 'Rough-care route'}
+}
+BM.evolution_rules.bulkmon = {
+    boutmon = {max_care = 0, note = 'Perfect-care route'},
+    divemon = {min_care = 1, note = 'Alternate-care route'}
+}
+BM.evolution_rules.exermon = {
+    climbmon = {note = 'Standard route'}
+}
+BM.evolution_rules.namakemon = {
+    tempomon = {note = 'Standard route'}
+}
+BM.evolution_rules.pistmon = {
+    archillesmon = {max_care = 1, note = 'Well-cared-for route'}
+}
+BM.evolution_rules.footmon = {
+    archillesmon = {note = 'Standard route'}
+}
+BM.evolution_rules.boutmon = {
+    kazuchimon = {max_care = 0, note = 'Perfect-care route'},
+    shroudmon = {min_care = 1, note = 'Rough-care route'}
+}
+BM.evolution_rules.divemon = {
+    surfimon = {note = 'Standard route'}
+}
+BM.evolution_rules.climbmon = {
+    shivamon = {note = 'Standard route'}
+}
+BM.evolution_rules.tempomon = {
+    kazuchimon = {note = 'Standard route'}
+}
+BM.evolution_rules.kazuchimon = {
+    fenrirloogamon_takemikazuchi = {device = 'golden_digivice', note = 'Beyond route'}
+}
