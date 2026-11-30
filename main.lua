@@ -458,6 +458,7 @@ assert(SMODS.load_file('src/core/rarities.lua'))()
 assert(SMODS.load_file('src/digimon/evolution.lua'))()
 assert(SMODS.load_file('src/digimon/evolution_2.lua'))()
 assert(SMODS.load_file('src/digimon/progress.lua'))()
+assert(SMODS.load_file('src/digimon/inheritance.lua'))()
 assert(SMODS.load_file('src/items/digi_items.lua'))()
 assert(SMODS.load_file('src/digimon/effects.lua'))()
 assert(SMODS.load_file('src/digimon/effects_2.lua'))()
@@ -504,6 +505,7 @@ assert(SMODS.load_file('src/compat/jokerdisplay_compat.lua'))()
 assert(SMODS.load_file('src/helpers/retrigger_hooks.lua'))()
 assert(SMODS.load_file('src/ui/deckskins.lua'))()
 assert(SMODS.load_file('src/ui/digivolution_tooltips.lua'))()
+BM.install_inherited_effects()
 
 SMODS.current_mod.custom_collection_tabs = function(...)
     local tabs = {}
@@ -702,6 +704,8 @@ Card.set_cost = function(self, ...)
     if BM.apply_redvegiemon_shop_cost then
         BM.apply_redvegiemon_shop_cost(self)
     end
+
+    BM.inherited_shop_cost(self)
 
     return result
 end

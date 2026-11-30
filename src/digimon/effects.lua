@@ -177,7 +177,7 @@ end
 
 H.botamon = simple_mult(2)
 H.koromon = simple_mult(4)
-H.agumon = simple_mult(6)
+H.agumon = simple_mult(8)
 H.greymon = function(card,context)
     local e=card.ability.extra
     BM.ensure_target(card,'target_rank',BM.deck_ranks(),'greymon_rank')

@@ -1258,6 +1258,7 @@ function BM.perform_digivolution(card, option, device_key, opts)
     end
 
     local saved_progress = BM.capture_digimon_progress(card, old_slug)
+    local inherited_state = card.ability.extra.bm_inherited_state
 
     local had_x_antibody =
         BM.has_x_antibody
@@ -1392,6 +1393,7 @@ function BM.perform_digivolution(card, option, device_key, opts)
 
     card.ability.extra.evolution_history =
         carry.evolution_history
+    card.ability.extra.bm_inherited_state = inherited_state
 
     card.ability.extra.previous_form =
         carry.previous_form
@@ -1816,6 +1818,7 @@ function BM.dedigivolve_one_stage(card)
     local old_extra =
         card.ability.extra
     local saved_progress = BM.capture_digimon_progress(card, old_slug)
+    local inherited_state = old_extra.bm_inherited_state
     local had_x = BM.has_x_antibody(card) and not BM.is_natural_x(card)
     local x_rounds = had_x and BM.get_x_antibody_rounds(card) or 0
 
@@ -1899,6 +1902,7 @@ function BM.dedigivolve_one_stage(card)
 
     card.ability.extra.evolution_history =
         history
+    card.ability.extra.bm_inherited_state = inherited_state
 
     card.ability.extra.previous_form =
         history[#history]
