@@ -170,8 +170,9 @@ BM.x_antibody_effects.greymon = function(card, context, base)
         BM.emult(card, 1.3)
     end
 
-    if context.end_of_round then
-        return base()
+    if context.end_of_round and context.main_eval and not context.blueprint then
+        BM.reroll_target(card, 'target_rank', BM.deck_ranks(), 'greymon_rank')
+        return BM.target_change_return(card, 'Target: ' .. BM.rank_name(e.target_rank), G.C.ATTENTION)
     end
 end
 
