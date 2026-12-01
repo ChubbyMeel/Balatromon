@@ -1489,6 +1489,7 @@ function BM.perform_digivolution(card, option, device_key, opts)
         end,
     }))
 
+    if not option.is_dedigivolution then BM.discover_inherited(old_slug) end
     return true
 end
 

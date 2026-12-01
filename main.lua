@@ -610,6 +610,8 @@ SMODS.current_mod.process_loc_text = function(self)
     if BM.install_digivolution_localization then
         BM.install_digivolution_localization()
     end
+
+    BM.install_inherited_localization()
 end
 
 SMODS.current_mod.calculate = function(self, context)
