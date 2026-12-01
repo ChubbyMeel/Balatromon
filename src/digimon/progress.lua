@@ -47,14 +47,21 @@ local xforms = {
     numemon = {{'x_numemon_discards', 'xmult', 0, 0.01}}
 }
 
-local function base(entry, center)
+local function base(entry, card)
     local field, kind = entry[1], entry[2]
+    local center = card.config.center
     local extra = center and center.config and center.config.extra or {}
-    return entry[3] or extra[field] or ((kind == 'chips' or kind == 'mult') and 0 or 1)
+    local initial = entry[3] or extra[field] or ((kind == 'chips' or kind == 'mult') and 0 or 1)
+    for _, slug in ipairs(BM.get_inherited(card)) do
+        local def = BM.inherited_defs[slug]
+        if def.base then initial = def.base(card, field, initial) end
+    end
+    return initial
 end
 
-local function gain(extra, entry, center)
-    return math.max(0, ((extra[entry[1]] or base(entry, center)) - base(entry, center)) * (entry[4] or 1))
+local function gain(extra, entry, card)
+    local initial = base(entry, card)
+    return math.max(0, ((extra[entry[1]] or initial) - initial) * (entry[4] or 1))
 end
 
 local function convert(value, from, to)
@@ -69,7 +76,7 @@ local function record(card, fields, mode)
     local applied = progress[mode] or {}
     for _, entry in ipairs(fields or {}) do
         local field, kind = entry[1], entry[2]
-        local current = gain(extra, entry, card.config.center)
+        local current = gain(extra, entry, card)
         local old = bank[field] and bank[field].gain or 0
         local change = applied[field] and current - applied[field] or current
         bank[field] = {kind = kind, gain = math.max(0, old + change)}
@@ -103,8 +110,8 @@ local function apply(card, fields, mode)
                 if not direct then total = total + convert(value.gain, value.kind, kind) end
             end
         end
-        local initial = base(entry, card.config.center)
-        local native = gain(extra, entry, card.config.center)
+        local initial = base(entry, card)
+        local native = gain(extra, entry, card)
         total = math.max(total, native)
         extra[field] = initial + total / (entry[4] or 1)
         applied[field] = total
