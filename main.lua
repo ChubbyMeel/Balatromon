@@ -141,6 +141,12 @@ SMODS.Atlas {
     py = 95
 }
 
+SMODS.Atlas {
+    key = 'InheritStack',
+    path = 'DigiMeel_InheritStack.png',
+    px = 71,
+    py = 114
+}
 
 local joker_word_pos = {
     Fresh = 0,
@@ -187,6 +193,58 @@ local function ensure_joker_word(card)
     sprite.custom_draw = true
     return sprite
 end
+
+local function clear_inherit_stack(card)
+    if not card.children or not card.children.bm_inherit_stack then return end
+    local sprite = card.children.bm_inherit_stack
+    if sprite.remove then sprite:remove() end
+    card.children.bm_inherit_stack = nil
+end
+
+local function ensure_inherit_stack(card)
+    if not BM.is_digimon(card) or not card.children or not card.children.center then
+        clear_inherit_stack(card)
+        return nil
+    end
+    local inherited = BM.get_inherited(card)
+    if #inherited == 0 then
+        clear_inherit_stack(card)
+        return nil
+    end
+    local x = #inherited == 1 and 0 or #inherited == 2 and 1 or 2
+    local atlas = card.config.center.atlas
+    local y = (atlas == BM.PREFIX .. '_Joker_2nd' or atlas == 'Joker_2nd') and 1 or 0
+    local sprite = card.children.bm_inherit_stack
+    if not sprite then
+        sprite = SMODS.create_sprite(card.T.x, card.T.y, card.T.w, card.T.h * 103 / 95, BM.PREFIX .. '_InheritStack', {x = x, y = y})
+        sprite.states.hover.can = false
+        sprite.states.click.can = false
+        sprite.states.drag.can = false
+        sprite.states.collide.can = false
+        sprite.custom_draw = true
+        sprite:set_role({major = card, role_type = 'Glued', draw_major = card})
+        card.children.bm_inherit_stack = sprite
+    elseif sprite.sprite_pos and (sprite.sprite_pos.x ~= x or sprite.sprite_pos.y ~= y) then
+        sprite:set_sprite_pos({x = x, y = y})
+    end
+    sprite.custom_draw = true
+    return sprite
+end
+
+local function draw_inherit_stack(card)
+    local sprite = ensure_inherit_stack(card)
+    if not sprite then return end
+    sprite:draw_shader('dissolve', nil, nil, nil, card.children.center)
+end
+
+SMODS.DrawStep {
+    key = 'inherit_stack',
+    order = -15,
+    conditions = {vortex = false, facing = 'front'},
+    func = function(card)
+        draw_inherit_stack(card)
+    end
+}
 
 local function draw_joker_word(card)
     local sprite = ensure_joker_word(card)
