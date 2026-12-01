@@ -8,6 +8,39 @@ function BM.register_inherited(slug, text)
     BM.inherited_defs[slug] = def
 end
 
+local function inherit_profile()
+    return G.PROFILES and G.SETTINGS and G.PROFILES[G.SETTINGS.profile]
+end
+
+function BM.discover_inherited(slug)
+    local profile = inherit_profile()
+    if not profile or not slug then return end
+    profile.balatromon_inherited_discovered = profile.balatromon_inherited_discovered or {}
+    if profile.balatromon_inherited_discovered[slug] then return end
+    profile.balatromon_inherited_discovered[slug] = true
+    G:save_progress()
+end
+
+function BM.is_inherited_discovered(slug)
+    local profile = inherit_profile()
+    return profile and (profile.all_unlocked or (profile.balatromon_inherited_discovered or {})[slug])
+end
+
+function BM.install_inherited_localization()
+    local other = G.localization.descriptions.Other
+    SMODS.process_loc_text(other, BM.PREFIX .. '_inherit_none', {name = 'Inherited Effect', text = {'{C:inactive}None{}'}})
+    SMODS.process_loc_text(other, BM.PREFIX .. '_inherit_locked', {name = 'Inherited Effect', text = {'{C:inactive}Digivolve to discover{}'}})
+    for slug, def in pairs(BM.inherited_defs) do
+        SMODS.process_loc_text(other, BM.PREFIX .. '_inherit_' .. slug, {name = 'Inherited Effect', text = def.text})
+    end
+end
+
+local function add_inherited_tooltip(info_queue, slug)
+    local key = 'none'
+    if BM.inherited_defs[slug] then key = BM.is_inherited_discovered(slug) and slug or 'locked' end
+    info_queue[#info_queue + 1] = {set = 'Other', key = BM.PREFIX .. '_inherit_' .. key}
+end
+
 function BM.get_inherited(card)
     local extra = card and card.ability and card.ability.extra or {}
     local result = {}
@@ -155,6 +188,7 @@ function BM.install_inherited_effects()
         return on_remove(card, slug)
     end
 
+    BM.install_inherited_localization()
     BM.install_inherited_tooltips()
 end
 
@@ -211,6 +245,7 @@ function BM.install_inherited_tooltips()
         center.loc_vars = function(self, info_queue, card)
             local result = old_loc_vars and old_loc_vars(self, info_queue, card) or {}
             if card and card.config and card.config.center.key == self.key then
+                if info_queue then add_inherited_tooltip(info_queue, BM.get_card_slug(card)) end
                 local key = result.key or self.key
                 local loc, values = description(card, key, result.vars)
                 if loc then
