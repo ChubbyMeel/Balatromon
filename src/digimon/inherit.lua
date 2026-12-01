@@ -35,3 +35,47 @@ H.tyrannomon = {
         if context.joker_main and not context.blueprint then return {xmult = 1.5} end
     end
 }
+
+H.tsunomon = {
+    calculate = function(card, context)
+        if context.joker_main then return {chips = 30 * G.GAME.current_round.discards_left} end
+    end
+}
+
+H.gabumon = {
+    upgrade = function(card)
+        local count = 0
+        for _, other in ipairs(G.jokers.cards) do
+            if other ~= card and BM.tamer_card_in_lineage(other, 'punimon') then count = count + 1 end
+        end
+        return count
+    end
+}
+
+H.leomon = {
+    care_save = function(card)
+        local e = card.ability.extra
+        e.hunger = 1
+        e.care_mistakes = 0
+        e.care_crisis = nil
+        BM.thrash(card, 'leomon')
+        BM.care_animation(card, 'Protected!', G.C.GREEN)
+        return true
+    end
+}
+
+H.madleomon = {
+    calculate = function(card, context)
+        if context.joker_main then return {chips = 100 * math.max(0, 8 - G.hand.config.card_limit)} end
+    end
+}
+
+H.weregarurumon = {
+    base = function(card, field, initial)
+        if BM.get_card_slug(card) == 'metalgarurumon' then
+            if field == 'xchips' then return 3 end
+            if field == 'x_metalgarurumon_echips' then return 1.2 end
+        end
+        return initial
+    end
+}
