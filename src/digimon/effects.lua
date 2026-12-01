@@ -178,12 +178,7 @@ end
 H.botamon = simple_mult(2)
 H.koromon = simple_mult(4)
 H.agumon = simple_mult(8)
-H.greymon = function(card,context)
-    local e=card.ability.extra
-    BM.ensure_target(card,'target_rank',BM.deck_ranks(),'greymon_rank')
-    if context.end_of_round and context.main_eval and not context.blueprint then BM.reroll_target(card,'target_rank',BM.deck_ranks(),'greymon_rank'); return BM.target_change_return(card,'Target: '..BM.rank_name(e.target_rank),G.C.ATTENTION) end
-    if context.joker_main and BM.contains_rank(context.scoring_hand,e.target_rank) then return {xmult=2} end
-end
+H.greymon = simple_mult(16)
 H.metalgreymon = function(card,context) if context.joker_main then return {xmult=3} end end
 H.skullgreymon = function(card,context)
     local e=card.ability.extra; e.xmult=e.xmult or 1
@@ -196,7 +191,7 @@ H.tyrannomon = function(card,context)
     local e=card.ability.extra
     BM.ensure_target(card,'target_suit',BM.deck_suits(),'tyrannomon_suit')
     if context.end_of_round and context.main_eval and not context.blueprint then BM.reroll_target(card,'target_suit',BM.deck_suits(),'tyrannomon_suit'); return BM.target_change_return(card,'Target: '..tostring(e.target_suit),(G.C.SUITS and G.C.SUITS[e.target_suit]) or G.C.FILTER) end
-    if context.joker_main and BM.contains_suit(context.scoring_hand,e.target_suit) then return {xmult=2} end
+    if context.joker_main and BM.contains_suit(context.scoring_hand,e.target_suit) then return {xmult=2.5} end
 end
 H.numemon = function(card, context)
     local e = card.ability.extra
