@@ -2297,6 +2297,7 @@ function BM.appmon_increase_digimon_hunger(card, amount)
     end
 
     if new_hunger >= hunger_max then
+        if BM.inherited_care_save(card) then return true end
         local slug = BM.get_card_slug
             and BM.get_card_slug(card)
 

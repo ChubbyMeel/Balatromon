@@ -2730,6 +2730,8 @@ function BM.care_tick(card, context)
         and guarded then
             e.care_mistakes = 2
             BM.care_animation(card, 'Protected!', G.C.GREEN)
+        elseif old_mistakes < 3 and e.care_mistakes >= 3 and BM.inherited_care_save(card) then
+            return
         elseif e.care_mistakes > old_mistakes then
             BM.bad_care_animation(
                 card,
@@ -2772,6 +2774,7 @@ function BM.care_tick(card, context)
             return
         end
 
+        if BM.inherited_care_save(card) then return end
         local slug =
             BM.get_card_slug(card)
 

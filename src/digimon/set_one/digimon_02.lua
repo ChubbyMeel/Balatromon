@@ -82,6 +82,7 @@ elements = {BM.care_bars(e, stage)},current}}
         end,
     }
     BM.joker_defs[slug] = {name = 'Tsunomon', stage = stage, evolves_to = 'Gabumon, Elecmon', effect = '+90 Chips (-5 Chips per discard used)'}
+    BM.register_inherited(slug, {'{C:chips}+30{} Chips for each remaining discard'})
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -126,6 +127,11 @@ elements = {BM.care_bars(e, stage)},e.chips or 0}}
         end,
     }
     BM.joker_defs[slug] = {name = 'Gabumon', stage = stage, evolves_to = 'Garurumon, Numemon, Leomon, MadLeomon, Grizzlymon', effect = 'Gain +8 Chips if hand played contains a scoring face card after a scoring numbered card'}
+    BM.register_inherited(slug, {
+        'When this Digimon upgrades,',
+        'upgrade again for each other',
+        '{C:attention}Punimon{} line Digimon you have'
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -418,6 +424,11 @@ elements = {BM.care_bars(e, stage)},target_hand,e.chips or 0}}
         end,
     }
     BM.joker_defs[slug] = {name = 'Leomon', stage = stage, evolves_to = 'LoaderLeomon, Knightmon, GrapLeomon', effect = 'Gain +15 Chips if played hand contains [poker hand] (carried over Chips from Gabumon) (poker hand changes at end of round). Apply Elecmon'}
+    BM.register_inherited(slug, {
+        'Save this Digimon from {C:attention}starvation{}',
+        'or max {C:attention}Care Mistakes{} once',
+        'then {C:attention}Trash{} this inherited effect'
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -462,6 +473,7 @@ elements = {BM.care_bars(e, stage)},current}}
         end,
     }
     BM.joker_defs[slug] = {name = 'MadLeomon', stage = stage, evolves_to = 'LoaderLeomon, Knightmon', effect = '+1000 Chips (-100 Chips for each card of hand size)'}
+    BM.register_inherited(slug, {'{C:chips}+100{} Chips for every hand size below {C:attention}8{}'})
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -508,6 +520,10 @@ elements = {BM.care_bars(e, stage)},BM.rank_name(target_rank),e.chips or 0}}
         end,
     }
     BM.joker_defs[slug] = {name = 'WereGarurumon', stage = stage, evolves_to = 'MetalGarurumon', effect = 'Gain +20 Chips if [Rank] is discarded. (can upgrade once per discard) (carried over Chips from Garurumon) (rank changes at end of round)'}
+    BM.register_inherited(slug, {
+        'This Digimon starts with',
+        '{X:chips,C:white}X3{} Chips'
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -729,7 +745,7 @@ do
         key = slug,
         loc_txt = {name = 'MetalGarurumon', text = {
             {
-                'Gain {X:chips,C:white}X0.25{} Chips for every {C:attention}#4#{} of {V:1}#5#{} Played',
+                'Gain {X:chips,C:white}X0.5{} Chips for every {C:attention}#4#{} of {V:1}#5#{} Played',
                 '{C:inactive}(Upgrade limited once per card including',
                 'retrigger){} {C:inactive}(card changes at end of round){}',
                 '{C:inactive}(Currently {X:chips,C:white}X#6#{C:inactive} Chips){}',
@@ -787,7 +803,7 @@ elements = {BM.care_bars(e, stage)},
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'MetalGarurumon', stage = stage, evolves_to = 'Omegamon', effect = 'Gain X0.25 Chips for every [Rank] of [Suit] Played (Upgrade limited once per card including retrigger) (card changes at end of round)'}
+    BM.joker_defs[slug] = {name = 'MetalGarurumon', stage = stage, evolves_to = 'Omegamon', effect = 'Gain X0.5 Chips for every [Rank] of [Suit] Played (Upgrade limited once per card including retrigger) (card changes at end of round)'}
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -800,7 +816,7 @@ do
         key = slug,
         loc_txt = {name = 'HeavyLeomon', text = {
             {
-                'Gain {X:chips,C:white}X0.25{} Chips every time the least played',
+                'Gain {X:chips,C:white}X0.3{} Chips every time the least played',
                 'poker hand is upgraded',
                 '{C:inactive}(Currently {X:chips,C:white}X#4#{C:inactive} Chips){}',
             },
@@ -830,7 +846,7 @@ elements = {BM.care_bars(e, stage)},e.xchips or 1}}
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'HeavyLeomon', stage = stage, evolves_to = '-', effect = 'Gain X0.25 Chips every time the least played poker hand is upgraded'}
+    BM.joker_defs[slug] = {name = 'HeavyLeomon', stage = stage, evolves_to = '-', effect = 'Gain X0.3 Chips every time the least played poker hand is upgraded'}
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end

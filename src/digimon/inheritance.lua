@@ -46,6 +46,41 @@ local function state(card, slug)
 end
 
 
+function BM.thrash(card, slug)
+    local e = card.ability.extra
+    local history = e.evolution_history or {}
+    local removed = false
+    for i = #history, 1, -1 do
+        if history[i] == slug then table.remove(history, i); removed = true end
+    end
+    if not removed then return false end
+    local def = BM.inherited_defs[slug]
+    if card._bm_inherited_active and card._bm_inherited_active[slug] then
+        if def and def.on_remove then def.on_remove(card, state(card, slug)) end
+        card._bm_inherited_active[slug] = nil
+    end
+    if e.bm_inherited_state then e.bm_inherited_state[slug] = nil end
+    if def and def.shop_cost then BM.refresh_planet_shop_costs() end
+    return true
+end
+
+function BM.inherit_gain(card, amount)
+    local times = 1
+    for _, slug in ipairs(BM.get_inherited(card)) do
+        local def = BM.inherited_defs[slug]
+        if def.upgrade then times = times + def.upgrade(card) end
+    end
+    return amount * times
+end
+
+function BM.inherited_care_save(card)
+    for _, slug in ipairs(BM.get_inherited(card)) do
+        local def = BM.inherited_defs[slug]
+        if def.care_save and def.care_save(card) then return true end
+    end
+    return false
+end
+
 function BM.install_inherited_effects()
     if BM._inherited_installed then return end
     BM._inherited_installed = true
