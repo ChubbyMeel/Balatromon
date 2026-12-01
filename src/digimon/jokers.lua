@@ -135,6 +135,8 @@ function BM.register_digimon(def)
         natural_x = def.natural_x == true
     }
 
+    if def.inherit then BM.register_inherited(slug, def.inherit) end
+
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then
         BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {

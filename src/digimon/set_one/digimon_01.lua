@@ -77,15 +77,8 @@ do
     }
     BM.joker_defs[slug] = {name = 'Koromon', stage = stage, evolves_to = 'Agumon', effect = '+4 Mult'}
     BM.register_inherited(slug, {
-        text = {
-            'Digimon from the {C:attention}Botamon{} line',
-            'cost {C:money}$1{} less in shops',
-        },
-        shop_cost = function(card)
-            if BM.tamer_card_in_lineage(card, 'botamon') then
-                return 1
-            end
-        end
+        'Digimon from the {C:attention}Botamon{} line',
+        'cost {C:money}$1{} less in shops',
     })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
@@ -130,14 +123,7 @@ do
     }
     BM.joker_defs[slug] = {name = 'Agumon', stage = stage, evolves_to = 'Greymon, Tyrannomon, Numemon, Veedramon', effect = '+8 Mult'}
     BM.register_inherited(slug, {
-        text = {
-            '{C:mult}+2{} Mult for each remaining hand',
-        },
-        calculate = function(card, context)
-            if context.joker_main then
-                return {mult = 2 * G.GAME.current_round.hands_left}
-            end
-        end
+        '{C:mult}+2{} Mult for each remaining hand',
     })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end

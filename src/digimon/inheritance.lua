@@ -2,7 +2,9 @@ local BM = Balatromon
 
 BM.inherited_defs = BM.inherited_defs or {}
 
-function BM.register_inherited(slug, def)
+function BM.register_inherited(slug, text)
+    local def = BM.inherit_handlers[slug]
+    def.text = text
     BM.inherited_defs[slug] = def
 end
 
