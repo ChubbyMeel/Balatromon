@@ -79,3 +79,78 @@ H.weregarurumon = {
         return initial
     end
 }
+
+H.gigimon = {food = 1}
+
+H.growlmon = {
+    calculate = function(card, context)
+        if context.joker_main then return {mult = G.GAME.hands[context.scoring_name].played} end
+    end
+}
+
+H.monochromon = {wild = 1}
+
+H.megadramon = {
+    calculate = function(card, context)
+        if context.repetition and context.cardarea == G.hand and not context.end_of_round and BM.has_enhancement(context.other_card, 'm_steel') and not context.other_card.debuff and SMODS.pseudorandom_probability(card, 'inherit_megadramon', 1, 3) then return {repetitions = 1} end
+    end
+}
+
+H.gigadramon = {calculate = BM.effect_handlers.gigadramon}
+
+H.mammothmon = {calculate = BM.effect_handlers.mammothmon}
+
+H.triceramon = {
+    base = function(card, field, initial)
+        if field == 'xmult' or field == 'xchips' then return math.max(initial, 2) end
+        if field == 'x_wargreymon_emult' or field == 'x_blackwargreymon_emult' then return math.max(initial, 1.1) end
+        return initial
+    end
+}
+
+function BM.inherit_food(card, amount)
+    for _, slug in ipairs(BM.get_inherited(card)) do amount = amount + (BM.inherited_defs[slug].food or 0) end
+    return amount
+end
+
+function BM.install_inherited_suits()
+    local is_suit = Card.is_suit
+    local evaluate = evaluate_poker_hand
+    local wild
+    local function wild_cards(hand)
+        local count = 0
+        for _, joker in ipairs(BM.active_digimon()) do
+            for _, slug in ipairs(BM.get_inherited(joker)) do count = count + (BM.inherited_defs[slug].wild or 0) end
+        end
+        local cards = {}
+        if count == 0 then return cards end
+        local seen, duplicates = {}, {}
+        for _, card in ipairs(hand) do
+            local identity = BM.native_card_identity(card)
+            if identity and not card.debuff then
+                local suit = identity.suit
+                if seen[suit] then
+                    local all = true
+                    for _, s in ipairs(BM.SUITS) do if not is_suit(card, s) then all = false; break end end
+                    if not all then duplicates[#duplicates + 1] = card end
+                end
+                seen[suit] = true
+            end
+        end
+        for i = #duplicates, math.max(1, #duplicates - count + 1), -1 do cards[duplicates[i]] = true end
+        return cards
+    end
+    function Card:is_suit(suit, ...)
+        if is_suit(self, suit, ...) then return true end
+        if self.debuff then return false end
+        if wild then return wild[self] == true end
+        return G.play and self.area == G.play and wild_cards(G.play.cards)[self] == true or false
+    end
+    evaluate_poker_hand = function(hand)
+        local previous = wild
+        wild = wild_cards(hand)
+        local result = evaluate(hand)
+        wild = previous
+        return result
+    end
+end

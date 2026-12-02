@@ -777,7 +777,7 @@ SMODS.Consumable {
         BM.remember_digi_item(card)
 
         for _, target in ipairs(targets) do
-            BM.feed(target, 1)
+            BM.feed(target, BM.inherit_food(target, 1))
         end
 
         if BM.on_food_used then
@@ -837,7 +837,7 @@ SMODS.Consumable {
 
         local t = selected_digimon(1)[1]
         if t then
-            BM.feed(t, 2)
+            BM.feed(t, BM.inherit_food(t, 2))
         end
 
         if BM.on_food_used then
@@ -939,10 +939,7 @@ SMODS.Consumable {
         for i, target in ipairs(
             targets
         ) do
-            BM.feed(
-                target,
-                1
-            )
+            BM.feed(target, BM.inherit_food(target, 1))
 
             maybe_make_tired(
                 card,
@@ -1088,10 +1085,7 @@ SMODS.Consumable {
         for i, target in ipairs(
             targets
         ) do
-            BM.feed(
-                target,
-                1
-            )
+            BM.feed(target, BM.inherit_food(target, 1))
 
             maybe_make_tired(
                 card,
