@@ -188,6 +188,7 @@ function BM.install_inherited_effects()
         return on_remove(card, slug)
     end
 
+    BM.install_inherited_suits()
     BM.install_inherited_localization()
     BM.install_inherited_tooltips()
 end

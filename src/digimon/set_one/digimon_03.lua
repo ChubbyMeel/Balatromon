@@ -76,6 +76,10 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'Gigimon', stage = stage, evolves_to = 'Guilmon', effect = '+10 Mult if played hand contains a Pair'}
+    BM.register_inherited(slug, {
+        'Foods reduce {C:attention}Hunger{} by',
+        '{C:attention}1{} extra for this Digimon',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -158,6 +162,11 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'Growlmon', stage = stage, evolves_to = 'WarGrowlmon, Megadramon, Gigadramon', effect = '+23 Mult if played hand contains Four of a Kind or Flush; +18 Mult if hand is exactly a Pair'}
+    BM.register_inherited(slug, {
+        '{C:mult}+1{} Mult for each time',
+        'this {C:attention}poker hand{} has been',
+        'played this run',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -199,6 +208,10 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'Monochromon', stage = stage, evolves_to = 'Mammothmon, Triceramon', effect = 'Add to Mult double the highest valued card in played hand and make it Gold'}
+    BM.register_inherited(slug, {
+        'If played hand contains two cards of',
+        'the same suit, one counts as {C:attention}any suit{}',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -284,6 +297,10 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'Megadramon', stage = stage, evolves_to = 'Machinedramon, BlackWarGreymon', effect = 'Make the non-enhanced highest value card and all of its rank held in hand into steel cards'}
+    BM.register_inherited(slug, {
+        '{C:green}1 in 3{} chance for held',
+        '{C:attention}Steel Cards{} to retrigger',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -328,6 +345,10 @@ elements = {BM.care_bars(e, stage)},current}}
         end,
     }
     BM.joker_defs[slug] = {name = 'Gigadramon', stage = stage, evolves_to = 'Machinedramon, BlackWarGreymon', effect = 'Add to Mult triple the lowest valued card held in hand'}
+    BM.register_inherited(slug, {
+        'Add to Mult triple the lowest',
+        'valued card held in hand',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -370,6 +391,11 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'Mammothmon', stage = stage, evolves_to = 'Vikemon', effect = 'If the played hand contains scoring Diamond, Club, Heart, and Spade, gain $20, +50 Chips and X2 Mult'}
+    BM.register_inherited(slug, {
+        'If scoring hand contains {C:diamonds}Diamonds{},',
+        '{C:clubs}Clubs{}, {C:hearts}Hearts{} and {C:spades}Spades{},',
+        'gain {C:money}$20{}, {C:chips}+50{} Chips and {X:mult,C:white}X2{} Mult',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -413,6 +439,10 @@ elements = {BM.care_bars(e, stage)},target_hand}}
         end,
     }
     BM.joker_defs[slug] = {name = 'Triceramon', stage = stage, evolves_to = 'WarGreymon, BlackWarGreymon, HeavyLeomon', effect = 'X4 Mult if played hand contains [poker hand] (poker hand changes every hand)'}
+    BM.register_inherited(slug, {
+        'This Digimon starts with',
+        '{C:attention}X2{} Chips or Mult',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
