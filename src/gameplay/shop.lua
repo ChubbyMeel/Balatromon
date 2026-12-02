@@ -559,3 +559,5 @@ if not BM._shop_pool_patched and get_current_pool then
     return pool, pool_key
     end
 end
+
+assert(SMODS.load_file('src/gameplay/meat_farm.lua'))()
