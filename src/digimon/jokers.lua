@@ -27,7 +27,7 @@ function BM.register_digimon(def)
         unlocked = def.unlocked ~= false,
         loc_txt = {
             name = def.name,
-            text = {def.text, {BM.care_status_text(stage)}},
+            text = {def.glitch and {'{element:2} '} or def.text, {BM.care_status_text(stage)}},
             unlock = def.unlock
         },
         config = config,
@@ -86,13 +86,12 @@ function BM.register_digimon(def)
                     end
                     rolls[i] = str
                 end
-                return {
-                    vars = vars,
-                    main_start = {
+                vars.elements[2] = {n = G.UIT.C, config = {align = 'cm'}, nodes = {
+                    {n = G.UIT.R, config = {align = 'cm'}, nodes = {
                         {n = G.UIT.T, config = {text = ' +', colour = G.C.CHIPS, scale = 0.32}},
                         {n = G.UIT.O, config = {object = DynaText({string = rolls, colours = {G.C.CHIPS}, pop_in_rate = 9999999, silent = true, random_element = true, pop_delay = 0.12, scale = 0.32, min_cycle_time = 0})}}
-                    }
-                }
+                    }}
+                }}
             end
             return {vars = vars}
         end,
