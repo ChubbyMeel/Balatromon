@@ -112,9 +112,8 @@ end
 
 
 local function create_food(negative)
-    if not G.consumeables then
-        return nil
-    end
+    if not G.consumeables then return nil end
+    if not negative and #G.consumeables.cards + (G.GAME.consumeable_buffer or 0) >= G.consumeables.config.card_limit then return nil end
 
     local new_card = SMODS.create_card {
         set = 'DigiItem',
@@ -302,8 +301,9 @@ SMODS.Seal {
         text = {
             'If held in hand at',
             'the end of the round,',
-            'create {C:attention}2{} {C:dark_edition}Negative{}',
-            '{C:attention}Food{} cards'
+            'create a {C:dark_edition}Negative{} {C:attention}Food{}',
+            'and a regular {C:attention}Food{}',
+            '{C:inactive}(Must have room for regular Food){}'
         }
     },
 
@@ -330,7 +330,7 @@ SMODS.Seal {
                 delay = 0.30,
 
                 func = function()
-                    create_food(true)
+                    create_food(false)
                     return true
                 end
             }))
@@ -577,7 +577,8 @@ SMODS.Seal {
         label = 'Seasonal Seal',
         text = {
             'If held in hand at the end of the round,',
-            'create {C:attention}2{} {C:dark_edition}Negative{} {C:attention}Food{} cards',
+            'create a {C:dark_edition}Negative{} {C:attention}Food{} and a regular {C:attention}Food{}',
+            '{C:inactive}(Must have room for regular Food){}',
             '{C:green}1 in 2{} chance to cure a Care Mistake,',
             'increase Bond, or feed a random Digimon'
         }
@@ -590,7 +591,7 @@ SMODS.Seal {
                 return true
             end}))
             G.E_MANAGER:add_event(Event({trigger = 'after', delay = 0.30, func = function()
-                create_food(true)
+                create_food(false)
                 return true
             end}))
             if SMODS.pseudorandom_probability(card, 'balatromon_seasonal_care', 1, 2) then
