@@ -140,6 +140,35 @@ H.duramon = {
     end
 }
 
+H.gomamon = {calculate = BM.effect_handlers.gomamon}
+
+H.crabmon = {calculate = BM.effect_handlers.crabmon}
+
+H.ikkakumon = {calculate = BM.effect_handlers.ikkakumon}
+
+H.shellmon = {
+    calculate = function(card, context)
+        if context.before and context.main_eval and not context.blueprint and not context.retrigger_joker and context.scoring_name == 'High Card' then
+            local c = context.scoring_hand[1]
+            if BM.set_enhancement(c, 'm_stone') then return {message = 'Stone Card!'} end
+        end
+    end
+}
+
+H.seadramon = {
+    calculate = function(card, context)
+        if not (context.individual and context.cardarea == G.play and BM.is_face(context.other_card)) then return end
+        for _, c in ipairs(context.scoring_hand) do
+            if BM.is_face(c) then
+                if c == context.other_card then return {xchips = 2} end
+                return
+            end
+        end
+    end
+}
+
+H.zudomon = {calculate = BM.effect_handlers.zudomon}
+
 function BM.inherit_food(card, amount)
     for _, slug in ipairs(BM.get_inherited(card)) do amount = amount + (BM.inherited_defs[slug].food or 0) end
     return amount

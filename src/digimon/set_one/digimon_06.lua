@@ -117,6 +117,10 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'Gomamon', stage = stage, evolves_to = 'Ikkakumon, Shellmon', effect = '+80 Chips if played hand contains a Flush; +80 Chips if played hand contains a Pair'}
+    BM.register_inherited(slug, {
+        '{C:chips}+80{} Chips if played hand contains a Flush',
+        '{C:chips}+80{} Chips if played hand contains a Pair',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -158,6 +162,10 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'Crabmon', stage = stage, evolves_to = 'Seadramon, Shellmon', effect = '+200 Chips if played hand contains a Straight or Three of a Kind'}
+    BM.register_inherited(slug, {
+        '{C:chips}+200{} Chips if played hand contains a Straight',
+        'or Three of a Kind',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -199,6 +207,10 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'Ikkakumon', stage = stage, evolves_to = 'Zudomon, Mammothmon', effect = 'Gives +13 Chips for every unenhanced card played this hand'}
+    BM.register_inherited(slug, {
+        '{C:chips}+13{} Chips for each unenhanced card',
+        'played this hand',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -239,6 +251,10 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'Shellmon', stage = stage, evolves_to = 'MarineBullmon', effect = 'Add a stone card when blind is selected'}
+    BM.register_inherited(slug, {
+        'Playing a {C:attention}High Card{} turns the',
+        'first scoring card into a {C:attention}Stone Card{}',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -279,6 +295,10 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'Seadramon', stage = stage, evolves_to = 'MegaSeadramon', effect = 'Every face card gives +30 Chips'}
+    BM.register_inherited(slug, {
+        'First scoring face card gives',
+        '{X:chips,C:white}X2{} Chips',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -291,9 +311,8 @@ do
         key = slug,
         loc_txt = {name = 'Zudomon', text = {
             {
-                'Gives {C:chips}+100{} Chips and {C:money}$8{} when boss blind effect',
-                'is activated',
-                'Applies {C:attention}Ikkakumon{}, {C:attention}Crabmon{}, and {C:attention}Gomamon{}',
+                '{C:chips}+200{} Chips',
+                'Earn {C:money}$8{} if played hand wins the round',
             },
             {BM.care_status_text(stage)}
         }},
@@ -306,9 +325,6 @@ do
         balatromon_stage = stage, balatromon_evolves_to = 'Vikemon',
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
-            BM.add_digimon_tooltip(info_queue, 'ikkakumon', card)
-            BM.add_digimon_tooltip(info_queue, 'crabmon', card)
-            BM.add_digimon_tooltip(info_queue, 'gomamon', card)
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0, elements = {BM.care_bars(e, stage)}}}
         end,
         in_pool = function(self, args)
@@ -323,7 +339,11 @@ do
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'Zudomon', stage = stage, evolves_to = 'Vikemon', effect = 'Gives +100 Chips and $8 when boss blind effect is activated; applies Ikkakumon, Crabmon and Gomamon'}
+    BM.joker_defs[slug] = {name = 'Zudomon', stage = stage, evolves_to = 'Vikemon', effect = '+200 Chips; earn $8 if played hand wins the round'}
+    BM.register_inherited(slug, {
+        '{C:chips}+200{} Chips',
+        'Earn {C:money}$8{} if played hand wins the round',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -380,7 +400,7 @@ do
         key = slug,
         loc_txt = {name = 'MegaSeadramon', text = {
             {
-                'Face card played gets {C:chips}+30{} Chips permanently',
+                'Face card played gets {C:chips}+40{} Chips permanently',
             },
             {BM.care_status_text(stage)}
         }},
@@ -407,7 +427,7 @@ do
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'MegaSeadramon', stage = stage, evolves_to = 'MetalSeadramon', effect = 'Face card played gets +30 Chips permanently'}
+    BM.joker_defs[slug] = {name = 'MegaSeadramon', stage = stage, evolves_to = 'MetalSeadramon', effect = 'Face card played gets +40 Chips permanently'}
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -420,14 +440,13 @@ do
         key = slug,
         loc_txt = {name = 'Vikemon', text = {
             {
-                '{C:chips}+1100{} Chips, -3 hand size',
+                '{C:chips}+1100{} Chips',
+                '{C:attention}-1{} hand size for each remaining hand',
+                '{C:inactive}(Currently -#4# hand size){}',
             },
             {BM.care_status_text(stage)}
         }},
-        config = {
-            extra = extra,
-            h_size = -3
-        },
+        config = {extra = extra},
         rarity = BM.stage_rarity(stage),
         cost = BM.digimon_costs[stage] or 5,
         atlas = 'Joker', pos = {x = 3, y = 5},
@@ -436,13 +455,16 @@ do
         balatromon_stage = stage, balatromon_evolves_to = '-',
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
-            return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0, elements = {BM.care_bars(e, stage)}}}
+            return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0, elements = {BM.care_bars(e, stage)}, G.GAME.current_round and G.GAME.current_round.hands_left or 0}}
         end,
         in_pool = function(self, args)
             return stage == 'Fresh' or stage == 'In-Training' or stage == 'Rookie' or stage == 'Champion' or stage == 'Rare'
         end,
-        add_to_deck = function(self, card, from_debuff) if not from_debuff then BM.on_add(card, slug) end end,
-        remove_from_deck = function(self, card, from_debuff) if not from_debuff then BM.on_remove(card, slug) end end,
+        add_to_deck = function(self, card, from_debuff) if from_debuff then BM.apply_passive_deck_effect(card, slug) else BM.on_add(card, slug) end end,
+        remove_from_deck = function(self, card, from_debuff) if from_debuff then BM.remove_passive_deck_effect(card, slug) else BM.on_remove(card, slug) end end,
+        update = function(self, card)
+            if card.added_to_deck and BM.is_active_digimon(card) and card.ability.extra._bm_passive_applied then BM.vikemon_size(card, G.GAME.current_round.hands_left) end
+        end,
         can_sell = function(self, card, context) return BM.can_sell(card, slug) end,
         calculate = function(self, card, context)
             BM.care_tick(card, context)
@@ -450,7 +472,7 @@ do
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'Vikemon', stage = stage, evolves_to = '-', effect = '+1100 Chips, -3 hand size'}
+    BM.joker_defs[slug] = {name = 'Vikemon', stage = stage, evolves_to = '-', effect = '+1100 Chips, -1 hand size for each remaining hand'}
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
