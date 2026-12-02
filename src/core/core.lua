@@ -2932,13 +2932,14 @@ function BM.copy_joker(target, strip_negative)
     })
 end
 
-function BM.apply_blind_reduction(card, context, amount, bosses)
+function BM.apply_blind_reduction(card, context, amount, bosses, state)
     if not (context.setting_blind and context.main_eval and not context.blueprint) then return end
     if BM.is_boss() and not bosses then return end
     if not G.GAME.blind or not G.GAME.blind.chips then return end
     local mark = tostring(G.GAME.round_resets.ante) .. ':' .. tostring(G.GAME.blind.name)
-    if card.ability.extra.last_reduced_blind == mark then return end
-    card.ability.extra.last_reduced_blind = mark
+    state = state or card.ability.extra
+    if state.last_reduced_blind == mark then return end
+    state.last_reduced_blind = mark
     local chips = BM.floor(BM.big(G.GAME.blind.chips) * BM.big(1 - amount))
     G.GAME.blind.chips = chips >= BM.big(1) and chips or BM.big(1)
     G.GAME.blind.chip_text = number_format(G.GAME.blind.chips)
