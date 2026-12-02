@@ -946,25 +946,12 @@ H.ikkakumon = function(card,context) if context.joker_main then local n=0; for _
 H.shellmon = function(card,context) if context.setting_blind and context.main_eval and not context.blueprint then BM.add_playing_card{area=G.deck, enhancement='m_stone'}; return {message='Stone Card!'} end end
 H.seadramon = function(card,context) if context.individual and context.cardarea==G.play and BM.is_face(context.other_card) then return {chips=30} end end
 H.zudomon = function(card, context)
-    if not context.joker_main and not context.debuffed_hand then return end
-    local triggered = G.GAME.blind and G.GAME.blind.triggered
-    if context.debuffed_hand then
-        if triggered then return {dollars = 8} end
-        return
-    end
-    local ikkakumon = H.ikkakumon(card, context)
-    local crabmon = H.crabmon(card, context)
-    local gomamon = H.gomamon(card, context)
-    local chips = (ikkakumon and ikkakumon.chips or 0)
-        + (crabmon and crabmon.chips or 0)
-        + (gomamon and gomamon.chips or 0)
-        + (triggered and 100 or 0)
-    if triggered then return {chips = chips, dollars = 8} end
-    if chips > 0 then return {chips = chips} end
+    if context.joker_main then return {chips = 200} end
+    if context.after and context.main_eval and SMODS.last_hand_score and BM.big(G.GAME.chips) + BM.big(SMODS.last_hand_score) >= BM.big(G.GAME.blind.chips) then return {dollars = 8} end
 end
 
 H.marinebullmon = function(card,context) if context.joker_main then local n=BM.count_deck_enhancement('m_stone'); if n>0 then return {chips=25*n} end end end
-H.megaseadramon = function(card,context) if context.individual and context.cardarea==G.play and BM.is_face(context.other_card) and not context.blueprint then context.other_card.ability.perma_bonus=(context.other_card.ability.perma_bonus or 0)+30; return {chips=30,message='+30 Permanent Chips'} end end
+H.megaseadramon = function(card,context) if context.individual and context.cardarea==G.play and BM.is_face(context.other_card) and not context.blueprint then context.other_card.ability.perma_bonus=(context.other_card.ability.perma_bonus or 0)+40; return {chips=40,message='+40 Permanent Chips'} end end
 H.vikemon = simple_chips(1100)
 H.hydramon = function(card,context)
     local inherited=H.marinebullmon(card,context)

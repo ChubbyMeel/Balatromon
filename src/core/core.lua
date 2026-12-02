@@ -712,11 +712,20 @@ local poromon_line = {
     phoenixmon = true, valkyrimon = true,
 }
 
+function BM.vikemon_size(card, hands)
+    local e = card.ability.extra
+    local size = math.max(0, hands or 0)
+    local change = (e.vikemon_size or 0) - size
+    if change ~= 0 then G.hand:change_size(change) end
+    e.vikemon_size = size
+end
+
 function BM.has_passive_deck_effect(slug)
     return slug == 'pururumon'
         or slug == 'poromon'
         or poromon_line[slug]
         or slug == 'herculeskabuterimon'
+        or slug == 'vikemon'
 end
 
 function BM.apply_passive_deck_effect(card, slug)
@@ -736,6 +745,9 @@ function BM.apply_passive_deck_effect(card, slug)
 
     elseif slug == 'poromon' or poromon_line[slug] then
         SMODS.change_discard_limit(1)
+
+    elseif slug == 'vikemon' then
+        BM.vikemon_size(card, G.GAME.current_round.hands_left)
 
     elseif slug == 'herculeskabuterimon' then
         e.hercules_spectral_rate =
@@ -776,6 +788,9 @@ function BM.remove_passive_deck_effect(card, slug)
     elseif applied_slug == 'halsemon' then
         G.GAME.round_resets.discards = G.GAME.round_resets.discards - 3
         G.hand:change_size(1)
+
+    elseif applied_slug == 'vikemon' then
+        BM.vikemon_size(card, 0)
 
     elseif applied_slug == 'herculeskabuterimon' then
         local rate =
