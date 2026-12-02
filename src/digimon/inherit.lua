@@ -108,6 +108,38 @@ H.triceramon = {
     end
 }
 
+H.ludomon = {
+    calculate = function(card, context, state) BM.apply_blind_reduction(card, context, 0.05, true, state) end
+}
+
+H.tialudomon = {calculate = H.ludomon.calculate}
+
+H.knightmon = {
+    calculate = function(card, context)
+        if context.joker_main then return {xmult = 2} end
+    end
+}
+
+H.sakuttomon = {calculate = BM.effect_handlers.sakuttomon}
+
+H.zubamon = {
+    calculate = function(card, context)
+        if context.end_of_round and context.main_eval and not context.blueprint then
+            local count = 0
+            for _, c in ipairs(G.hand.cards) do
+                if BM.has_enhancement(c, 'm_gold') then count = count + 1 end
+            end
+            if count >= 2 then return {dollars = math.floor(count / 2)} end
+        end
+    end
+}
+
+H.duramon = {
+    calculate = function(card, context)
+        if context.repetition and (context.cardarea == G.play or context.cardarea == G.hand) and BM.has_enhancement(context.other_card, 'm_gold') and not context.other_card.debuff and SMODS.pseudorandom_probability(card, 'inherit_duramon', 1, 3) then return {repetitions = 1} end
+    end
+}
+
 function BM.inherit_food(card, amount)
     for _, slug in ipairs(BM.get_inherited(card)) do amount = amount + (BM.inherited_defs[slug].food or 0) end
     return amount

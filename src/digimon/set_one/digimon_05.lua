@@ -78,6 +78,10 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'Sakuttomon', stage = stage, evolves_to = 'Zubamon', effect = 'Create a negative devil at the end of a boss blind'}
+    BM.register_inherited(slug, {
+        'Create a {C:dark_edition}Negative{} {C:tarot}Devil{}',
+        'at the end of a Boss Blind',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -118,6 +122,10 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'Zubamon', stage = stage, evolves_to = 'ZubaEagermon', effect = 'All played face cards turn to gold card'}
+    BM.register_inherited(slug, {
+        'Earn {C:money}$1{} for every 2 {C:attention}Gold Cards{}',
+        'held in hand at the end of the round',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -198,6 +206,10 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'Duramon', stage = stage, evolves_to = 'Durandamon', effect = 'Each played gold card gives $6'}
+    BM.register_inherited(slug, {
+        '{C:green}1 in 3{} chance for',
+        '{C:attention}Gold Cards{} to retrigger',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end

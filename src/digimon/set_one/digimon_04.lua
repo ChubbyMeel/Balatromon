@@ -119,6 +119,7 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'Ludomon', stage = stage, evolves_to = 'TiaLudomon', effect = 'Reduce score requirement to beat small and big blind by 25%'}
+    BM.register_inherited(slug, {'Reduce score requirement to beat', 'any Blind by {C:attention}5%{}'})
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -160,6 +161,7 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'TiaLudomon', stage = stage, evolves_to = 'RaijiLudomon, Knightmon', effect = 'Reduce score requirement to beat any blind by 30%'}
+    BM.register_inherited(slug, {'Reduce score requirement to beat', 'any Blind by {C:attention}5%{}'})
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -244,6 +246,7 @@ elements = {BM.care_bars(e, stage)},e.mult or 0}}
         end,
     }
     BM.joker_defs[slug] = {name = 'Knightmon', stage = stage, evolves_to = 'Gallantmon', effect = 'Gain +6 Mult for every hand played that does not win'}
+    BM.register_inherited(slug, {'{X:mult,C:white}X2{} Mult'})
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
