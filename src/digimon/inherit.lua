@@ -194,6 +194,78 @@ H.magnaangemon = {
     preview_text = {'Gain {X:mult,C:white}X0.3{} Mult every time a Lucky Card triggers'}
 }
 
+H.yukimibotamon = {calculate = BM.effect_handlers.yukimibotamon}
+
+H.nyaromon = {
+    calculate = function(card, context)
+        if context.end_of_round and context.main_eval and BM.is_boss() and not context.blueprint and BM.add_consumable('Tarot', 'c_justice', 'e_negative') then return {message = 'Created!'} end
+    end
+}
+
+local glass_triggers = setmetatable({}, {__mode = 'k'})
+local glass_hands = setmetatable({}, {__mode = 'kv'})
+H.gatomon = {
+    calculate = function(card, context)
+        if context.before then
+            local source = context.blueprint_card or card
+            glass_triggers[source] = 0
+            glass_hands[source] = context.scoring_hand
+        elseif context.after then
+            local source = context.blueprint_card or card
+            glass_triggers[source] = nil
+            glass_hands[source] = nil
+        end
+    end
+}
+
+function BM.install_inherited_glass()
+    local get_chip_x_mult = Card.get_chip_x_mult
+    function Card:get_chip_x_mult(context, ...)
+        local mult = get_chip_x_mult(self, context, ...)
+        if context and context.main_scoring and context.cardarea == G.play and context.scoring_hand and mult > 0 and next(glass_triggers) and self.config.center.key == 'm_glass' then
+            for source, count in pairs(glass_triggers) do
+                if glass_hands[source] == context.scoring_hand and not source.debuff then
+                    glass_triggers[source] = count + 1
+                    mult = mult + 0.05 * (count + 1)
+                end
+            end
+        end
+        return mult
+    end
+end
+
+H.nefertimon = {
+    calculate = function(card, context)
+        if context.mod_probability and context.identifier == 'glass' and BM.has_enhancement(context.trigger_obj, 'm_glass') then return {numerator = context.numerator * 0.5} end
+    end
+}
+
+H.angewomon = {
+    calculate = BM.effect_handlers.angewomon,
+    loc_vars = function(card) return {card.ability.extra.xmult or 1} end,
+    preview_text = {'Gain {X:mult,C:white}X0.69{} Mult every time a Glass Card breaks'}
+}
+
+H.pagumon = {
+    calculate = function(card, context)
+        if context.end_of_round and context.main_eval and BM.is_boss() and not context.blueprint and BM.add_consumable('Tarot', 'c_chariot', 'e_negative') then return {message = 'Created!'} end
+    end
+}
+
+H.demidevimon = {
+    calculate = function(card, context)
+        if context.repetition and context.cardarea == G.hand and not context.end_of_round and not context.other_card.debuff and BM.has_enhancement(context.other_card, 'm_steel') and SMODS.pseudorandom_probability(card, 'inherit_demidevimon', 1, 2) then return {repetitions = 1} end
+    end
+}
+
+H.ladydevimon = {calculate = BM.effect_handlers.ladydevimon}
+
+H.myotismon = {
+    calculate = BM.effect_handlers.myotismon,
+    loc_vars = function(card) return {1 + 0.25 * BM.count_deck_enhancement('m_steel')} end,
+    preview_text = {'Each Steel Card in deck gives {X:mult,C:white}X0.25{} Mult'}
+}
+
 function BM.inherit_food(card, amount)
     for _, slug in ipairs(BM.get_inherited(card)) do amount = amount + (BM.inherited_defs[slug].food or 0) end
     return amount

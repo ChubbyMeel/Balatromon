@@ -36,6 +36,9 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'YukimiBotamon', stage = stage, evolves_to = 'Nyaromon, Pagumon', effect = 'Each played glass card gives +30 Chips'}
+    BM.register_inherited(slug, {
+        'Each played Glass Card gives {C:chips}+30{} Chips',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -77,6 +80,10 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'Nyaromon', stage = stage, evolves_to = 'Salamon', effect = 'Create 2 negative justice at the end of a boss blind'}
+    BM.register_inherited(slug, {
+        'Create a {C:dark_edition}Negative{} Justice',
+        'at the end of a Boss Blind',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -91,7 +98,6 @@ do
             {
                 'If the played hand is a single card,',
                 'turn it into a glass card',
-                'Also applies the effects of Nyaromon and YukimiBotamon',
             },
             {BM.care_status_text(stage)}
         }},
@@ -104,8 +110,6 @@ do
         balatromon_stage = stage, balatromon_evolves_to = 'Gatomon, Nefertimon',
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
-            BM.add_digimon_tooltip(info_queue, 'nyaromon', card)
-            BM.add_digimon_tooltip(info_queue, 'yukimibotamon', card)
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0, elements = {BM.care_bars(e, stage)}}}
         end,
         in_pool = function(self, args)
@@ -120,7 +124,7 @@ do
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'Salamon', stage = stage, evolves_to = 'Gatomon, Nefertimon', effect = 'If the first played card is a single card, turn it into a glass card. Also applies the effects of Nyaromon and YukimiBotamon'}
+    BM.joker_defs[slug] = {name = 'Salamon', stage = stage, evolves_to = 'Gatomon, Nefertimon', effect = 'If the first played card is a single card, turn it into a glass card'}
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -133,8 +137,7 @@ do
         key = slug,
         loc_txt = {name = 'Gatomon', text = {
             {
-                'All played face cards turn to glass cards,',
-                'Also applies Salamon’s effect',
+                'All played face cards turn to glass cards',
             },
             {BM.care_status_text(stage)}
         }},
@@ -147,7 +150,6 @@ do
         balatromon_stage = stage, balatromon_evolves_to = 'Angewomon',
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
-            BM.add_digimon_tooltip(info_queue, 'salamon', card)
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0, elements = {BM.care_bars(e, stage)}}}
         end,
         in_pool = function(self, args)
@@ -162,7 +164,11 @@ do
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'Gatomon', stage = stage, evolves_to = 'Angewomon', effect = 'All played face cards turn to lucky cards, Also applies Salamon’s effect'}
+    BM.joker_defs[slug] = {name = 'Gatomon', stage = stage, evolves_to = 'Angewomon', effect = 'All played face cards turn to glass cards'}
+    BM.register_inherited(slug, {
+        'Each Glass Card trigger increases its',
+        'effect by {X:mult,C:white}X0.05{} Mult for this hand',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -204,6 +210,9 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'Nefertimon', stage = stage, evolves_to = 'Angewomon, HippoGryphonmon', effect = 'Reduce any probability by half (eg, 1 in 3 to 0.5 in 3)'}
+    BM.register_inherited(slug, {
+        'Halve the probability of Glass Cards breaking',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -246,6 +255,10 @@ elements = {BM.care_bars(e, stage)},e.xmult or 1}}
         end,
     }
     BM.joker_defs[slug] = {name = 'Angewomon', stage = stage, evolves_to = 'Magnadramon', effect = 'Gain X0.69 Mult every time a glass card breaks'}
+    BM.register_inherited(slug, {
+        'Gain {X:mult,C:white}X0.69{} Mult every time a Glass Card breaks',
+        '{C:inactive}(Currently {X:mult,C:white}X#1#{C:inactive} Mult){}',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -264,7 +277,6 @@ do
                 {
                     'Glass cards have a {C:green}#4# in #5#{} chance to',
                     '{X:mult,C:white}X3{} Mult additionally',
-                    'Also applies Angewomon’s effect',
                 },
                 {
                     BM.care_status_text(stage),
@@ -289,7 +301,6 @@ do
 
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
-            BM.add_digimon_tooltip(info_queue, 'angewomon', card)
 
             local numerator, denominator =
                 SMODS.get_probability_vars(
@@ -350,7 +361,7 @@ elements = {BM.care_bars(e, stage)},
         name = 'Magnadramon',
         stage = stage,
         evolves_to = '-',
-        effect = 'Glass cards have a 1 in 2 chance to X3 Mult additionally. Also applies Angewomon’s effect'
+        effect = 'Glass cards have a 1 in 2 chance to X3 Mult additionally'
     }
 
     local weight = BM.stage_shop_weight(stage)
@@ -401,6 +412,10 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'Pagumon', stage = stage, evolves_to = 'DemiDevimon', effect = 'Create 2 negative chariot at the end of a boss blind'}
+    BM.register_inherited(slug, {
+        'Create a {C:dark_edition}Negative{} Chariot',
+        'at the end of a Boss Blind',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -442,6 +457,10 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'DemiDevimon', stage = stage, evolves_to = 'Devimon', effect = 'If the first played card is a single card, turn it into a steel card'}
+    BM.register_inherited(slug, {
+        'Steel Cards have a {C:green}1 in 2{} chance',
+        'to retrigger',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -455,7 +474,6 @@ do
         loc_txt = {name = 'Devimon', text = {
             {
                 'Ace and 2 held in hand turn into steel cards',
-                'Also applies the effects of Pagumon and DemiDevimon',
             },
             {BM.care_status_text(stage)}
         }},
@@ -468,8 +486,6 @@ do
         balatromon_stage = stage, balatromon_evolves_to = 'Myotismon, LadyDevimon, Kimeramon',
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
-            BM.add_digimon_tooltip(info_queue, 'pagumon', card)
-            BM.add_digimon_tooltip(info_queue, 'demidevimon', card)
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0, elements = {BM.care_bars(e, stage)}}}
         end,
         in_pool = function(self, args)
@@ -484,7 +500,7 @@ do
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'Devimon', stage = stage, evolves_to = 'Myotismon, LadyDevimon, Kimeramon', effect = 'Ace and 2 held in hand turn into steel cards. Also applies the effects of Pagumon and DemiDevimon'}
+    BM.joker_defs[slug] = {name = 'Devimon', stage = stage, evolves_to = 'Myotismon, LadyDevimon, Kimeramon', effect = 'Ace and 2 held in hand turn into steel cards'}
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -497,7 +513,7 @@ do
         key = slug,
         loc_txt = {name = 'LadyDevimon', text = {
             {
-                'Steel cards give {C:money}$2{} when discarded',
+                'Steel cards give {C:money}$3{} when discarded',
             },
             {BM.care_status_text(stage)}
         }},
@@ -524,7 +540,10 @@ do
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'LadyDevimon', stage = stage, evolves_to = 'MaloMyotismon', effect = 'Steel cards give $2 when discarded'}
+    BM.joker_defs[slug] = {name = 'LadyDevimon', stage = stage, evolves_to = 'MaloMyotismon', effect = 'Steel cards give $3 when discarded'}
+    BM.register_inherited(slug, {
+        'Steel Cards give {C:money}$3{} when discarded',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -568,6 +587,10 @@ elements = {BM.care_bars(e, stage)},current}}
         end,
     }
     BM.joker_defs[slug] = {name = 'Myotismon', stage = stage, evolves_to = 'MaloMyotismon', effect = 'Each Steel card in deck gives X0.25 Mult'}
+    BM.register_inherited(slug, {
+        'Each Steel Card in deck gives {X:mult,C:white}X0.25{} Mult',
+        '{C:inactive}(Currently {X:mult,C:white}X#1#{C:inactive} Mult){}',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -580,8 +603,7 @@ do
         key = slug,
         loc_txt = {name = 'MaloMyotismon', text = {
             {
-                'Each King held in hand gives {X:mult,C:white}X1.5{} Mult',
-                'Also applies Myotismon’s effect',
+                'Each King held in hand gives {X:mult,C:white}X2{} Mult',
             },
             {BM.care_status_text(stage)}
         }},
@@ -594,7 +616,6 @@ do
         balatromon_stage = stage, balatromon_evolves_to = '-',
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
-            BM.add_digimon_tooltip(info_queue, 'myotismon', card)
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0, elements = {BM.care_bars(e, stage)}}}
         end,
         in_pool = function(self, args)
@@ -609,7 +630,7 @@ do
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'MaloMyotismon', stage = stage, evolves_to = '-', effect = 'Each King held in hand gives X1.5 Mult. Also applies Myotismon’s effect'}
+    BM.joker_defs[slug] = {name = 'MaloMyotismon', stage = stage, evolves_to = '-', effect = 'Each King held in hand gives X2 Mult'}
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -622,9 +643,8 @@ do
         key = slug,
         loc_txt = {name = 'Piedmon', text = {
             {
-                'Gain {X:mult,C:white}X1{} Mult for every face card destroyed',
+                'Gain {X:mult,C:white}X1.5{} Mult for every face card destroyed',
                 '{C:inactive}(Currently {X:mult,C:white}X#4#{C:inactive} Mult){}',
-                'Also applies Myotismon’s effect',
             },
             {BM.care_status_text(stage)}
         }},
@@ -637,7 +657,6 @@ do
         balatromon_stage = stage, balatromon_evolves_to = '-',
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
-            BM.add_digimon_tooltip(info_queue, 'myotismon', card)
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0,
 elements = {BM.care_bars(e, stage)},e.xmult or 1}}
         end,
@@ -653,7 +672,7 @@ elements = {BM.care_bars(e, stage)},e.xmult or 1}}
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'Piedmon', stage = stage, evolves_to = '-', effect = 'Gain X1 Mult for every face card destroyed. Also applies Myotismon’s effect'}
+    BM.joker_defs[slug] = {name = 'Piedmon', stage = stage, evolves_to = '-', effect = 'Gain X1.5 Mult for every face card destroyed'}
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
