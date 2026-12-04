@@ -1,11 +1,16 @@
 local BM = Balatromon
 
 BM.inherited_defs = BM.inherited_defs or {}
+local empty = {}
+local inherited_cache = setmetatable({}, {__mode = 'k'})
+local description_cache = setmetatable({}, {__mode = 'k'})
 
 function BM.register_inherited(slug, text)
     local def = BM.inherit_handlers[slug]
     def.text = text
     BM.inherited_defs[slug] = def
+    inherited_cache = setmetatable({}, {__mode = 'k'})
+    description_cache = setmetatable({}, {__mode = 'k'})
 end
 
 local function inherit_profile()
@@ -31,7 +36,7 @@ function BM.install_inherited_localization()
     SMODS.process_loc_text(other, BM.PREFIX .. '_inherit_none', {name = 'Inherited Effect', text = {'{C:inactive}None{}'}})
     SMODS.process_loc_text(other, BM.PREFIX .. '_inherit_locked', {name = 'Inherited Effect', text = {'{C:inactive}Digivolve to discover{}'}})
     for slug, def in pairs(BM.inherited_defs) do
-        SMODS.process_loc_text(other, BM.PREFIX .. '_inherit_' .. slug, {name = 'Inherited Effect', text = def.text})
+        SMODS.process_loc_text(other, BM.PREFIX .. '_inherit_' .. slug, {name = 'Inherited Effect', text = def.preview_text or def.text})
     end
 end
 
@@ -42,15 +47,26 @@ local function add_inherited_tooltip(info_queue, slug)
 end
 
 function BM.get_inherited(card)
-    local extra = card and card.ability and card.ability.extra or {}
-    local result = {}
-    local seen = {}
-    for _, slug in ipairs(extra.evolution_history or {}) do
+    local extra = card and card.ability and card.ability.extra
+    local history = type(extra) == 'table' and extra.evolution_history
+    if not history or #history == 0 then return empty end
+    local cached = inherited_cache[history]
+    if cached and #cached.history == #history then
+        local same = true
+        for i = 1, #history do
+            if cached.history[i] ~= history[i] then same = false; break end
+        end
+        if same then return cached.result end
+    end
+    local result, seen, snapshot = {}, {}, {}
+    for i, slug in ipairs(history) do
+        snapshot[i] = slug
         if BM.inherited_defs[slug] and not seen[slug] then
             result[#result + 1] = slug
             seen[slug] = true
         end
     end
+    inherited_cache[history] = {history = snapshot, result = result}
     return result
 end
 
@@ -114,6 +130,30 @@ function BM.inherited_care_save(card)
     return false
 end
 
+local function inherited_probability(run_effect, slug, card, context, inherited)
+    local ctx = {}
+    for k, v in pairs(context) do ctx[k] = v end
+    local result
+    local function apply(ret)
+        if not ret then return end
+        if ret.numerator ~= nil or ret.denominator ~= nil then
+            result = result or {}
+            if ret.numerator ~= nil then ctx.numerator = ret.numerator; result.numerator = ret.numerator end
+            if ret.denominator ~= nil then ctx.denominator = ret.denominator; result.denominator = ret.denominator end
+        end
+    end
+    for _, ancestor in ipairs(inherited) do
+        local def = BM.inherited_defs[ancestor]
+        if def.calculate and def.order ~= 'after' then apply(def.calculate(card, ctx, state(card, ancestor))) end
+    end
+    apply(run_effect(slug, card, ctx))
+    for _, ancestor in ipairs(inherited) do
+        local def = BM.inherited_defs[ancestor]
+        if def.calculate and def.order == 'after' then apply(def.calculate(card, ctx, state(card, ancestor))) end
+    end
+    return result
+end
+
 function BM.install_inherited_effects()
     if BM._inherited_installed then return end
     BM._inherited_installed = true
@@ -123,8 +163,14 @@ function BM.install_inherited_effects()
         if (context and context.check_enhancement) or (BM.is_tired and BM.is_tired(card)) or (card and card.debuff) or (card and card.ability and card.ability.extra and card.ability.extra.permanently_disabled) then
             return run_effect(slug, card, context)
         end
-        local results = {}
         local inherited = BM.get_inherited(card)
+        if #inherited == 0 then return run_effect(slug, card, context) end
+        if context.mod_probability then
+            for _, ancestor in ipairs(inherited) do
+                if ancestor == 'patamon' or ancestor == 'pegasusmon' then return inherited_probability(run_effect, slug, card, context, inherited) end
+            end
+        end
+        local results = {}
         for _, ancestor in ipairs(inherited) do
             local def = BM.inherited_defs[ancestor]
             if def.calculate and def.order ~= 'after' then
@@ -200,6 +246,25 @@ local function description(card, key, vars)
     local entry = G.localization.descriptions.Joker[key]
     if not entry or not entry.text then return end
 
+    local values = {}
+    for i, value in ipairs(vars or empty) do values[i] = value end
+    for k, value in pairs(vars or empty) do
+        if type(k) ~= 'number' then values[k] = value end
+    end
+    local offsets = {}
+    local cached = description_cache[card]
+    local same = cached and cached.entry == entry and cached.text == entry.text and cached.inherited == inherited and cached.name_parsed == entry.name_parsed
+    for i = #inherited, 1, -1 do
+        local slug = inherited[i]
+        local def = BM.inherited_defs[slug]
+        offsets[i] = #values
+        if same and offsets[i] ~= cached.offsets[i] then same = false end
+        if def.loc_vars then
+            for _, value in ipairs(def.loc_vars(card, state(card, slug)) or empty) do values[#values + 1] = value end
+        end
+    end
+    if same then return cached.loc, values end
+
     local text = {}
     local care
     if type(entry.text[1]) == 'table' then
@@ -209,21 +274,13 @@ local function description(card, key, vars)
         text[1] = entry.text
     end
 
-    local values = {}
-    for i, value in ipairs(vars or {}) do values[i] = value end
-    for k, value in pairs(vars or {}) do
-        if type(k) ~= 'number' then values[k] = value end
-    end
-
     for i = #inherited, 1, -1 do
         local slug = inherited[i]
         local def = BM.inherited_defs[slug]
-        local extra_vars = def.loc_vars and def.loc_vars(card, state(card, slug)) or {}
-        local offset = #values
-        for _, value in ipairs(extra_vars) do values[#values + 1] = value end
+        local offset = offsets[i]
         local name = BM.joker_defs[slug] and BM.joker_defs[slug].name or slug
         local lines = {'{C:attention}Inherited from ' .. name .. '{}'}
-        for _, line in ipairs(def.text or {}) do
+        for _, line in ipairs(def.text or empty) do
             line = line:gsub('#(%d+)#', function(n) return '#' .. offset + tonumber(n) .. '#' end)
             lines[#lines + 1] = line
         end
@@ -236,7 +293,9 @@ local function description(card, key, vars)
         parsed[i] = {}
         for j, line in ipairs(box) do parsed[i][j] = loc_parse_string(line) end
     end
-    return {name = entry.name, name_parsed = entry.name_parsed, text = text, text_parsed = parsed}, values
+    local loc = {name = entry.name, name_parsed = entry.name_parsed, text = text, text_parsed = parsed}
+    description_cache[card] = {entry = entry, text = entry.text, inherited = inherited, name_parsed = entry.name_parsed, offsets = offsets, loc = loc}
+    return loc, values
 end
 
 function BM.install_inherited_tooltips()

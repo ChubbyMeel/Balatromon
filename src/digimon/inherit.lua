@@ -169,6 +169,31 @@ H.seadramon = {
 
 H.zudomon = {calculate = BM.effect_handlers.zudomon}
 
+H.poyomon = {calculate = BM.effect_handlers.poyomon}
+
+H.tokomon = {calculate = BM.effect_handlers.tokomon}
+
+H.patamon = {
+    calculate = function(card, context)
+        if not (context.mod_probability and G.play and context.trigger_obj and context.trigger_obj.area == G.play and BM.has_enhancement(context.trigger_obj, 'm_lucky')) then return end
+        local id = tostring(context.identifier or ''):lower()
+        if not id:find('lucky', 1, true) then return end
+        local count = 0
+        for _, c in ipairs(G.play.cards) do
+            if not c.debuff and BM.has_enhancement(c, 'm_lucky') then count = count + 1 end
+        end
+        if count > 0 then return {numerator = context.numerator + count} end
+    end
+}
+
+H.pegasusmon = {calculate = BM.effect_handlers.pegasusmon}
+
+H.magnaangemon = {
+    calculate = BM.effect_handlers.magnaangemon,
+    loc_vars = function(card) return {card.ability.extra.xmult or 1} end,
+    preview_text = {'Gain {X:mult,C:white}X0.3{} Mult every time a Lucky Card triggers'}
+}
+
 function BM.inherit_food(card, amount)
     for _, slug in ipairs(BM.get_inherited(card)) do amount = amount + (BM.inherited_defs[slug].food or 0) end
     return amount
@@ -180,11 +205,15 @@ function BM.install_inherited_suits()
     local wild
     local function wild_cards(hand)
         local count = 0
-        for _, joker in ipairs(BM.active_digimon()) do
-            for _, slug in ipairs(BM.get_inherited(joker)) do count = count + (BM.inherited_defs[slug].wild or 0) end
+        if G.jokers then
+            for _, joker in ipairs(G.jokers.cards) do
+                if BM.is_active_digimon(joker) then
+                    for _, slug in ipairs(BM.get_inherited(joker)) do count = count + (BM.inherited_defs[slug].wild or 0) end
+                end
+            end
         end
+        if count == 0 then return false end
         local cards = {}
-        if count == 0 then return cards end
         local seen, duplicates = {}, {}
         for _, card in ipairs(hand) do
             local identity = BM.native_card_identity(card)
@@ -204,8 +233,12 @@ function BM.install_inherited_suits()
     function Card:is_suit(suit, ...)
         if is_suit(self, suit, ...) then return true end
         if self.debuff then return false end
-        if wild then return wild[self] == true end
-        return G.play and self.area == G.play and wild_cards(G.play.cards)[self] == true or false
+        if wild ~= nil then return wild and wild[self] == true or false end
+        if G.play and self.area == G.play then
+            local cards = wild_cards(G.play.cards)
+            return cards and cards[self] == true or false
+        end
+        return false
     end
     evaluate_poker_hand = function(hand)
         local previous = wild

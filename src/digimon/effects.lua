@@ -961,22 +961,12 @@ end
 H.metalseadramon = function(card,context) if context.individual and context.cardarea==G.play and not context.blueprint then context.other_card.ability.perma_bonus=(context.other_card.ability.perma_bonus or 0)+50; return {chips=50,message='+50 Permanent Chips'} end end
 H.poyomon = function(card,context) if context.individual and context.cardarea==G.play and BM.has_enhancement(context.other_card,'m_lucky') then return {mult=2} end end
 H.tokomon = boss_negative_tarot('c_magician',1)
-local patamon_effect = single_to('m_lucky')
-H.patamon = function(card, context)
-    local inherited = H.poyomon(card, context)
-    if inherited then return inherited end
-    inherited = H.tokomon(card, context)
-    if inherited then return inherited end
-    return patamon_effect(card, context)
-end
+H.patamon = single_to('m_lucky')
 H.angemon = function(card,context)
-    local inherited = H.patamon(card,context)
     if context.before and context.main_eval and not context.blueprint then
-        if #context.full_hand==1 then BM.set_enhancement(context.full_hand[1],'m_lucky') end
         for _,c in ipairs(context.full_hand or {}) do if BM.card_has_rank(c,7) then BM.set_enhancement(c,'m_lucky') end end
         return {message='Lucky!'}
     end
-    return inherited
 end
 H.pegasusmon = function(card, context)
     if context.mod_probability then
@@ -999,17 +989,12 @@ H.magnaangemon = function(card,context)
     if context.joker_main then return {xmult=e.xmult} end
 end
 H.seraphimon = function(card,context)
-    local inherited = H.magnaangemon(card, context)
     local e=card.ability.extra
     if context.before and context.main_eval and not context.blueprint then e.lucky_money_hit=false end
     if context.pseudorandom_result and context.result and context.trigger_obj and SMODS.is_playing_card(context.trigger_obj) and BM.has_enhancement(context.trigger_obj,'m_lucky') then
         local id=string.lower(tostring(context.identifier or '')); if id:find('money') or id:find('dollar') then e.lucky_money_hit=true end
     end
-    if context.joker_main and e.lucky_money_hit then
-        local xmult = inherited and inherited.xmult or 1
-        return {xmult=xmult*2}
-    end
-    return inherited
+    if context.joker_main and e.lucky_money_hit then return {xmult=2} end
 end
 H.yukimibotamon = function(card,context) if context.individual and context.cardarea==G.play and BM.has_enhancement(context.other_card,'m_glass') then return {chips=30} end end
 H.nyaromon = boss_negative_tarot('c_justice',2)

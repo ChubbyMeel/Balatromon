@@ -36,6 +36,9 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'Poyomon', stage = stage, evolves_to = 'Tokomon, Pagumon', effect = 'Each played lucky card gives +2 Mult'}
+    BM.register_inherited(slug, {
+        'Each played Lucky Card gives {C:mult}+2{} Mult',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -77,6 +80,10 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'Tokomon', stage = stage, evolves_to = 'Patamon', effect = 'Create a negative magician at the end of a boss blind'}
+    BM.register_inherited(slug, {
+        'Create a {C:dark_edition}Negative{} {C:tarot}Magician{} at the end of a',
+        'Boss Blind',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -91,7 +98,6 @@ do
             {
                 'If the played hand is a single card,',
                 'turn it into a lucky card',
-                'Also applies the effects of Tokomon and Poyomon',
             },
             {BM.care_status_text(stage)}
         }},
@@ -104,8 +110,6 @@ do
         balatromon_stage = stage, balatromon_evolves_to = 'Angemon, Pegasusmon',
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
-            BM.add_digimon_tooltip(info_queue, 'tokomon', card)
-            BM.add_digimon_tooltip(info_queue, 'poyomon', card)
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0, elements = {BM.care_bars(e, stage)}}}
         end,
         in_pool = function(self, args)
@@ -120,7 +124,11 @@ do
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'Patamon', stage = stage, evolves_to = 'Angemon, Pegasusmon', effect = 'If the first played card is a single card, turn it into a lucky card. Also applies the effects of Tokomon and Poyomon'}
+    BM.joker_defs[slug] = {name = 'Patamon', stage = stage, evolves_to = 'Angemon, Pegasusmon', effect = 'If the first played card is a single card, turn it into a lucky card'}
+    BM.register_inherited(slug, {
+        'Add {C:green}1{} to Lucky Card probabilities for',
+        'each Lucky Card played this hand',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -134,7 +142,7 @@ do
         loc_txt = {name = 'Angemon', text = {
             {
                 'All played cards with rank 7 turn to lucky',
-                'cards. Also applies Patamon’s effect',
+                'cards',
             },
             {BM.care_status_text(stage)}
         }},
@@ -147,7 +155,6 @@ do
         balatromon_stage = stage, balatromon_evolves_to = 'MagnaAngemon',
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
-            BM.add_digimon_tooltip(info_queue, 'patamon', card)
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0, elements = {BM.care_bars(e, stage)}}}
         end,
         in_pool = function(self, args)
@@ -162,7 +169,7 @@ do
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'Angemon', stage = stage, evolves_to = 'MagnaAngemon', effect = 'All played cards with rank 7 turn to lucky cards. Also applies Patamon’s effect'}
+    BM.joker_defs[slug] = {name = 'Angemon', stage = stage, evolves_to = 'MagnaAngemon', effect = 'All played cards with rank 7 turn to lucky cards'}
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -204,6 +211,10 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'Pegasusmon', stage = stage, evolves_to = 'MagnaAngemon, HippoGryphonmon', effect = 'Double any probability (eg, 1 in 3 to 2 in 3)'}
+    BM.register_inherited(slug, {
+        'Double any probability',
+        '{C:inactive}(eg, {C:green}1 in 3{} to 2 in 3){}',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -247,6 +258,11 @@ elements = {BM.care_bars(e, stage)},e.xmult or 1}}
         end,
     }
     BM.joker_defs[slug] = {name = 'MagnaAngemon', stage = stage, evolves_to = 'Seraphimon', effect = 'Gain X0.3 Mult every time a Lucky Card triggers'}
+    BM.register_inherited(slug, {
+        'Gain {X:mult,C:white}X0.3{} Mult every time a Lucky Card',
+        'triggers',
+        '{C:inactive}(Currently {X:mult,C:white}X#1#{C:inactive} Mult){}',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -260,7 +276,6 @@ do
         loc_txt = {name = 'Seraphimon', text = {
             {
                 'Lucky cards can give {X:mult,C:white}X2{} Mult on money hit',
-                'Also applies MagnaAngemon’s effect',
             },
             {BM.care_status_text(stage)}
         }},
@@ -273,7 +288,6 @@ do
         balatromon_stage = stage, balatromon_evolves_to = '-',
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
-            BM.add_digimon_tooltip(info_queue, 'magnaangemon', card)
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0, elements = {BM.care_bars(e, stage)}}}
         end,
         in_pool = function(self, args)
@@ -288,7 +302,7 @@ do
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'Seraphimon', stage = stage, evolves_to = '-', effect = 'Lucky cards can give X2 Mult on money hit. Also applies MagnaAngemon’s effect'}
+    BM.joker_defs[slug] = {name = 'Seraphimon', stage = stage, evolves_to = '-', effect = 'Lucky cards can give X2 Mult on money hit'}
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
