@@ -343,9 +343,11 @@ end
 local function draw_clip(card, x, shader)
     if not clip_sprites[x] then clip_sprites[x] = SMODS.create_sprite(0, 0, G.CARD_W, G.CARD_H, BM.PREFIX .. '_Clipping', {x = x, y = 0}) end
     local sprite = clip_sprites[x]
+    local previous = sprite.role.draw_major
     sprite.role.draw_major = card
     sprite:draw_shader('dissolve', nil, nil, nil, card.children.center)
     if shader then sprite:draw_shader(shader, nil, card.ARGS.send_to_shader, nil, card.children.center) end
+    sprite.role.draw_major = previous
 end
 
 SMODS.DrawStep {

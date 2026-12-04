@@ -863,3 +863,4 @@ SMODS.debuff_card = function(card, value, source, ...)
     if value and source == 'balatromon_yggdrasil' and BM.prevent_boss_debuff and BM.prevent_boss_debuff(card) then return end
     return balatromon_smods_debuff_card(card, value, source, ...)
 end
+

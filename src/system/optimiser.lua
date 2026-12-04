@@ -67,11 +67,12 @@ end
 local function frame_cached(
     namespace,
     key,
-    producer
+    producer,
+    ...
 )
     if not OPT.enabled
     or not OPT.frame_cache then
-        return producer()
+        return producer(...)
     end
 
     update_frame()
@@ -95,7 +96,7 @@ local function frame_cached(
         OPT.stats.frame_misses + 1
 
     local result =
-        producer()
+        producer(...)
 
     frame_values[cache_key] =
         result
@@ -157,36 +158,8 @@ local function wrap_simple_frame_function(
             return original(...)
         end
 
-        local args = {...}
-        local arg_count = select('#', ...)
-
-        local key = ''
-
-        if key_function then
-            key =
-                key_function(
-                    unpack(
-                        args,
-                        1,
-                        arg_count
-                    )
-                )
-                or ''
-        end
-
-        return frame_cached(
-            name,
-            key,
-            function()
-                return original(
-                    unpack(
-                        args,
-                        1,
-                        arg_count
-                    )
-                )
-            end
-        )
+        local key = key_function and key_function(...) or ''
+        return frame_cached(name, key, original, ...)
     end
 end
 
