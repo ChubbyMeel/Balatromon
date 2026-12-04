@@ -998,23 +998,12 @@ H.seraphimon = function(card,context)
 end
 H.yukimibotamon = function(card,context) if context.individual and context.cardarea==G.play and BM.has_enhancement(context.other_card,'m_glass') then return {chips=30} end end
 H.nyaromon = boss_negative_tarot('c_justice',2)
-local salamon_effect = single_to('m_glass')
-H.salamon = function(card, context)
-    local inherited = H.yukimibotamon(card, context)
-    if inherited then return inherited end
-    inherited = H.nyaromon(card, context)
-    if inherited then return inherited end
-    return salamon_effect(card, context)
-end
+H.salamon = single_to('m_glass')
 H.gatomon = function(card,context)
-    local inherited = H.salamon(card,context)
     if context.before and context.main_eval and not context.blueprint then
-        local single=#context.full_hand==1
-        if single then BM.set_enhancement(context.full_hand[1],'m_glass') end
-        for _,c in ipairs(context.full_hand or {}) do if BM.is_face(c) and not (single and c==context.full_hand[1]) then BM.set_enhancement(c,'m_glass') end end
+        for _,c in ipairs(context.full_hand or {}) do if BM.is_face(c) then BM.set_enhancement(c,'m_glass') end end
         return {message='Changed!'}
     end
-    return inherited
 end
 H.angewomon = function(card,context)
     local e=card.ability.extra; e.xmult=e.xmult or 1
@@ -1022,47 +1011,33 @@ H.angewomon = function(card,context)
     if context.joker_main then return {xmult=e.xmult} end
 end
 H.magnadramon = function(card,context)
-    local inherited = H.angewomon(card, context)
     if context.individual and context.cardarea==G.play and BM.has_enhancement(context.other_card,'m_glass') and (BM.shivamon_guarantees(context.other_card) or SMODS.pseudorandom_probability(card,'magnadramon',1,2)) then return {xmult=3} end
-    return inherited
 end
 H.pagumon = boss_negative_tarot('c_chariot',2)
 H.demidevimon = single_to('m_steel')
 H.devimon = function(card,context)
-    local inherited = H.pagumon(card, context)
-    if inherited then return inherited end
-    inherited = H.demidevimon(card, context)
-    if inherited then return inherited end
     if (context.hand_drawn or context.first_hand_drawn) and context.main_eval and not context.blueprint then
         local changed=false; for _,c in ipairs(G.hand.cards or {}) do if BM.card_has_rank(c,14) or BM.card_has_rank(c,2) then changed=BM.set_enhancement(c,'m_steel') or changed end end
         if changed then return {message='Steel!'} end
     end
 end
-H.ladydevimon = function(card,context) if context.discard and BM.has_enhancement(context.other_card,'m_steel') then return {dollars=2} end end
+H.ladydevimon = function(card,context) if context.discard and BM.has_enhancement(context.other_card,'m_steel') then return {dollars=3} end end
 H.myotismon = function(card,context) if context.joker_main then local n=BM.count_deck_enhancement('m_steel'); if n>0 then return {xmult=1+0.25*n} end end end
 H.malomyotismon = function(card, context)
-    local inherited = H.myotismon(card, context)
     if context.individual
     and context.cardarea == G.hand
     and not context.end_of_round
     and not context.playing_card_end_of_round
     and BM.card_has_rank(context.other_card, 13) then
         return {
-            xmult = 1.5
+            xmult = 2
         }
     end
-
-    return inherited
 end
 H.piedmon = function(card,context)
-    local inherited = H.myotismon(card, context)
     local e=card.ability.extra; e.xmult=e.xmult or 1
-    if context.remove_playing_cards and not context.blueprint then local n=0; for _,c in ipairs(context.removed or {}) do if BM.is_face(c) then n=n+1 end end; if n>0 then e.xmult=e.xmult+n; return {message='XMult Up!'} end end
-    if context.joker_main then
-        local xmult = inherited and inherited.xmult or 1
-        return {xmult=e.xmult*xmult}
-    end
-    return inherited
+    if context.remove_playing_cards and not context.blueprint then local n=0; for _,c in ipairs(context.removed or {}) do if BM.is_face(c) then n=n+1 end end; if n>0 then e.xmult=e.xmult+1.5*n; return {message='XMult Up!'} end end
+    if context.joker_main then return {xmult=e.xmult} end
 end
 H.sakumon = single_to('m_gold')
 H.sakuttomon = boss_negative_tarot('c_devil',1)

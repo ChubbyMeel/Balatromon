@@ -167,7 +167,7 @@ function BM.install_inherited_effects()
         if #inherited == 0 then return run_effect(slug, card, context) end
         if context.mod_probability then
             for _, ancestor in ipairs(inherited) do
-                if ancestor == 'patamon' or ancestor == 'pegasusmon' then return inherited_probability(run_effect, slug, card, context, inherited) end
+                if ancestor == 'patamon' or ancestor == 'pegasusmon' or ancestor == 'nefertimon' then return inherited_probability(run_effect, slug, card, context, inherited) end
             end
         end
         local results = {}
@@ -235,6 +235,7 @@ function BM.install_inherited_effects()
     end
 
     BM.install_inherited_suits()
+    BM.install_inherited_glass()
     BM.install_inherited_localization()
     BM.install_inherited_tooltips()
 end
