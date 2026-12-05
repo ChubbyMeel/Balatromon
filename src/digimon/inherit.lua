@@ -301,6 +301,50 @@ H.raidramon = {
 
 H.aeroveedramon = {calculate = BM.effect_handlers.aeroveedramon}
 
+local function inherit_rank(card, old)
+    local ranks = BM.deck_ranks()
+    if #ranks == 0 then ranks = BM.RANKS end
+    local rank = BM.random_element(ranks, 'inherit_renamon:' .. tostring(card.sort_id or 0) .. ':' .. tostring(G.GAME.round or 0))
+    if rank == old and #ranks > 1 then
+        for i, value in ipairs(ranks) do if value == old then return ranks[i % #ranks + 1] end end
+    end
+    return rank
+end
+
+H.renamon = {
+    on_evolve = function(card, s, old) s.rank = old.target_rank end,
+    calculate = function(card, context, s)
+        if context.end_of_round and context.main_eval and not context.blueprint then
+            s.rank = inherit_rank(card, s.rank)
+            return BM.target_change_return(card, 'Target: ' .. BM.rank_name(s.rank), G.C.ATTENTION)
+        end
+        if context.discard and G.GAME.current_round.discards_used == 0 and s.rank and BM.card_has_rank(context.other_card, s.rank) then return {dollars = 4} end
+    end,
+    loc_vars = function(card, s) return {BM.rank_name(s.rank)} end,
+    preview_text = {'Earn {C:money}$4{} for each discarded {C:attention}[rank]{}', 'on the first discard of each round', '{C:inactive}(Rank changes at end of round){}'}
+}
+
+H.kyubimon = {
+    on_evolve = function(card, s, old) s.payout = old.payout or 10 end,
+    on_return = function(card, s) card.ability.extra.payout = s.payout or 10 end,
+    payout = function(card, s) return s.payout or 10 end,
+    loc_vars = function(card, s) return {s.payout or 10} end,
+    preview_text = {"Earn Kyubimon's final payout", 'at the end of each round'}
+}
+
+H.taomon = {
+    on_evolve = function(card, s)
+        local inherited = card.ability.extra.bm_inherited_state
+        s.rank = inherited.renamon and inherited.renamon.rank or inherit_rank(card)
+        BM.thrash(card, 'renamon')
+    end,
+    calculate = function(card, context, s)
+        if context.discard and s.rank and BM.card_has_rank(context.other_card, s.rank) then return {dollars = 5} end
+    end,
+    loc_vars = function(card, s) return {BM.rank_name(s.rank)} end,
+    preview_text = {'Thrash Renamon inherited effect', 'Earn {C:money}$5{} for each discarded {C:attention}[rank]{}'}
+}
+
 function BM.inherit_food(card, amount)
     for _, slug in ipairs(BM.get_inherited(card)) do amount = amount + (BM.inherited_defs[slug].food or 0) end
     return amount

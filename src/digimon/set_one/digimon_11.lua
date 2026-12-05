@@ -95,7 +95,7 @@ do
         key = slug,
         loc_txt = {name = 'Renamon', text = {
             {
-                'Earn {C:money}$5{} for each discarded {C:attention}#4#{}',
+                'Earn {C:money}$3{} for each discarded {C:attention}#4#{}',
                 '{C:inactive}(rank changes at end of round){}',
             },
             {BM.care_status_text(stage)}
@@ -125,7 +125,12 @@ elements = {BM.care_bars(e, stage)},BM.rank_name(target_rank)}}
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'Renamon', stage = stage, evolves_to = 'Kyubimon, ZubaEagermon, Gatomon', effect = 'Earn $5 for each discarded [rank] {C:inactive}(rank changes at end of round){}'}
+    BM.joker_defs[slug] = {name = 'Renamon', stage = stage, evolves_to = 'Kyubimon, ZubaEagermon, Gatomon', effect = 'Earn $3 for each discarded [rank] {C:inactive}(rank changes at end of round){}'}
+    BM.register_inherited(slug, {
+        'Earn {C:money}$4{} for each discarded {C:attention}#1#{}',
+        'on the first discard of each round',
+        '{C:inactive}(Rank changes at end of round){}',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -172,6 +177,9 @@ elements = {BM.care_bars(e, stage)},e.payout or 10}}
         end,
     }
     BM.joker_defs[slug] = {name = 'Kyubimon', stage = stage, evolves_to = 'Taomon, LadyDevimon', effect = 'Earn $10 at end of round. Payout increases by $2 when Boss Blind is defeated'}
+    BM.register_inherited(slug, {
+        'Earn {C:money}$#1#{} at end of round',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -215,6 +223,9 @@ elements = {BM.care_bars(e, stage)},current}}
         end,
     }
     BM.joker_defs[slug] = {name = 'Taomon', stage = stage, evolves_to = 'Sakuyamon, Piedmon', effect = 'X1 Mult for every $15 owned'}
+    BM.register_inherited(slug, {
+        'Earn {C:money}$5{} for each discarded {C:attention}#1#{}',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -240,7 +251,6 @@ do
             text = {
                 {
                     '{X:mult,C:white}X1{} Mult for every {C:money}$10{} owned',
-                    'Also has the {C:attention}Renamon{} effect',
                     '{C:inactive}(Currently {X:mult,C:white}X#4#{C:inactive} Mult){}',
                 },
                 {
@@ -275,23 +285,11 @@ do
                 and card.ability.extra
                 or extra
 
-            local target_rank =
-                card
-                and BM.ensure_shared_target(
-                    'renamon_family_rank',
-                    BM.RANKS,
-                    'renamon_rank'
-                )
-                or e.target_rank
-                or 14
-
             local current_xmult =
                 math.max(
                     1,
                     BM.cash_mult(10)
                 )
-
-            BM.add_digimon_tooltip(info_queue, 'renamon', card)
 
             return {
                 vars = {
@@ -347,7 +345,7 @@ elements = {BM.care_bars(e, stage)},
         name = 'Sakuyamon',
         stage = stage,
         evolves_to = '-',
-        effect = 'X1 Mult for every $10 owned, apply Renamon effect'
+        effect = 'X1 Mult for every $10 owned'
     }
 
     local weight =
