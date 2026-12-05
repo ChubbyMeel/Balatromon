@@ -191,8 +191,19 @@ function BM.install_inherited_effects()
         end
 
         if #results == 0 then return end
-        if #results == 1 then return results[1] end
-        return SMODS.merge_effects(results)
+        local result = #results == 1 and results[1] or SMODS.merge_effects(results)
+        if context.repetition then
+            local multiplier = 1
+            for _, ancestor in ipairs(inherited) do multiplier = multiplier * (BM.inherited_defs[ancestor].retrigger_multiplier or 1) end
+            if multiplier ~= 1 then
+                local effect = result
+                while type(effect) == 'table' do
+                    if effect.repetitions then effect.repetitions = effect.repetitions * multiplier end
+                    effect = effect.extra
+                end
+            end
+        end
+        return result
     end
 
 
