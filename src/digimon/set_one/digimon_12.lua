@@ -101,6 +101,10 @@ elements = {BM.care_bars(e, stage)},
         effect = 'Each face card held in hand has a 1 in 2 chance to give $1'
     }
 
+    BM.register_inherited(slug, {
+        'Each face card held in hand has a {C:green}1 in 2{}',
+        'chance to give {C:money}$1{}',
+    })
     local weight = BM.stage_shop_weight(stage)
 
     if weight > 0 then
@@ -254,6 +258,10 @@ elements = {BM.care_bars(e, stage)},
         effect = '1 in 4 chance for each played 8, 10, and Jacks to create a Tarot card when scored'
     }
 
+    BM.register_inherited(slug, {
+        '{C:green}1 in 4{} chance for each played 8, 10 or Jack',
+        'to create a {C:tarot}Tarot{} card when scored',
+    })
     local weight = BM.stage_shop_weight(stage)
 
     if weight > 0 then
@@ -275,7 +283,6 @@ do
             {
                 'Played face cards, Ace cards and 2\'s give {C:mult}+5{}',
                 'Mult when scored',
-                'Apply {C:attention}Terriermon{} effect',
             },
             {BM.care_status_text(stage)}
         }},
@@ -287,7 +294,6 @@ do
         balatromon = true,
         balatromon_stage = stage, balatromon_evolves_to = 'Rapidmon',
         loc_vars = function(self, info_queue, card)
-            BM.add_digimon_tooltip(info_queue, 'terriermon', card)
             local e = card and card.ability and card.ability.extra or extra
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0, elements = {BM.care_bars(e, stage)}}}
         end,
@@ -303,7 +309,11 @@ do
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'Gargomon', stage = stage, evolves_to = 'Rapidmon', effect = 'Played face cards, Ace cards and 2\'s give +5 Mult when scored. Apply Terriermon effect'}
+    BM.joker_defs[slug] = {name = 'Gargomon', stage = stage, evolves_to = 'Rapidmon', effect = 'Played face cards, Ace cards and 2\'s give +5 Mult when scored'}
+    BM.register_inherited(slug, {
+        'Played face cards, Ace cards and 2\'s give {C:mult}+3{}',
+        'Mult when scored',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -345,6 +355,10 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'Guardromon', stage = stage, evolves_to = 'Andromon, Tankdramon', effect = 'When round begins, add a random playing card with a random seal to your hand'}
+    BM.register_inherited(slug, {
+        'If played hand is not a Straight, gain a random',
+        'playing card with a random seal and draw it to hand',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -358,8 +372,6 @@ do
         loc_txt = {name = 'Machmon', text = {
             {
                 'Allows Straights to be made with gaps of 1 rank',
-                'If played hand is not a Straight, gain a random',
-                'playing card with a random seal and draw it to hand',
             },
             {BM.care_status_text(stage)}
         }},
@@ -386,7 +398,10 @@ do
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'Machmon', stage = stage, evolves_to = 'LoaderLeomon, Tankdramon', effect = 'Allows Straights to be made with gaps of 1 rank. If played hand is not a Straight, gain a random playing card with a random seal and draw it to hand'}
+    BM.joker_defs[slug] = {name = 'Machmon', stage = stage, evolves_to = 'LoaderLeomon, Tankdramon', effect = 'Allows Straights to be made with gaps of 1 rank'}
+    BM.register_inherited(slug, {
+        'Allows Straights to be made with gaps of 1 rank',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -401,8 +416,6 @@ do
             {
                 'If first discard of round has only 1 card,',
                 'destroy it and earn {C:money}$3{}',
-                'If discard is not yet used this round,',
-                'apply {C:attention}Gargomon{}',
             },
             {BM.care_status_text(stage)}
         }},
@@ -414,7 +427,6 @@ do
         balatromon = true,
         balatromon_stage = stage, balatromon_evolves_to = 'MegaGargomon',
         loc_vars = function(self, info_queue, card)
-            BM.add_digimon_tooltip(info_queue, 'gargomon', card)
             local e = card and card.ability and card.ability.extra or extra
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0, elements = {BM.care_bars(e, stage)}}}
         end,
@@ -430,7 +442,11 @@ do
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'Rapidmon', stage = stage, evolves_to = 'MegaGargomon', effect = 'If first discard of round has only 1 card, destroy it and earn $3. If discard is not yet used this round, apply Gargomon'}
+    BM.joker_defs[slug] = {name = 'Rapidmon', stage = stage, evolves_to = 'MegaGargomon', effect = 'If first discard of round has only 1 card, destroy it and earn $3'}
+    BM.register_inherited(slug, {
+        'If first discard of round has only 1 card,',
+        'destroy it and earn {C:money}$3{}',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -472,6 +488,10 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'Andromon', stage = stage, evolves_to = 'HiAndromon', effect = 'Hearts and Diamonds count as the same suit, Spades and Clubs count as the same suit'}
+    BM.register_inherited(slug, {
+        'Hearts and Diamonds count as the same suit,',
+        'Spades and Clubs count as the same suit',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -513,6 +533,10 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'Tankdramon', stage = stage, evolves_to = 'Machinedramon', effect = 'Activate any purple seal and gold seal held in hand at the end of a round'}
+    BM.register_inherited(slug, {
+        'Activate any purple seal and gold seal held in',
+        'hand at the end of a round',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -527,8 +551,6 @@ do
             {
                 'Creates a Negative copy of 1 random consumable',
                 'card in your possession at the end of the shop',
-                'If no consumable is in the consumable slot at',
-                'start of round, apply {C:attention}Rapidmon{}',
             },
             {BM.care_status_text(stage)}
         }},
@@ -540,7 +562,6 @@ do
         balatromon = true,
         balatromon_stage = stage, balatromon_evolves_to = '-',
         loc_vars = function(self, info_queue, card)
-            BM.add_digimon_tooltip(info_queue, 'rapidmon', card)
             local e = card and card.ability and card.ability.extra or extra
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0, elements = {BM.care_bars(e, stage)}}}
         end,
@@ -556,7 +577,7 @@ do
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'MegaGargomon', stage = stage, evolves_to = '-', effect = 'Creates a Negative copy of 1 random consumable card in your possession at the end of the shop. If no consumable is in the consumable slot at start of round, apply Rapidmon'}
+    BM.joker_defs[slug] = {name = 'MegaGargomon', stage = stage, evolves_to = '-', effect = 'Creates a Negative copy of 1 random consumable card in your possession at the end of the shop'}
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
