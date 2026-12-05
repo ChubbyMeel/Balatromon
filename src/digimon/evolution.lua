@@ -682,14 +682,8 @@ BM.evolution_rules = {
     },
 
     antylamon = {
-        cherubimon_good = {
-            note = 'Standard route'
-        },
-
-        cherubimon_evil = {
-            min_hunger = 3,
-            note = 'High-Hunger route'
-        },
+        cherubimon_good = {note = 'Turuiemon route'},
+        cherubimon_evil = {note = 'Wendigomon route'},
     },
 }
 
@@ -712,8 +706,20 @@ local function split_evolution_names(raw)
     return out
 end
 
+function BM.antylamon_route(history, index)
+    local previous = history and history[(index or (#history + 1)) - 1]
+    if previous == 'turuiemon' then return 'good' end
+    if previous == 'wendigomon' then return 'evil' end
+end
+
 function BM.parse_evolution_names(card)
     local center = card and card.config and card.config.center
+    if BM.get_card_slug(card) == 'antylamon' then
+        local route = BM.antylamon_route(card.ability.extra.evolution_history)
+        if route == 'good' then return {'Cherubimon (Good)'} end
+        if route == 'evil' then return {'Cherubimon (Evil)'} end
+        return {}
+    end
     return split_evolution_names(center and center.balatromon_evolves_to)
 end
 

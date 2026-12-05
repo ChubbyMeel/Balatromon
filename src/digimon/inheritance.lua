@@ -40,9 +40,11 @@ function BM.install_inherited_localization()
     end
 end
 
-local function add_inherited_tooltip(info_queue, slug)
+local function add_inherited_tooltip(info_queue, slug, card)
     local key = 'none'
-    if BM.inherited_defs[slug] then key = BM.is_inherited_discovered(slug) and slug or 'locked' end
+    local def = BM.inherited_defs[slug]
+    local history = card.ability.extra.evolution_history or empty
+    if def and (not def.available or def.available(history, #history + 1)) then key = BM.is_inherited_discovered(slug) and slug or 'locked' end
     info_queue[#info_queue + 1] = {set = 'Other', key = BM.PREFIX .. '_inherit_' .. key}
 end
 
@@ -61,7 +63,8 @@ function BM.get_inherited(card)
     local result, seen, snapshot = {}, {}, {}
     for i, slug in ipairs(history) do
         snapshot[i] = slug
-        if BM.inherited_defs[slug] and not seen[slug] then
+        local def = BM.inherited_defs[slug]
+        if def and not seen[slug] and (not def.available or def.available(history, i)) then
             result[#result + 1] = slug
             seen[slug] = true
         end
@@ -339,7 +342,7 @@ function BM.install_inherited_tooltips()
         center.loc_vars = function(self, info_queue, card)
             local result = old_loc_vars and old_loc_vars(self, info_queue, card) or {}
             if card and card.config and card.config.center.key == self.key then
-                if info_queue then add_inherited_tooltip(info_queue, BM.get_card_slug(card)) end
+                if info_queue then add_inherited_tooltip(info_queue, BM.get_card_slug(card), card) end
                 local key = result.key or self.key
                 local loc, values = description(card, key, result.vars)
                 if loc then

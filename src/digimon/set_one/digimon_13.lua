@@ -33,6 +33,11 @@ BM.register_digimon({
         }
     end,
 
+    inherit = {
+        'Each played {C:attention}face card{} has a',
+        '{C:green}#1# in #2#{} chance to give {C:money}$2{}'
+    },
+
     effect =
         'Each played face card has a 1 in 2 chance to give $2'
 })
@@ -113,6 +118,14 @@ BM.register_digimon({
         }
     end,
 
+    inherit = {
+        'If played hand contains a {C:attention}King{}',
+        'and a {C:attention}Queen{} or {C:attention}10{},',
+        '{C:green}#1# in #2#{} chance to create a random',
+        '{C:spectral}Spectral{} card',
+        '{C:inactive}(Must have room){}'
+    },
+
     effect =
         'If hand contains King, Queen and 10, 1 in 3 chance for Planet and 1 in 5 chance for Spectral'
 })
@@ -147,6 +160,13 @@ BM.register_digimon({
         }
     end,
 
+    inherit = {
+        'Gain {C:mult}+10{} Mult for consecutive',
+        '{C:attention}most played{} poker hands',
+        'Resets when the streak is broken',
+        '{C:inactive}(Currently {C:mult}+#1#{C:inactive} Mult){}'
+    },
+
     effect =
         'Gain +10 Mult for consecutive most-played poker hands; resets when streak breaks'
 })
@@ -180,6 +200,13 @@ BM.register_digimon({
             e.mult or 0
         }
     end,
+
+    inherit = {
+        'Gain {C:mult}+15{} Mult for consecutive hands',
+        'that are {C:attention}not{} most played poker hands',
+        'Resets when the streak is broken',
+        '{C:inactive}(Currently {C:mult}+#1#{C:inactive} Mult){}'
+    },
 
     effect =
         'Gain +15 Mult for consecutive non-most-played poker hands; resets when streak breaks'
@@ -220,6 +247,11 @@ BM.register_digimon({
             e.evil_xmult or 1
         }
     end,
+
+    inherit = {
+        'Retains the {C:attention}#2#{} stat',
+        '{X:mult,C:white}X#1#{} Mult'
+    },
 
     effect =
         'Good gains X0.2 on most-played hands, Evil gains X0.75 otherwise; corresponding stat scores'
