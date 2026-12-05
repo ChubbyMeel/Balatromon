@@ -52,6 +52,16 @@ H.gabumon = {
     end
 }
 
+H.elecmon = {
+    calculate = function(card, context)
+        if context.joker_main then return {xchips = 0.5 * G.GAME.current_round.discards_left} end
+    end
+}
+
+H.grapleomon = {
+    upgrade = function(card) return 0.5 end
+}
+
 H.leomon = {
     care_save = function(card)
         local e = card.ability.extra
