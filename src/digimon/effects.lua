@@ -3960,9 +3960,8 @@ function(card, context)
 end
 
 H.turuiemon =
-function(card, context)
-    local e =
-        card.ability.extra
+function(card, context, inherited)
+    local e = inherited or card.ability.extra
 
     e.mult =
         e.mult or 0
@@ -4005,9 +4004,8 @@ function(card, context)
 end
 
 H.wendigomon =
-function(card, context)
-    local e =
-        card.ability.extra
+function(card, context, inherited)
+    local e = inherited or card.ability.extra
 
     e.mult =
         e.mult or 0

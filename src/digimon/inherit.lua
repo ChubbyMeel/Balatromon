@@ -389,6 +389,77 @@ H.andromon = {}
 
 H.tankdramon = {calculate = BM.effect_handlers.tankdramon}
 
+H.conomon = {
+    calculate = BM.effect_handlers.conomon,
+    loc_vars = function(card) return {SMODS.get_probability_vars(card, 1, 2, 'conomon_face')} end,
+    preview_text = {'Each played {C:attention}face card{} has a', '{C:green}1 in 2{} chance to give {C:money}$2{}'}
+}
+
+H.lopmon = {
+    calculate = function(card, context)
+        if not (context.before and context.main_eval and not context.blueprint) then return end
+        local king, queen, ten
+        for _, played in ipairs(context.full_hand or {}) do
+            if BM.card_has_rank(played, 13) then king = true end
+            if BM.card_has_rank(played, 12) then queen = true end
+            if BM.card_has_rank(played, 10) then ten = true end
+        end
+        if king and (queen or ten) and SMODS.pseudorandom_probability(card, 'inherit_lopmon_spectral', 1, 2) and BM.add_consumable('Spectral') then return {message = 'Spectral!', colour = G.C.PURPLE} end
+    end,
+    loc_vars = function(card) return {SMODS.get_probability_vars(card, 1, 2, 'inherit_lopmon_spectral')} end,
+    preview_text = {'If played hand contains a {C:attention}King{}', 'and a {C:attention}Queen{} or {C:attention}10{},', '{C:green}1 in 2{} chance to create a random', '{C:spectral}Spectral{} card', '{C:inactive}(Must have room){}'}
+}
+
+H.turuiemon = {
+    on_evolve = function(card, s, old) s.mult = old.mult or 0 end,
+    calculate = BM.effect_handlers.turuiemon,
+    loc_vars = function(card, s) return {s.mult or 0} end,
+    preview_text = {'Gain {C:mult}+10{} Mult for consecutive', '{C:attention}most played{} poker hands', 'Resets when the streak is broken'}
+}
+
+H.wendigomon = {
+    on_evolve = function(card, s, old) s.mult = old.mult or 0 end,
+    calculate = BM.effect_handlers.wendigomon,
+    loc_vars = function(card, s) return {s.mult or 0} end,
+    preview_text = {'Gain {C:mult}+15{} Mult for consecutive hands', 'that are {C:attention}not{} most played poker hands', 'Resets when the streak is broken'}
+}
+
+local function antylamon_inherited_value(card, s)
+    if s.xmult then return s.xmult, s.alignment end
+    local e = card.ability.extra
+    for i, slug in ipairs(e.evolution_history or {}) do
+        if slug == 'antylamon' then
+            local alignment = BM.antylamon_route(e.evolution_history, i)
+            if alignment then
+                local bank = e.bm_progress and e.bm_progress.bank
+                local saved = bank and bank[alignment .. '_xmult']
+                return 1 + (saved and saved.gain or 0), alignment
+            end
+        end
+    end
+    return 1
+end
+
+H.antylamon = {
+    available = function(history, index) return BM.antylamon_route(history, index) ~= nil end,
+    on_evolve = function(card, s, old)
+        local history = card.ability.extra.evolution_history
+        s.alignment = BM.antylamon_route(history, #history)
+        if s.alignment then s.xmult = old[s.alignment .. '_xmult'] or 1 end
+    end,
+    calculate = function(card, context, s)
+        if context.joker_main then
+            local value, alignment = antylamon_inherited_value(card, s)
+            if alignment then return {xmult = value} end
+        end
+    end,
+    loc_vars = function(card, s)
+        local value, alignment = antylamon_inherited_value(card, s)
+        return {value, alignment == 'evil' and 'Evil' or 'Good'}
+    end,
+    preview_text = {'Retain the final {C:green}Good{} or {C:purple}Evil{} stat', 'as {X:mult,C:white}XMult{} depending on the', 'previous Digivolution route'}
+}
+
 function BM.inherit_food(card, amount)
     for _, slug in ipairs(BM.get_inherited(card)) do amount = amount + (BM.inherited_defs[slug].food or 0) end
     return amount
