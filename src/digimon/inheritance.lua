@@ -113,6 +113,17 @@ function BM.thrash(card, slug)
     return true
 end
 
+function BM.finish_inherited_evolution(card, old_slug, old_extra, new_slug, dedigivolution)
+    if dedigivolution then
+        local def = BM.inherited_defs[new_slug]
+        local saved = card.ability.extra.bm_inherited_state
+        if def and def.on_return and saved and saved[new_slug] then def.on_return(card, saved[new_slug]) end
+    else
+        local def = BM.inherited_defs[old_slug]
+        if def and def.on_evolve then def.on_evolve(card, state(card, old_slug), old_extra) end
+    end
+end
+
 function BM.inherit_gain(card, amount)
     local times = 1
     for _, slug in ipairs(BM.get_inherited(card)) do
@@ -313,6 +324,17 @@ end
 function BM.install_inherited_tooltips()
     for _, center in pairs(SMODS.Centers or {}) do
         if center.balatromon and center.balatromon_stage ~= 'Digitama' then
+        local old_payout = center.calc_dollar_bonus
+        center.calc_dollar_bonus = function(self, card)
+            local dollars = old_payout and old_payout(self, card) or 0
+            if not card.debuff and not card.ability.extra.permanently_disabled and not BM.is_tired(card) then
+                for _, slug in ipairs(BM.get_inherited(card)) do
+                    local def = BM.inherited_defs[slug]
+                    if def.payout then dollars = dollars + (def.payout(card, state(card, slug)) or 0) end
+                end
+            end
+            if dollars ~= 0 then return dollars end
+        end
         local old_loc_vars = center.loc_vars
         center.loc_vars = function(self, info_queue, card)
             local result = old_loc_vars and old_loc_vars(self, info_queue, card) or {}

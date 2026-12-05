@@ -1394,6 +1394,7 @@ function BM.perform_digivolution(card, option, device_key, opts)
     card.ability.extra.evolution_history =
         carry.evolution_history
     card.ability.extra.bm_inherited_state = inherited_state
+    BM.finish_inherited_evolution(card, old_slug, e, option.slug, option.is_dedigivolution)
 
     card.ability.extra.previous_form =
         carry.previous_form
@@ -1904,6 +1905,7 @@ function BM.dedigivolve_one_stage(card)
     card.ability.extra.evolution_history =
         history
     card.ability.extra.bm_inherited_state = inherited_state
+    BM.finish_inherited_evolution(card, old_slug, old_extra, previous_slug, true)
 
     card.ability.extra.previous_form =
         history[#history]
