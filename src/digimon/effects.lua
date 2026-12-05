@@ -2941,7 +2941,7 @@ end
 H.wormmon = function(card, context)
     return bm_rank_retrigger(
         context,
-        {3, 4, 5},
+        {3, 5},
         1
     )
 end
@@ -2949,7 +2949,7 @@ end
 H.stingmon = function(card, context)
     return bm_rank_retrigger(
         context,
-        {2, 3, 4, 5, 10},
+        {2, 10},
         2
     )
 end
@@ -3708,25 +3708,6 @@ H.aeroveedramon = function(card, context)
 end
 
 H.ultraforceveedramon = function(card, context)
-    if context.repetition
-    and context.cardarea == G.play
-    and context.scoring_hand
-    and context.scoring_hand[1]
-    and context.other_card then
-        local first =
-            context.scoring_hand[1]
-
-        if bm_is_enhanced(first)
-        and bm_same_enhancement(
-            first,
-            context.other_card
-        ) then
-            return {
-                repetitions = 2
-            }
-        end
-    end
-
     if context.individual
     and context.cardarea == G.hand
     and not context.end_of_round

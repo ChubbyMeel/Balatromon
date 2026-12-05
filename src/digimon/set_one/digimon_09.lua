@@ -36,6 +36,9 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'Chibomon', stage = stage, evolves_to = 'DemiVeemon', effect = 'Retrigger last played card used in scoring'}
+    BM.register_inherited(slug, {
+        'Retrigger last played card used in scoring',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -117,6 +120,10 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'Veemon', stage = stage, evolves_to = 'ExVeemon, Flamedramon, Raidramon, Veedramon', effect = 'Retrigger first played card used in scoring 2 additional times'}
+    BM.register_inherited(slug, {
+        'Retrigger first played card used in scoring',
+        '{C:attention}2 additional times{} if it is not a face card',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -261,6 +268,9 @@ elements = {BM.care_bars(e, stage)},
         effect = '1 in 3 chance to level up played poker hand'
     }
 
+    BM.register_inherited(slug, {
+        '{C:green}1 in 3{} chance to level up played poker hand',
+    })
     local weight = BM.stage_shop_weight(stage)
 
     if weight > 0 then
@@ -319,6 +329,10 @@ BM.register_digimon({
 
     end,
 
+    inherit = {
+        '{C:green}1 in 3{} chance for each scoring card',
+        'to give {X:chips,C:white}X1.3{} Chips',
+    },
     effect = '1 in 2 chance for played cards of the target suit to give X1.25 Chips'
 })
 
@@ -400,6 +414,10 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'Wingdramon', stage = stage, evolves_to = 'Gallantmon, BlackWarGreymon', effect = 'Upgrade the level of the first discarded poker hand each round'}
+    BM.register_inherited(slug, {
+        'Upgrade the level of the first discarded poker',
+        'hand each round',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -449,6 +467,11 @@ BM.register_digimon({
         'retrigger {C:attention}2 additional times{}'
     },
 
+    inherit = {
+        'Cards sharing an {C:attention}Enhancement{}',
+        'with the first scoring card',
+        'retrigger {C:attention}2 additional times{}',
+    },
     effect = 'Cards with the same enhancement as the first scoring card retrigger twice'
 })
 
@@ -463,10 +486,9 @@ BM.register_digimon({
         'Cards held in hand randomly give',
         '{X:mult,C:white}X2{} Mult or {C:money}$2{}',
         'Scoring cards have a {C:green}1 in 3{} chance',
-        'to give {X:mult,C:white}X2{} Mult or {C:mult}+20{} Mult',
-        '{C:inactive}Also applies AeroVeedramon{}'
+        'to give {X:mult,C:white}X2{} Mult or {C:mult}+20{} Mult'
     },
 
-    effect = 'Held cards give X2 Mult or $2; scoring cards may give X2 Mult or +20 Mult; applies AeroVeedramon'
+    effect = 'Held cards give X2 Mult or $2; scoring cards may give X2 Mult or +20 Mult'
 })
 

@@ -266,6 +266,41 @@ H.myotismon = {
     preview_text = {'Each Steel Card in deck gives {X:mult,C:white}X0.25{} Mult'}
 }
 
+H.chibomon = {calculate = BM.effect_handlers.chibomon}
+
+H.veemon = {
+    calculate = function(card, context)
+        if context.repetition and context.cardarea == G.play and context.scoring_hand and context.other_card == context.scoring_hand[1] and not BM.is_face(context.other_card) then return {repetitions = 2} end
+    end
+}
+
+H.flamedramon = {calculate = BM.effect_handlers.flamedramon}
+
+H.wingdramon = {calculate = BM.effect_handlers.wingdramon}
+
+H.leafmon = {calculate = BM.effect_handlers.leafmon}
+
+H.minomon = {calculate = BM.effect_handlers.minomon}
+
+H.wormmon = {calculate = BM.effect_handlers.wormmon}
+
+H.stingmon = {
+    retrigger_multiplier = 2,
+    calculate = function(card, context)
+        if context.repetition and context.cardarea == G.play and context.other_card and not context.other_card.debuff and (BM.card_has_rank(context.other_card, 2) or BM.card_has_rank(context.other_card, 10)) then return {repetitions = 1} end
+    end
+}
+
+H.dinobeemon = {calculate = BM.effect_handlers.dinobeemon}
+
+H.raidramon = {
+    calculate = function(card, context)
+        if context.individual and context.cardarea == G.play and SMODS.pseudorandom_probability(card, 'inherit_raidramon', 1, 3) then return {xchips = 1.3} end
+    end
+}
+
+H.aeroveedramon = {calculate = BM.effect_handlers.aeroveedramon}
+
 function BM.inherit_food(card, amount)
     for _, slug in ipairs(BM.get_inherited(card)) do amount = amount + (BM.inherited_defs[slug].food or 0) end
     return amount

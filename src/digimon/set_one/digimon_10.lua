@@ -10,6 +10,9 @@ BM.register_digimon({
         'Retrigger each played {C:attention}9{}',
         '{C:attention}1 additional time{}',
     },
+    inherit = {
+        'Retrigger each played {C:attention}9{}',
+    },
     effect = 'Retrigger each played 9 one additional time'
 })
 
@@ -23,6 +26,9 @@ BM.register_digimon({
         'Retrigger each played {C:attention}7{} and {C:attention}4{}',
         '{C:attention}1 additional time{}',
     },
+    inherit = {
+        'Retrigger each played {C:attention}7{} and {C:attention}4{}',
+    },
     effect = 'Retrigger each played 7 and 4 one additional time'
 })
 
@@ -33,10 +39,13 @@ BM.register_digimon({
     evolves_to = 'Stingmon',
     pos = {x = 9, y = 16},
     text = {
-        'Retrigger each played {C:attention}3{}, {C:attention}4{}, or {C:attention}5{}',
+        'Retrigger each played {C:attention}3{} or {C:attention}5{}',
         '{C:attention}1 additional time{}',
     },
-    effect = 'Retrigger each played 3, 4, or 5 one additional time'
+    inherit = {
+        'Retrigger each played {C:attention}3{} or {C:attention}5{}',
+    },
+    effect = 'Retrigger each played 3 or 5 one additional time'
 })
 
 BM.register_digimon({
@@ -46,10 +55,14 @@ BM.register_digimon({
     evolves_to = 'Dinobeemon',
     pos = {x = 0, y = 17},
     text = {
-        'Retrigger each played {C:attention}2{}, {C:attention}3{}, {C:attention}4{},',
-        '{C:attention}5{}, or {C:attention}10{} {C:attention}2 additional times{}',
+        'Retrigger each played {C:attention}2{} or {C:attention}10{}',
+        '{C:attention}2 additional times{}',
     },
-    effect = 'Retrigger each played 2, 3, 4, 5, or 10 two additional times'
+    inherit = {
+        'Retrigger each played {C:attention}2{} or {C:attention}10{}',
+        'All retriggers from this Digimon happen {C:attention}twice{}',
+    },
+    effect = 'Retrigger each played 2 or 10 two additional times'
 })
 
 BM.register_digimon({
@@ -59,6 +72,11 @@ BM.register_digimon({
     evolves_to = 'Imperialdramon Fighter Mode, Imperialdramon Dragon Mode',
     pos = {x = 1, y = 17},
     text = {
+        'Retrigger all played cards in the',
+        'first hand of each round',
+        '{C:attention}1 additional time{}',
+    },
+    inherit = {
         'Retrigger all played cards in the',
         'first hand of each round',
         '{C:attention}1 additional time{}',
