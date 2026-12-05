@@ -322,6 +322,7 @@ do
         evolves_to = 'Leomon',
         effect = 'Stores +10 Chips for every hand played; releases stored Chips during a Boss Blind'
     }
+    BM.register_inherited(slug, {'{X:chips,C:white}X0.5{} Chips for each remaining discard'})
 
     local weight =
         BM.stage_shop_weight(stage)
@@ -678,6 +679,7 @@ do
         evolves_to = 'SaberLeomon',
         effect = 'Stores +60 Chips when the most played poker hand is played; releases while leftmost'
     }
+    BM.register_inherited(slug, {'When this Digimon upgrades,', 'upgrade again for an additional {C:attention}0.5X{}'})
 
     local weight =
         BM.stage_shop_weight(stage)
