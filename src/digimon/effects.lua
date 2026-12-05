@@ -1231,16 +1231,8 @@ H.terriermon = function(card, context)
 end
 
 H.gargomon = function(card, context)
-    local inherited = H.terriermon(card, context)
     local played = context.other_card
-
-    if context.individual and context.cardarea == G.play and (BM.is_face(played) or BM.card_has_rank(played, 14) or BM.card_has_rank(played, 2)) then
-        local result = inherited or {}
-        result.mult = (result.mult or 0) + 5
-        return result
-    end
-
-    return inherited
+    if context.individual and context.cardarea == G.play and (BM.is_face(played) or BM.card_has_rank(played, 14) or BM.card_has_rank(played, 2)) then return {mult = 5} end
 end
 
 H.guardromon = function(card, context)
@@ -1251,23 +1243,14 @@ H.guardromon = function(card, context)
     end
 end
 
-H.machmon = function(card, context)
-    if context.after and context.main_eval and not context.blueprint and not BM.contains_hand(context, 'Straight') then
-        local seal = SMODS.poll_seal{key = 'machmon_seal', guaranteed = true}
-        BM.add_playing_card{area = G.hand, seal = seal}
-        return {message = 'Card Added!'}
-    end
-end
+H.machmon = function() end
 
-H.rapidmon = function(card, context)
-    local e = card.ability.extra
+H.rapidmon = function(card, context, s)
+    local e = s or card.ability.extra
 
     if context.setting_blind and context.main_eval and not context.blueprint then
         e.discard_used = false
     end
-
-    local inherited
-    if not e.discard_used then inherited = H.gargomon(card, context) end
 
     if context.discard and not e.discard_used and not context.blueprint then
         e.discard_used = true
@@ -1275,8 +1258,6 @@ H.rapidmon = function(card, context)
             return {remove = true, dollars = 3}
         end
     end
-
-    return inherited
 end
 
 H.andromon = function() end
@@ -1300,18 +1281,9 @@ H.tankdramon = function(card, context)
 end
 
 H.megagargomon = function(card, context)
-    local e = card.ability.extra
-
-    if context.setting_blind and context.main_eval and not context.blueprint then
-        e.apply_rapidmon = #G.consumeables.cards == 0
-    end
-
-    local inherited
-    if e.apply_rapidmon then inherited = H.rapidmon(card, context) end
-
     if context.ending_shop then
         local candidates = BM.get_copyable_consumables()
-        if #candidates == 0 then return inherited end
+        if #candidates == 0 then return end
 
         G.E_MANAGER:add_event(Event({
             func = function()
@@ -1326,8 +1298,6 @@ H.megagargomon = function(card, context)
 
         return {message = 'Copied!'}
     end
-
-    return inherited
 end
 
 H.hiandromon = function(card,context)
@@ -1552,11 +1522,23 @@ H.puppetmon = function(card, context)
     end
 end
 
+local function has_inherited_effect(slug)
+    if not BM.get_inherited or not G.jokers then return false end
+    for _, joker in ipairs(G.jokers.cards) do
+        if BM.is_digimon(joker) then
+            for _, ancestor in ipairs(BM.get_inherited(joker)) do
+                if ancestor == slug and BM.is_active_digimon(joker) then return true end
+            end
+        end
+    end
+    return false
+end
+
 if not BM._shortcut_patched then
     BM._shortcut_patched=true
     local old_shortcut=SMODS.shortcut
     SMODS.shortcut=function(...)
-        if SMODS.find_card(BM.center_key('machmon'),true)[1] then return true end
+        if SMODS.find_card(BM.center_key('machmon'),true)[1] or has_inherited_effect('machmon') then return true end
         return old_shortcut(...)
     end
 end
@@ -1588,7 +1570,7 @@ if not BM._is_suit_patched and Card and Card.is_suit then
     end
 
     Card.is_suit = function(self, suit, bypass_debuff, flush_calc)
-        if SMODS.find_card(BM.center_key('andromon'), true)[1] then
+        if SMODS.find_card(BM.center_key('andromon'), true)[1] or has_inherited_effect('andromon') then
             if suit == 'Hearts' and bm_is_suit(self, 'Diamonds', bypass_debuff, flush_calc) then return true end
             if suit == 'Diamonds' and bm_is_suit(self, 'Hearts', bypass_debuff, flush_calc) then return true end
             if suit == 'Spades' and bm_is_suit(self, 'Clubs', bypass_debuff, flush_calc) then return true end

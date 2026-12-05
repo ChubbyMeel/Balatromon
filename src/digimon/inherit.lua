@@ -355,6 +355,40 @@ H.taomon = {
     preview_text = {'Thrash Renamon inherited effect', 'Earn {C:money}$5{} for each discarded {C:attention}[rank]{}'}
 }
 
+H.zerimon = {calculate = BM.effect_handlers.zerimon}
+
+H.terriermon = {calculate = BM.effect_handlers.terriermon}
+
+H.gargomon = {
+    calculate = function(card, context)
+        local played = context.other_card
+        if context.individual and context.cardarea == G.play and (BM.is_face(played) or BM.card_has_rank(played, 14) or BM.card_has_rank(played, 2)) then return {mult = 3} end
+    end
+}
+
+H.guardromon = {
+    calculate = function(card, context)
+        if context.after and context.main_eval and not context.blueprint and not BM.contains_hand(context, 'Straight') then
+            local seal = SMODS.poll_seal{key = 'inherit_guardromon_seal', guaranteed = true}
+            BM.add_playing_card{area = G.hand, seal = seal}
+            return {message = 'Card Added!'}
+        end
+    end
+}
+
+H.machmon = {}
+
+H.rapidmon = {
+    calculate = function(card, context, s)
+        if context.discard and G.GAME.current_round.discards_used ~= 0 then return end
+        return BM.effect_handlers.rapidmon(card, context, s)
+    end
+}
+
+H.andromon = {}
+
+H.tankdramon = {calculate = BM.effect_handlers.tankdramon}
+
 function BM.inherit_food(card, amount)
     for _, slug in ipairs(BM.get_inherited(card)) do amount = amount + (BM.inherited_defs[slug].food or 0) end
     return amount
