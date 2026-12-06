@@ -28,7 +28,8 @@ jobs:
           description: Balatromon is a Digimon mod for Balatro, built around raising, caring for, and Digivolving Digimon throughout a run
           token: ${{ secrets.DEPLOYMENT_TOKEN }}
           name: Balatromon
-          version: ${{ github.event.release.tag_name }}
+          version: ${{ github.ref_name }}
           community: balatro
-          path: .
-          file: ./Balatromon.zip
+          categories: |
+            Content Mods
+            New Mechanics
