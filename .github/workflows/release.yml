@@ -1,0 +1,33 @@
+
+name: Publish to Thunderstore
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  Deploy_To_Thunderstore:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout release
+        uses: actions/checkout@v4
+      - name: Publish to Thunderstore
+        uses: GreenTF/upload-thunderstore-package@v4.3
+        with:
+          namespace: Balatromon
+          description: Balatromon is a Digimon mod for Balatro, built around raising, caring for, and Digivolving Digimon throughout a run
+          token: ${{ secrets.DEPLOYMENT_TOKEN }}
+          name: Balatromon
+          version: ${{ github.ref_name }}
+          community: balatro
+          repo: thunderstore.io
+          deps: |
+            Steamodded-Steamodded-26.829.0
+            Thunderstore-lovely-0.9.0
+          categories: |
+            content-mod
+            mechanics
