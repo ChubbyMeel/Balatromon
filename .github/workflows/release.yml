@@ -30,6 +30,7 @@ jobs:
           name: Balatromon
           version: ${{ github.ref_name }}
           community: balatro
+          repo: thunderstore.io
           categories: |
             Content Mods
             New Mechanics
