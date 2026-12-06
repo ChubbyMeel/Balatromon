@@ -13,20 +13,10 @@ jobs:
       contents: read
 
     steps:
-      - name: Download release package
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release download "${{ github.event.release.tag_name }}" \
-            --repo "${{ github.repository }}" \
-            --pattern "Balatromon.zip"
-
-      - name: Get package version
-        id: version
-        shell: bash
-        run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Checkout release
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name }}
 
       - name: Publish to Thunderstore
         uses: GreenTF/upload-thunderstore-package@v4.3
@@ -35,7 +25,6 @@ jobs:
           description: Balatromon is a Digimon mod for Balatro, built around raising, caring for, and Digivolving Digimon throughout a run
           token: ${{ secrets.DEPLOYMENT_TOKEN }}
           name: Balatromon
-          version: ${{ steps.version.outputs.version }}
+          version: ${{ github.event.release.tag_name }}
           community: Balatro
           path: .
-          file: ./Balatromon.zip
