@@ -18,6 +18,11 @@ jobs:
         with:
           ref: ${{ github.event.release.tag_name }}
 
+      - name: Package repository
+        shell: pwsh
+        run: |
+          Compress-Archive -Path * -DestinationPath ./Balatromon.zip -Force
+
       - name: Publish to Thunderstore
         uses: GreenTF/upload-thunderstore-package@v4.3
         with:
@@ -26,5 +31,6 @@ jobs:
           token: ${{ secrets.DEPLOYMENT_TOKEN }}
           name: Balatromon
           version: ${{ github.event.release.tag_name }}
-          community: Balatro
+          community: balatro
           path: .
+          file: ./Balatromon.zip
