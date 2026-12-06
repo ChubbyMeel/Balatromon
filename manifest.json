@@ -1,0 +1,9 @@
+{
+    "name": "Balatromon",
+    "website_url": "https://github.com/ChubbyMeel/Balatromon",
+    "description": " Balatromon is a Digimon mod for Balatro, built around raising, caring for, and Digivolving Digimon throughout a run",
+    "dependencies": [
+        "Steamodded-Steamodded-26.829.0",
+        "Thunderstore-lovely-0.9.0"
+    ]
+}
