@@ -26,7 +26,7 @@ jobs:
           community: balatro
           repo: thunderstore.io
           deps: |
-            teamodded-Steamodded-26.829.0
+            Steamodded-Steamodded-26.829.0
             Thunderstore-lovely-0.9.0
           categories: |
             content-mod
