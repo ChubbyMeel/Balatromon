@@ -2244,8 +2244,8 @@ function BM.reroll_shared_card_target(key, seed)
     return entry.rank, entry.suit, true
 end
 
-function BM.ensure_target(card, field, list, seed)
-    local e = card.ability.extra
+function BM.ensure_target(card, field, list, seed, extra)
+    local e = extra or card.ability.extra
     list = list or {}
 
     local current = e[field]
@@ -2274,8 +2274,8 @@ function BM.ensure_target(card, field, list, seed)
     return e[field]
 end
 
-function BM.reroll_target(card, field, list, seed)
-    local e = card.ability.extra
+function BM.reroll_target(card, field, list, seed, extra)
+    local e = extra or card.ability.extra
     list = list or {}
 
     e._target_rerolls = e._target_rerolls or {}

@@ -36,6 +36,10 @@ BM.register_digimon({
         'Each played card gives {C:mult}Mult{} equal to the',
         'sum of its rank differences from scoring cards to its left',
     },
+    inherit = {
+        'Each played card gives {C:mult}Mult{} equal to the',
+        'sum of its rank differences from scoring cards to its left',
+    },
     effect = 'Each played card gives Mult equal to the sum of its rank differences from scoring cards to its left'
 })
 
@@ -46,18 +50,23 @@ BM.register_digimon({
     evolves_to = 'GreatGrizzlymon, LoaderLeomon',
     pos = {x = 5, y = 17},
     extra = {xchips = 1},
-    digimon_tooltips = {'bearmon'},
     dynamic_vars = function(card, e)
-        local sum = card and BM.ensure_target(card, 'target_sum', {4, 5, 6, 7, 8, 9, 10}, 'grizzly_sum') or e.target_sum
+        local sum = card and BM.grizzlymon_target(card, e) or e.target_sum
         return {sum or '?', e.xchips or 1}
     end,
     text = {
         'If 2 played ranks add up to {C:attention}#4#{},',
         'gain {X:chips,C:white}X0.5{} Chips',
         '{C:inactive}(Currently {X:chips,C:white}X#5#{C:inactive} Chips){}',
-        'Also applies {C:attention}Bearmon{}',
+        '{C:inactive}(Number changes at end of round){}',
     },
-    effect = 'If two played ranks sum to a target (4-10), gain X0.5 Chips. Applies Bearmon'
+    inherit = {
+        'If 2 played ranks add up to {C:attention}#1#{},',
+        'gain {X:chips,C:white}X0.5{} Chips',
+        '{C:inactive}(Currently {X:chips,C:white}X#2#{C:inactive} Chips){}',
+        '{C:inactive}(Number changes at end of round){}',
+    },
+    effect = 'If two played ranks sum to a target (4-10), gain X0.5 Chips. Target changes at end of round'
 })
 
 BM.register_digimon({
@@ -66,13 +75,11 @@ BM.register_digimon({
     stage = 'Ultimate',
     evolves_to = 'Callismon',
     pos = {x = 6, y = 17},
-    extra = {xchips = 1},
-    digimon_tooltips = {'grizzlymon'},
     text = {
         'Retrigger the first scored card of each rank',
-        'Also applies {C:attention}Grizzlymon{}',
     },
-    effect = 'Retrigger the first scored card of each rank; applies Grizzlymon'
+    inherit = {'Retrigger the first scored card of each rank'},
+    effect = 'Retrigger the first scored card of each rank'
 })
 
 BM.register_digimon({
@@ -81,13 +88,10 @@ BM.register_digimon({
     stage = 'Mega',
     evolves_to = '-',
     pos = {x = 7, y = 17},
-    extra = {xchips = 1},
-    digimon_tooltips = {'greatgrizzlymon'},
     text = {
         'After scoring, rescore the hand repeatedly,',
         'removing the last card each time until one remains',
-        'Also applies {C:attention}GreatGrizzlymon{}',
     },
-    effect = 'Rescore the hand repeatedly while omitting the last card; applies GreatGrizzlymon'
+    effect = 'Rescore the hand repeatedly while omitting the last card'
 })
 

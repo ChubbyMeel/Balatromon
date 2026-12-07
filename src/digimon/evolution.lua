@@ -188,6 +188,10 @@ BM.evolution_rules = {
     paildramon = {
         imperialdramon_fighter_mode = {note = 'Mode choice'},
         imperialdramon_dragon_mode = {note = 'Mode choice'},
+        callismon = {
+            min_hunger = 2,
+            note = 'Hungry route'
+        },
     },
     imperialdramon_fighter_mode = {
         imperialdramon_paladin_mode = {device = 'golden_digivice', note = 'Beyond route'}
@@ -542,6 +546,10 @@ BM.evolution_rules = {
         },
         imperialdramon_dragon_mode = {
             note = 'Mode choice'
+        },
+        callismon = {
+            min_hunger = 2,
+            note = 'Hungry route'
         },
     },
 

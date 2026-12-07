@@ -565,6 +565,25 @@ H.tortomon = {
     end
 }
 
+H.bearmon = {calculate = BM.effect_handlers.bearmon}
+
+H.grizzlymon = {
+    on_evolve = function(card, s, old)
+        s.target_sum = old.target_sum
+        s.xchips = old.xchips or 1
+    end,
+    on_return = function(card, s)
+        local e = card.ability.extra
+        e.target_sum = s.target_sum
+        e.xchips = s.xchips or 1
+    end,
+    calculate = function(card, context, s) return BM.grizzlymon_effect(card, context, s) end,
+    loc_vars = function(card, s) return {BM.grizzlymon_target(card, s), s.xchips or 1} end,
+    preview_text = {'If 2 played ranks add up to {C:attention}[number]{},', 'gain {X:chips,C:white}X0.5{} Chips', '{C:inactive}(Number changes at end of round){}'}
+}
+
+H.greatgrizzlymon = {calculate = BM.effect_handlers.greatgrizzlymon}
+
 function BM.signal_ignores_hand_size()
     for _, joker in ipairs(G.jokers and G.jokers.cards or {}) do
         if BM.is_active_digimon(joker) then

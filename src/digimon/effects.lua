@@ -2965,13 +2965,18 @@ H.bearmon = function(card, context)
     end
 end
 
-H.grizzlymon = function(card, context)
-    local e = card.ability.extra
-    local target = BM.ensure_target(card, 'target_sum', {4, 5, 6, 7, 8, 9, 10}, 'grizzly_sum')
-    if context.setting_blind and context.main_eval and not context.blueprint and not context.retrigger_joker then
-        BM.reroll_target(card, 'target_sum', {4, 5, 6, 7, 8, 9, 10}, 'grizzly_sum')
+local grizzly_sums = {4, 5, 6, 7, 8, 9, 10}
+
+function BM.grizzlymon_target(card, e)
+    return BM.ensure_target(card, 'target_sum', grizzly_sums, e == card.ability.extra and 'grizzly_sum' or 'inherit_grizzly_sum', e)
+end
+
+function BM.grizzlymon_effect(card, context, e)
+    if context.end_of_round and context.main_eval and not context.blueprint and not context.retrigger_joker then
+        BM.reroll_target(card, 'target_sum', grizzly_sums, e == card.ability.extra and 'grizzly_sum' or 'inherit_grizzly_sum', e)
     end
     if context.before and context.main_eval and not context.blueprint and not context.retrigger_joker then
+        local target = BM.grizzlymon_target(card, e)
         local played = context.full_hand or {}
         for i = 1, #played - 1 do
             local a = not SMODS.has_no_rank(played[i]) and BM.get_rank(played[i])
@@ -2987,7 +2992,10 @@ H.grizzlymon = function(card, context)
         end
     end
     if context.joker_main then return {xchips = e.xchips or 1} end
-    return H.bearmon(card, context)
+end
+
+H.grizzlymon = function(card, context)
+    return BM.grizzlymon_effect(card, context, card.ability.extra)
 end
 
 H.greatgrizzlymon = function(card, context)
@@ -3002,7 +3010,6 @@ H.greatgrizzlymon = function(card, context)
             end
         end
     end
-    return H.grizzlymon(card, context)
 end
 
 local function bm_callismon_rescore(card, context)
@@ -3058,9 +3065,7 @@ local function bm_callismon_rescore(card, context)
 end
 
 H.callismon = function(card, context)
-    local inherited = H.greatgrizzlymon(card, context)
     if context.final_scoring_step then bm_callismon_rescore(card, context) end
-    return inherited
 end
 
 H.elecmon = function(card, context)

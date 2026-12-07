@@ -69,7 +69,7 @@ BM.register_digimon({
     slug = 'dinobeemon',
     name = 'Dinobeemon',
     stage = 'Ultimate',
-    evolves_to = 'Imperialdramon Fighter Mode, Imperialdramon Dragon Mode',
+    evolves_to = 'Imperialdramon Fighter Mode, Imperialdramon Dragon Mode, Callismon',
     pos = {x = 1, y = 17},
     text = {
         'Retrigger all played cards in the',
