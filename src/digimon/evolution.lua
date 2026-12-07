@@ -1265,6 +1265,7 @@ function BM.perform_digivolution(card, option, device_key, opts)
 
     local saved_progress = BM.capture_digimon_progress(card, old_slug)
     local inherited_state = card.ability.extra.bm_inherited_state
+    local granted_inherited = e.bm_granted_inherited
     local food_fed = e.food_fed
 
     local had_x_antibody =
@@ -1401,6 +1402,7 @@ function BM.perform_digivolution(card, option, device_key, opts)
     card.ability.extra.evolution_history =
         carry.evolution_history
     card.ability.extra.bm_inherited_state = inherited_state
+    card.ability.extra.bm_granted_inherited = granted_inherited
     card.ability.extra.food_fed = food_fed
     BM.finish_inherited_evolution(card, old_slug, e, option.slug, option.is_dedigivolution)
 
@@ -1829,6 +1831,7 @@ function BM.dedigivolve_one_stage(card)
         card.ability.extra
     local saved_progress = BM.capture_digimon_progress(card, old_slug)
     local inherited_state = old_extra.bm_inherited_state
+    local granted_inherited = old_extra.bm_granted_inherited
     local food_fed = old_extra.food_fed
     local had_x = BM.has_x_antibody(card) and not BM.is_natural_x(card)
     local x_rounds = had_x and BM.get_x_antibody_rounds(card) or 0
@@ -1914,6 +1917,7 @@ function BM.dedigivolve_one_stage(card)
     card.ability.extra.evolution_history =
         history
     card.ability.extra.bm_inherited_state = inherited_state
+    card.ability.extra.bm_granted_inherited = granted_inherited
     card.ability.extra.food_fed = food_fed
     BM.finish_inherited_evolution(card, old_slug, old_extra, previous_slug, true)
 

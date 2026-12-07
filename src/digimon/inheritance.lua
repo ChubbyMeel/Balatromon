@@ -48,19 +48,20 @@ local function add_inherited_tooltip(info_queue, slug, card)
     info_queue[#info_queue + 1] = {set = 'Other', key = BM.PREFIX .. '_inherit_' .. key}
 end
 
+local function same_list(a, b)
+    if #a ~= #b then return false end
+    for i = 1, #a do if a[i] ~= b[i] then return false end end
+    return true
+end
+
 function BM.get_inherited(card)
     local extra = card and card.ability and card.ability.extra
-    local history = type(extra) == 'table' and extra.evolution_history
-    if not history or #history == 0 then return empty end
-    local cached = inherited_cache[history]
-    if cached and #cached.history == #history then
-        local same = true
-        for i = 1, #history do
-            if cached.history[i] ~= history[i] then same = false; break end
-        end
-        if same then return cached.result end
-    end
-    local result, seen, snapshot = {}, {}, {}
+    if type(extra) ~= 'table' then return empty end
+    local history, granted = extra.evolution_history or empty, extra.bm_granted_inherited or empty
+    if #history == 0 and #granted == 0 then return empty end
+    local cached = inherited_cache[extra]
+    if cached and same_list(cached.history, history) and same_list(cached.granted, granted) then return cached.result end
+    local result, seen, snapshot, grants = {}, {}, {}, {}
     for i, slug in ipairs(history) do
         snapshot[i] = slug
         local def = BM.inherited_defs[slug]
@@ -69,7 +70,14 @@ function BM.get_inherited(card)
             seen[slug] = true
         end
     end
-    inherited_cache[history] = {history = snapshot, result = result}
+    for i, slug in ipairs(granted) do
+        grants[i] = slug
+        if BM.inherited_defs[slug] and not seen[slug] then
+            result[#result + 1] = slug
+            seen[slug] = true
+        end
+    end
+    inherited_cache[extra] = {history = snapshot, granted = grants, result = result}
     return result
 end
 
@@ -101,19 +109,87 @@ end
 function BM.thrash(card, slug)
     local e = card.ability.extra
     local history = e.evolution_history or {}
+    local def = BM.inherited_defs[slug]
+    local progress = def and def.base and BM.capture_digimon_progress(card, BM.get_card_slug(card))
     local removed = false
     for i = #history, 1, -1 do
         if history[i] == slug then table.remove(history, i); removed = true end
     end
+    local granted = e.bm_granted_inherited or {}
+    for i = #granted, 1, -1 do
+        if granted[i] == slug then table.remove(granted, i); removed = true end
+    end
     if not removed then return false end
+    if slug == 'poromon' and e._bm_inherited_poromon_applied then
+        SMODS.change_discard_limit(-1)
+        e._bm_inherited_poromon_applied = nil
+    end
     if slug == 'poromon' and e._bm_passive_slug == 'poromon' and BM.get_card_slug(card) ~= 'poromon' then BM.remove_passive_deck_effect(card, BM.get_card_slug(card)) end
-    local def = BM.inherited_defs[slug]
     if card._bm_inherited_active and card._bm_inherited_active[slug] then
         if def and def.on_remove then def.on_remove(card, state(card, slug)) end
         card._bm_inherited_active[slug] = nil
     end
     if e.bm_inherited_state then e.bm_inherited_state[slug] = nil end
+    if progress then BM.restore_digimon_progress(card, BM.get_card_slug(card), progress, BM.has_x_antibody(card) and not BM.is_natural_x(card)) end
     if def and def.shop_cost then BM.refresh_planet_shop_costs() end
+    BM.invalidate_optimiser('jokers')
+    return true
+end
+
+function BM.can_grant_inherited(card, slug, donor)
+    local def = BM.inherited_defs[slug]
+    if not def or not BM.is_digimon(card) or BM.get_stage(card) == 'Digitama' or BM.get_card_slug(card) == slug then return false end
+    for _, ancestor in ipairs(BM.get_inherited(card)) do if ancestor == slug then return false end end
+    if def.available then
+        if not donor then return false end
+        local history = donor.ability.extra.evolution_history or empty
+        if not def.available(history, #history + 1) then return false end
+    end
+    return true
+end
+
+function BM.grant_inherited(card, slug, donor)
+    if not BM.can_grant_inherited(card, slug, donor) then return false end
+    local e = card.ability.extra
+    local def = BM.inherited_defs[slug]
+    local center = G.P_CENTERS[BM.center_key(slug)]
+    local progress = def.base and BM.capture_digimon_progress(card, BM.get_card_slug(card))
+    local old = donor and donor.ability.extra or center.config.extra
+    e.bm_granted_inherited = e.bm_granted_inherited or {}
+    e.bm_granted_inherited[#e.bm_granted_inherited + 1] = slug
+    e.bm_inherited_state = e.bm_inherited_state or {}
+    e.bm_inherited_state[slug] = {granted = true}
+    local s = e.bm_inherited_state[slug]
+    if slug == 'antylamon' then
+        s.alignment = BM.antylamon_route(old.evolution_history)
+        s.xmult = old[s.alignment .. '_xmult'] or 1
+    elseif slug == 'taomon' then
+        local inherited = old.bm_inherited_state or {}
+        local ranks = BM.deck_ranks()
+        s.rank = inherited.renamon and inherited.renamon.rank or BM.random_element(#ranks > 0 and ranks or BM.RANKS, 'grant_taomon')
+    elseif def.on_evolve then
+        def.on_evolve(card, s, old)
+    end
+    if slug == 'renamon' and not s.rank then
+        local ranks = BM.deck_ranks()
+        s.rank = BM.random_element(#ranks > 0 and ranks or BM.RANKS, 'grant_renamon')
+    elseif slug == 'magnaangemon' or slug == 'angewomon' then
+        s.xmult = old.xmult or 1
+    end
+    if not BM.is_tired(card) and not e.permanently_disabled then
+        if slug == 'poromon' then BM.apply_passive_deck_effect(card, BM.get_card_slug(card)) end
+        if def.on_add then
+            card._bm_inherited_active = card._bm_inherited_active or {}
+            def.on_add(card, s)
+            card._bm_inherited_active[slug] = true
+        end
+    elseif slug == 'poromon' and BM.is_tired(card) then
+        e._tired_passive_suspended = true
+    end
+    if progress then BM.restore_digimon_progress(card, BM.get_card_slug(card), progress, BM.has_x_antibody(card) and not BM.is_natural_x(card)) end
+    if def.shop_cost then BM.refresh_planet_shop_costs() end
+    BM.discover_inherited(slug)
+    BM.invalidate_optimiser('jokers')
     return true
 end
 
@@ -121,10 +197,10 @@ function BM.finish_inherited_evolution(card, old_slug, old_extra, new_slug, dedi
     if dedigivolution then
         local def = BM.inherited_defs[new_slug]
         local saved = card.ability.extra.bm_inherited_state
-        if def and def.on_return and saved and saved[new_slug] then def.on_return(card, saved[new_slug]) end
+        if def and def.on_return and saved and saved[new_slug] and not saved[new_slug].granted then def.on_return(card, saved[new_slug]) end
     else
         local def = BM.inherited_defs[old_slug]
-        if def and def.on_evolve then def.on_evolve(card, state(card, old_slug), old_extra) end
+        if def and def.on_evolve and not state(card, old_slug).granted then def.on_evolve(card, state(card, old_slug), old_extra) end
     end
 end
 

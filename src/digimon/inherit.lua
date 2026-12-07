@@ -199,8 +199,12 @@ H.patamon = {
 H.pegasusmon = {calculate = BM.effect_handlers.pegasusmon}
 
 H.magnaangemon = {
-    calculate = BM.effect_handlers.magnaangemon,
-    loc_vars = function(card) return {card.ability.extra.xmult or 1} end,
+    calculate = function(card, context, s)
+        if not s.granted then return BM.effect_handlers.magnaangemon(card, context) end
+        if context.pseudorandom_result and context.result and context.trigger_obj and SMODS.is_playing_card(context.trigger_obj) and BM.has_enhancement(context.trigger_obj, 'm_lucky') and not context.blueprint then s.xmult = (s.xmult or 1) + 0.3; return {message = 'XMult Up!'} end
+        if context.joker_main then return {xmult = s.xmult or 1} end
+    end,
+    loc_vars = function(card, s) return {s.granted and (s.xmult or 1) or card.ability.extra.xmult or 1} end,
     preview_text = {'Gain {X:mult,C:white}X0.3{} Mult every time a Lucky Card triggers'}
 }
 
@@ -251,8 +255,16 @@ H.nefertimon = {
 }
 
 H.angewomon = {
-    calculate = BM.effect_handlers.angewomon,
-    loc_vars = function(card) return {card.ability.extra.xmult or 1} end,
+    calculate = function(card, context, s)
+        if not s.granted then return BM.effect_handlers.angewomon(card, context) end
+        if context.remove_playing_cards and not context.blueprint then
+            local n = 0
+            for _, c in ipairs(context.removed or {}) do if BM.has_enhancement(c, 'm_glass') then n = n + 1 end end
+            if n > 0 then s.xmult = (s.xmult or 1) + 0.69 * n; return {message = 'XMult Up!'} end
+        end
+        if context.joker_main then return {xmult = s.xmult or 1} end
+    end,
+    loc_vars = function(card, s) return {s.granted and (s.xmult or 1) or card.ability.extra.xmult or 1} end,
     preview_text = {'Gain {X:mult,C:white}X0.69{} Mult every time a Glass Card breaks'}
 }
 
@@ -286,7 +298,14 @@ H.veemon = {
 
 H.flamedramon = {calculate = BM.effect_handlers.flamedramon}
 
-H.wingdramon = {calculate = BM.effect_handlers.wingdramon}
+H.wingdramon = {calculate = function(card, context, s)
+    if not s.granted then return BM.effect_handlers.wingdramon(card, context) end
+    if context.setting_blind and context.main_eval and not context.blueprint then s.used_discard_upgrade = false end
+    if context.pre_discard and context.main_eval and not s.used_discard_upgrade and not context.blueprint then
+        local hand = BM.get_poker_hand_name(G.hand.highlighted)
+        if hand then s.used_discard_upgrade = true; SMODS.upgrade_poker_hands{hands = hand, level_up = 1, from = card}; return {message = 'Hand Upgraded!'} end
+    end
+end}
 
 H.leafmon = {calculate = BM.effect_handlers.leafmon}
 

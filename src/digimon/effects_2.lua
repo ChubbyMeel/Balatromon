@@ -938,3 +938,54 @@ H.fenrirloogamon_takemikazuchi = function(card, context)
         BM.echips(card, e.echips or 1)
     end
 end
+
+local stages = {Fresh = 1, ['In-Training'] = 2, Rookie = 3, Champion = 4, Ultimate = 5, Mega = 6, Beyond = 7}
+
+local function neighbours(card)
+    for i, joker in ipairs(G.jokers.cards) do
+        if joker == card then return G.jokers.cards[i - 1], G.jokers.cards[i + 1] end
+    end
+end
+
+local function replace_inherited(card, context, level)
+    if not context.selling_self or context.blueprint or context.retrigger_joker or not BM.is_active_digimon(card) then return end
+    local left, right = neighbours(card)
+    if not BM.is_digimon(left) or not BM.is_digimon(right) or right.ability.eternal or right.REMOVED or right.getting_sliced then return end
+    local slug = BM.get_card_slug(right)
+    local donor_level = stages[BM.get_stage(right)]
+    if not donor_level or donor_level > level or not BM.can_grant_inherited(left, slug, right) then return end
+    local inherited = BM.get_inherited(left)
+    local remove_level = level == 3 and donor_level or level
+    local removed
+    for i = #inherited, 1, -1 do
+        local def = BM.joker_defs[inherited[i]]
+        if def and stages[def.stage] == remove_level then removed = inherited[i]; break end
+    end
+    if not BM.grant_inherited(left, slug, right) then return end
+    if removed then BM.thrash(left, removed) end
+    right.getting_sliced = true
+    G.jokers:remove_card(right)
+    right:start_dissolve()
+    BM.care_animation(left, 'Inherited!', G.C.ATTENTION)
+    return {message = 'Transferred!'}
+end
+
+H.gemmon = function(card, context) return replace_inherited(card, context, 3) end
+H.liskmon = function(card, context) return replace_inherited(card, context, 4) end
+H.reptilimon = function(card, context) return replace_inherited(card, context, 5) end
+H.rubeusdramon = function(card, context)
+    if not context.selling_self or context.blueprint or context.retrigger_joker or not BM.is_active_digimon(card) then return end
+    local left = neighbours(card)
+    if not BM.is_digimon(left) then return end
+    local pool = {}
+    for slug in pairs(BM.inherited_defs) do
+        if BM.can_grant_inherited(left, slug) then pool[#pool + 1] = slug end
+    end
+    if #pool == 0 then return end
+    table.sort(pool)
+    local slug = BM.random_element(pool, 'rubeusdramon_inherited')
+    if BM.grant_inherited(left, slug) then
+        BM.care_animation(left, 'Inherited!', G.C.ATTENTION)
+        return {message = 'Inherited!'}
+    end
+end

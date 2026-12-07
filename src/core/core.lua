@@ -733,13 +733,23 @@ function BM.apply_passive_deck_effect(card, slug)
     local e = card and card.ability and card.ability.extra
     if not e then return end
 
+    local poromon = inherited_poromon(card)
     if e._bm_passive_applied and not e._bm_passive_removed then
+        if poromon and e._bm_passive_slug ~= 'poromon' and not e._bm_inherited_poromon_applied then
+            SMODS.change_discard_limit(1)
+            e._bm_inherited_poromon_applied = true
+        end
         return
     end
 
     e._bm_passive_applied = true
     e._bm_passive_removed = nil
-    e._bm_passive_slug = inherited_poromon(card) and 'poromon' or slug
+    local own = BM.has_passive_deck_effect(slug)
+    e._bm_passive_slug = own and slug or (poromon and 'poromon' or slug)
+    if poromon and e._bm_passive_slug ~= 'poromon' then
+        SMODS.change_discard_limit(1)
+        e._bm_inherited_poromon_applied = true
+    end
 
     if slug == 'pururumon' then
         G.hand:change_size(1)
@@ -766,6 +776,10 @@ function BM.remove_passive_deck_effect(card, slug)
     if e._bm_passive_removed then return end
 
     local applied_slug = e._bm_passive_slug or slug
+    if e._bm_inherited_poromon_applied then
+        SMODS.change_discard_limit(-1)
+        e._bm_inherited_poromon_applied = nil
+    end
 
     if applied_slug == 'pururumon' then
         G.hand:change_size(-1)
