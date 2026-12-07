@@ -688,17 +688,8 @@ local function tick_food_spoilage(card, context)
     end
 end
 
-local function food_in_pool(
-    self,
-    args
-)
-    if args
-    and args.source
-        == 'digital_pack' then
-        return false
-    end
-
-    return true
+local function food_in_pool()
+    return true, {allow_duplicates = true}
 end
 
 

@@ -14,30 +14,6 @@ local REGULAR_WEIGHT = REGULAR_TOTAL_WEIGHT / 4
 local JUMBO_WEIGHT = JUMBO_TOTAL_WEIGHT / 2
 local MEGA_WEIGHT = MEGA_TOTAL_WEIGHT / 2
 
-BM.digital_food_pool =
-    BM.digital_food_pool
-    or {
-        {
-            slug = 'food',
-            weight = 35
-        },
-
-        {
-            slug = 'frozen_meal',
-            weight = 35
-        },
-
-        {
-            slug = 'hefty_food',
-            weight = 25
-        },
-
-        {
-            slug = 'spicy_buffet',
-            weight = 5
-        },
-    }
-
 local function booster_center_key(slug)
     return 'p_' .. BM.PREFIX .. '_' .. slug
 end
@@ -88,86 +64,22 @@ function BM.mega_digital_pack_key(key, seed)
     return BM.random_digital_pack_key('mega', seed) or key
 end
 
-local function weighted_food_key(
-    seed
-)
-    local pool = {}
-
-    for _, entry in ipairs(
-        BM.digital_food_pool
-        or {}
-    ) do
-        local key =
-            'c_'
-            .. BM.PREFIX
-            .. '_'
-            .. entry.slug
-
-        if G.P_CENTERS
-        and G.P_CENTERS[key] then
-            local weight =
-                math.max(
-                    1,
-                    math.floor(
-                        entry.weight
-                        or 1
-                    )
-                )
-
-            for _ = 1, weight do
-                pool[
-                    #pool + 1
-                ] =
-                    key
-            end
-        end
-    end
-
-    if #pool == 0 then
-        return
-            'c_'
-            .. BM.PREFIX
-            .. '_food'
-    end
-
-    return BM.random_element(
-        pool,
-        seed
-            or 'balatromon_digital_food'
-    )
+local food_keys = {}
+for _, slug in ipairs({'food', 'hefty_food', 'frozen_meal', 'spicy_buffet'}) do
+    food_keys['c_' .. BM.PREFIX .. '_' .. slug] = true
 end
 
-local function digiitem_keys()
+local function digiitem_keys(no_food)
     local keys = {}
-
-    local pool =
-        G.P_CENTER_POOLS
-        and G.P_CENTER_POOLS.DigiItem
-        or {}
-
-    for _, center in ipairs(pool) do
-        if center then
-            local allowed = true
-
-            if center.in_pool then
-                local ok = center:in_pool({
-                    source = 'digital_pack'
-                })
-
-                allowed = ok ~= false
-            end
-
-            if allowed then
-                keys[#keys + 1] = center.key
-            end
-        end
+    local pool = get_current_pool('DigiItem', nil, nil, 'digital_pack')
+    for _, key in ipairs(pool) do
+        if G.P_CENTERS[key] and G.P_CENTERS[key].set == 'DigiItem' and not (no_food and food_keys[key]) then keys[#keys + 1] = key end
     end
-
     return keys
 end
 
-local function random_digiitem_key(seed)
-    local pool = digiitem_keys()
+local function random_digiitem_key(seed, no_food)
+    local pool = digiitem_keys(no_food)
 
     if #pool == 0 then
         return nil
@@ -179,69 +91,20 @@ local function random_digiitem_key(seed)
     )
 end
 
-local function pack_card_def(seed_base, i)
+local function pack_card_def(seed_base, i, card)
     local index = i or 1
-
-    local key = random_digiitem_key(
-        seed_base
-        .. '_'
-        .. tostring(index)
-    )
-
-    if not key then
-        return nil
-    end
+    if index == 1 then card.bm_pack_food = nil end
+    local seed = seed_base .. '_' .. tostring(index)
+    local key = random_digiitem_key(seed, card.bm_pack_food)
+    if food_keys[key] then card.bm_pack_food = true end
 
     return {
-        set = 'DigiItem',
+        set = key and 'DigiItem' or 'Tarot',
         area = G.pack_cards,
         key = key,
         skip_materialize = true,
         soulable = false,
-        key_append =
-            seed_base
-            .. '_'
-            .. tostring(index),
-    }
-end
-
-local function food_pack_card_def(
-    seed_base,
-    i
-)
-    local index =
-        i or 1
-
-    local key =
-        weighted_food_key(
-            seed_base
-            .. '_food_'
-            .. tostring(index)
-        )
-
-    if not key then
-        return nil
-    end
-
-    return {
-        set = 'DigiItem',
-
-        area =
-            G.pack_cards,
-
-        key =
-            key,
-
-        skip_materialize =
-            true,
-
-        soulable =
-            false,
-
-        key_append =
-            seed_base
-            .. '_food_'
-            .. tostring(index),
+        key_append = seed,
     }
 end
 
@@ -251,12 +114,6 @@ local mutable_select
 local function make_digital_pack(
     args
 )
-    local normal_slots =
-        args.extra
-
-    local total_slots =
-        normal_slots + 1
-
     SMODS.Booster {
         key = args.key,
         kind = 'Digital',
@@ -269,8 +126,7 @@ local function make_digital_pack(
         draw_hand = true,
 
         config = {
-            extra =
-                total_slots,
+            extra = args.extra,
 
             choose =
                 args.choose,
@@ -309,19 +165,13 @@ local function make_digital_pack(
             i
         )
             if BM.mutable_active and BM.mutable_active() then
-                return mutable_pack_card(self, i)
-            end
-
-            if i == total_slots then
-                return food_pack_card_def(
-                    args.key,
-                    i
-                )
+                return mutable_pack_card(self, i, card)
             end
 
             return pack_card_def(
                 args.key,
-                i
+                i,
+                card
             )
         end,
     }
@@ -779,7 +629,7 @@ local function mutable_digimon_key(seed)
         or BM.center_key('botamon')
 end
 
-mutable_pack_card = function(pack, i)
+mutable_pack_card = function(pack, i, card)
     local seed = 'balatromon_mutable_pack_'
         .. tostring(pack.key)
         .. '_'
@@ -788,6 +638,9 @@ mutable_pack_card = function(pack, i)
         .. tostring(G.GAME and G.GAME.round_resets and G.GAME.round_resets.ante or 0)
 
     local kind = BM.random_element(mutable_pack_types, seed .. '_type')
+    local digital = BM.digital_pack_size(pack.key)
+    if digital and (i or 1) == 1 then card.bm_pack_food = nil end
+    if digital and kind == 'DigiItem' then return pack_card_def(seed, i, card) end
     local args = {
         area = G.pack_cards,
         skip_materialize = true,
@@ -837,7 +690,7 @@ for _, booster in ipairs(G.P_CENTER_POOLS.Booster or {}) do
 
         booster.create_card = function(self, card, i)
             if BM.mutable_active and BM.mutable_active() then
-                return mutable_pack_card(self, i)
+                return mutable_pack_card(self, i, card)
             end
 
             return create(self, card, i)
