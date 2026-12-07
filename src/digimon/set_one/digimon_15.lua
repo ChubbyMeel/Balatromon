@@ -214,6 +214,10 @@ elements = {BM.care_bars(e, stage)},
         effect = 'Add Mult equal to the sum of the sell values of all other owned Jokers'
     }
 
+    BM.register_inherited(slug, {
+        '{C:attention}+1{} Pseudo-Empty Slot',
+    })
+
     local weight = BM.stage_shop_weight(stage)
 
     if weight > 0 then
@@ -243,7 +247,7 @@ do
             text={
                 {
                     '{C:mult}+8{} Mult for every empty Joker slot',
-                    '{C:inactive}(Keramon is ignored when counting occupied slots){}',
+                    '{C:inactive}(Kuramon line ignored){}',
                     '{C:inactive}(Currently #4# empty, {C:mult}+#5#{C:inactive} Mult){}',
                 },
                 {
@@ -274,9 +278,7 @@ do
                 and card.ability.extra
                 or extra
 
-            local empty = BM.empty_joker_slots({
-                keramon = true
-            })
+            local empty = BM.kuramon_empty_slots(true)
 
             return {
                 vars={
@@ -329,8 +331,12 @@ elements = {BM.care_bars(e, stage)},
         name = 'Keramon',
         stage = stage,
         evolves_to = 'Bakemon, Raremon',
-        effect = '+8 Mult for every empty Joker slot, excluding Keramon'
+        effect = '+8 Mult for every empty Joker slot, excluding the Kuramon line'
     }
+
+    BM.register_inherited(slug, {
+        '{C:attention}+1{} Pseudo-Empty Slot',
+    })
 
     local weight = BM.stage_shop_weight(stage)
 
@@ -478,7 +484,7 @@ do
             text={
                 {
                     '{X:mult,C:white}X0.5{} Mult for every empty Joker slot',
-                    '{C:inactive}(Bakemon, Raremon, Phantomon and Pumpkinmon ignored){}',
+                    '{C:inactive}(Kuramon line ignored){}',
                     '{C:inactive}(Currently #4# empty, {X:mult,C:white}X#5#{C:inactive} Mult){}',
                 },
                 {
@@ -509,12 +515,7 @@ do
                 and card.ability.extra
                 or extra
 
-            local empty = BM.empty_joker_slots({
-                raremon = true,
-                phantomon = true,
-                pumpkinmon = true,
-                bakemon = true,
-            })
+            local empty = BM.kuramon_empty_slots(true)
 
             return {
                 vars={
@@ -567,8 +568,12 @@ elements = {BM.care_bars(e, stage)},
         name = 'Bakemon',
         stage = stage,
         evolves_to = 'Phantomon',
-        effect = 'X0.5 Mult for every empty Joker slot, ignoring Bakemon, Raremon, Phantomon and Pumpkinmon'
+        effect = 'X0.5 Mult for every empty Joker slot, ignoring the Kuramon line'
     }
+
+    BM.register_inherited(slug, {
+        '{C:attention}+1{} Pseudo-Empty Slot',
+    })
 
     local weight = BM.stage_shop_weight(stage)
 
@@ -599,7 +604,7 @@ do
             text={
                 {
                     '{X:mult,C:white}X1{} Mult for every empty Joker slot',
-                    '{C:inactive}(Bakemon, Raremon, Phantomon and Pumpkinmon ignored){}',
+                    '{C:inactive}(Kuramon line ignored){}',
                     '{C:inactive}(Currently #4# empty, {X:mult,C:white}X#5#{C:inactive} Mult){}',
                 },
                 {
@@ -630,12 +635,7 @@ do
                 and card.ability.extra
                 or extra
 
-            local empty = BM.empty_joker_slots({
-                raremon = true,
-                phantomon = true,
-                pumpkinmon = true,
-                bakemon = true,
-            })
+            local empty = BM.kuramon_empty_slots(true)
 
             return {
                 vars={
@@ -688,8 +688,13 @@ elements = {BM.care_bars(e, stage)},
         name = 'Phantomon',
         stage = stage,
         evolves_to = 'MaloMyotismon, Puppetmon',
-        effect = 'X1 Mult for every empty Joker slot, ignoring Bakemon, Raremon, Phantomon and Pumpkinmon'
+        effect = 'X1 Mult for every empty Joker slot, ignoring the Kuramon line'
     }
+
+    BM.register_inherited(slug, {
+        '{X:mult,C:white}X1{} Mult for every empty Joker slot',
+        '{C:inactive}(Kuramon line ignored){}',
+    })
 
     local weight = BM.stage_shop_weight(stage)
 
@@ -720,7 +725,7 @@ do
             text={
                 {
                     '{X:mult,C:white}X1{} Mult for every empty Joker slot',
-                    '{C:inactive}(Bakemon, Raremon, Phantomon and Pumpkinmon ignored){}',
+                    '{C:inactive}(Kuramon and Yuramon lines ignored){}',
                     '{C:inactive}(Currently #4# empty, {X:mult,C:white}X#5#{C:inactive} Mult){}',
                 },
                 {
@@ -751,12 +756,7 @@ do
                 and card.ability.extra
                 or extra
 
-            local empty = BM.empty_joker_slots({
-                raremon = true,
-                phantomon = true,
-                pumpkinmon = true,
-                bakemon = true,
-            })
+            local empty = BM.kuramon_empty_slots(true, true)
 
             return {
                 vars={
@@ -809,8 +809,13 @@ elements = {BM.care_bars(e, stage)},
         name = 'Pumpkinmon',
         stage = stage,
         evolves_to = 'Puppetmon',
-        effect = 'X1 Mult for every empty Joker slot, ignoring Bakemon, Raremon, Phantomon and Pumpkinmon'
+        effect = 'X1 Mult for every empty Joker slot, ignoring the Kuramon and Yuramon lines'
     }
+
+    BM.register_inherited(slug, {
+        '{X:mult,C:white}X1{} Mult for every empty Joker slot',
+        '{C:inactive}(Kuramon and Yuramon lines ignored){}',
+    })
 
     local weight = BM.stage_shop_weight(stage)
 
@@ -881,7 +886,7 @@ do
                     e.bond or 0,
                     e.care_mistakes or 0,
 elements = {BM.care_bars(e, stage)},
-                    BM.empty_joker_slots(),
+                    BM.kuramon_empty_slots(),
                     e.xmult or 4
                 }
             }
