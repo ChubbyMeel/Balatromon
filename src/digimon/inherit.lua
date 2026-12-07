@@ -543,6 +543,28 @@ H.redvegiemon = {on_add = refresh_plant_shop, on_remove = refresh_plant_shop}
 
 H.woodmon = {calculate = BM.effect_handlers.woodmon}
 
+H.motimon = {calculate = BM.effect_handlers.motimon}
+
+H.armadillomon = {
+    calculate = function(card, context)
+        if context.individual and context.cardarea == G.play and context.other_card and context.other_card.seal == 'Gold' and not context.other_card.debuff then return {dollars = 3} end
+    end
+}
+
+H.tentomon = {
+    calculate = function(card, context)
+        if context.discard and context.other_card and context.other_card.seal == 'Purple' and not context.other_card.debuff and BM.add_consumable('Tarot') then return {message = 'Purple Seal!'} end
+    end
+}
+
+H.ankiromon = {calculate = BM.effect_handlers.ankiromon}
+
+H.tortomon = {
+    calculate = function(card, context)
+        if context.individual and not context.end_of_round and not context.playing_card_end_of_round and (context.cardarea == G.play or context.cardarea == G.hand) and context.other_card and context.other_card.seal and not context.other_card.debuff then return {xmult = 1.7} end
+    end
+}
+
 function BM.signal_ignores_hand_size()
     for _, joker in ipairs(G.jokers and G.jokers.cards or {}) do
         if BM.is_active_digimon(joker) then

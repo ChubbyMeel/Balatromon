@@ -483,6 +483,9 @@ BM.evolution_rules = {
             min_care = 1,
             note = 'Rough-care route'
         },
+        megakabuterimon = {
+            note = 'Standard route'
+        },
     },
 
     kabuterimon = {

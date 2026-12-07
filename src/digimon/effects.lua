@@ -2497,6 +2497,9 @@ H.upamon = function(card, context)
             context.scoring_hand[1],
             {
                 'Gold',
+                'Gold',
+                'Gold',
+                BM.PREFIX .. '_farm',
                 BM.PREFIX .. '_farm'
             },
             bm_insect_seed(
@@ -2523,7 +2526,8 @@ H.armadillomon = function(card, context)
     and context.cardarea == G.play
     and context.other_card
     and context.other_card.seal == 'Gold'
-    and not context.other_card.debuff then
+    and not context.other_card.debuff
+    and SMODS.pseudorandom_probability(card, 'armadillomon_gold', 1, 2) then
         return {
             dollars = 3
         }
@@ -2534,7 +2538,8 @@ H.tentomon = function(card, context)
     if context.discard
     and context.other_card
     and context.other_card.seal == 'Purple'
-    and not context.other_card.debuff then
+    and not context.other_card.debuff
+    and SMODS.pseudorandom_probability(card, 'tentomon_purple', 1, 2) then
         if BM.add_consumable(
             'Tarot'
         ) then

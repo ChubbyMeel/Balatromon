@@ -52,6 +52,10 @@ BM.register_digimon({
         '{C:attention}Blue Seals{} held in hand each give',
         '{C:money}$3{} at the end of the round',
     },
+    inherit = {
+        '{C:attention}Blue Seals{} held in hand each give',
+        '{C:money}$3{} at the end of the round',
+    },
     effect = 'Blue Seals held in hand each give $3 at the end of the round'
 })
 
@@ -65,10 +69,19 @@ BM.register_digimon({
         'Gold'
     },
     text = {
+        'Scoring cards with a {C:attention}Gold Seal{} have a',
+        '{C:green}#4# in #5#{} chance to trigger its money effect',
+        '{C:attention}1 additional time{}',
+    },
+    dynamic_vars = function(card, e)
+        local n, d = SMODS.get_probability_vars(card, 1, 2, 'armadillomon_gold')
+        return {n, d}
+    end,
+    inherit = {
         'Scoring cards with a {C:attention}Gold Seal{}',
         'trigger its money effect {C:attention}1 additional time{}',
     },
-    effect = 'Gold Seal cards trigger their money effect 1 additional time'
+    effect = 'Gold Seal cards have a 1 in 2 chance to trigger their money effect 1 additional time'
 })
 
 BM.register_digimon({
@@ -82,10 +95,19 @@ BM.register_digimon({
         'Purple'
     },
     text = {
+        'Discarded cards with a {C:attention}Purple Seal{} have a',
+        '{C:green}#4# in #5#{} chance to trigger its Tarot effect',
+        '{C:attention}1 additional time{}',
+    },
+    dynamic_vars = function(card, e)
+        local n, d = SMODS.get_probability_vars(card, 1, 2, 'tentomon_purple')
+        return {n, d}
+    end,
+    inherit = {
         'Discarded cards with a {C:attention}Purple Seal{}',
         'trigger its Tarot effect {C:attention}1 additional time{}',
     },
-    effect = 'Purple Seal cards trigger their Tarot effect 1 additional time'
+    effect = 'Purple Seal cards have a 1 in 2 chance to trigger their Tarot effect 1 additional time'
 })
 
 BM.register_digimon({
@@ -98,6 +120,10 @@ BM.register_digimon({
         'Red'
     },
     text = {
+        '{C:attention}Red Seal{} cards retrigger',
+        '{C:attention}1 additional time{}',
+    },
+    inherit = {
         '{C:attention}Red Seal{} cards retrigger',
         '{C:attention}1 additional time{}',
     },
@@ -157,11 +183,15 @@ BM.register_digimon({
     slug = 'tortomon',
     name = 'Tortomon',
     stage = 'Champion',
-    evolves_to = 'Triceramon, Tankdramon',
+    evolves_to = 'Triceramon, Tankdramon, MegaKabuterimon',
     pos = {x = 1, y = 16},
     text = {
         'Each sealed card played or held in hand',
         'gives {X:mult,C:white}X1.25{} Mult',
+    },
+    inherit = {
+        'Each sealed card played or held in hand',
+        'gives {X:mult,C:white}X1.7{} Mult',
     },
     effect = 'Each sealed card played or held in hand gives X1.25 Mult'
 })
