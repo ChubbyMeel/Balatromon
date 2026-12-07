@@ -106,6 +106,7 @@ function BM.thrash(card, slug)
         if history[i] == slug then table.remove(history, i); removed = true end
     end
     if not removed then return false end
+    if slug == 'poromon' and e._bm_passive_slug == 'poromon' and BM.get_card_slug(card) ~= 'poromon' then BM.remove_passive_deck_effect(card, BM.get_card_slug(card)) end
     local def = BM.inherited_defs[slug]
     if card._bm_inherited_active and card._bm_inherited_active[slug] then
         if def and def.on_remove then def.on_remove(card, state(card, slug)) end

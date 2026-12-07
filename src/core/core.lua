@@ -705,12 +705,13 @@ function BM.add_digivice_requirement_tooltip(info_queue)
     }
 end
 
-local poromon_line = {
-    hawkmon = true, biyomon = true, birdramon = true,
-    aquilamon = true, halsemon = true, garudamon = true,
-    parrotmon = true, hippogryphonmon = true,
-    phoenixmon = true, valkyrimon = true,
-}
+local function inherited_poromon(card)
+    if not card then return false end
+    for _, ancestor in ipairs(BM.get_inherited(card)) do
+        if ancestor == 'poromon' then return true end
+    end
+    return false
+end
 
 function BM.vikemon_size(card, hands)
     local e = card.ability.extra
@@ -720,10 +721,10 @@ function BM.vikemon_size(card, hands)
     e.vikemon_size = size
 end
 
-function BM.has_passive_deck_effect(slug)
+function BM.has_passive_deck_effect(slug, card)
     return slug == 'pururumon'
         or slug == 'poromon'
-        or poromon_line[slug]
+        or inherited_poromon(card)
         or slug == 'herculeskabuterimon'
         or slug == 'vikemon'
 end
@@ -738,12 +739,12 @@ function BM.apply_passive_deck_effect(card, slug)
 
     e._bm_passive_applied = true
     e._bm_passive_removed = nil
-    e._bm_passive_slug = poromon_line[slug] and 'poromon' or slug
+    e._bm_passive_slug = inherited_poromon(card) and 'poromon' or slug
 
     if slug == 'pururumon' then
         G.hand:change_size(1)
 
-    elseif slug == 'poromon' or poromon_line[slug] then
+    elseif e._bm_passive_slug == 'poromon' then
         SMODS.change_discard_limit(1)
 
     elseif slug == 'vikemon' then
@@ -1087,7 +1088,7 @@ function BM.make_tired(card, hands)
         BM.get_card_slug(card)
 
     if slug
-    and BM.has_passive_deck_effect(slug)
+    and BM.has_passive_deck_effect(slug, card)
     and e._bm_passive_applied
     and not e._bm_passive_removed then
 
@@ -1138,7 +1139,7 @@ function BM.wake_tired(card)
 
         if not e.permanently_disabled
         and slug
-        and BM.has_passive_deck_effect(slug) then
+        and BM.has_passive_deck_effect(slug, card) then
             BM.apply_passive_deck_effect(
                 card,
                 slug
@@ -2453,7 +2454,7 @@ function BM.feed(card, amount)
         SMODS.recalc_debuff(card)
 
         local slug = BM.get_card_slug(card)
-        if slug and BM.has_passive_deck_effect(slug) then
+        if slug and BM.has_passive_deck_effect(slug, card) then
             BM.on_add(card, slug)
         end
 
@@ -2806,7 +2807,7 @@ function BM.care_tick(card, context)
 
         if slug
         and BM.has_passive_deck_effect(
-            slug
+            slug, card
         ) then
             BM.on_remove(
                 card,
@@ -3154,7 +3155,7 @@ end
 function BM.on_add(card, slug)
     if card._bm_suppress_on_add then return end
 
-    if BM.has_passive_deck_effect(slug) then
+    if BM.has_passive_deck_effect(slug, card) then
         BM.apply_passive_deck_effect(card, slug)
     elseif card.ability.extra._bm_passive_slug then
         BM.remove_passive_deck_effect(card, slug)

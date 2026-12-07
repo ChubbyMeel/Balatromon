@@ -460,6 +460,31 @@ H.antylamon = {
     preview_text = {'Retain the final {C:green}Good{} or {C:purple}Evil{} stat', 'as {X:mult,C:white}XMult{} depending on the', 'previous Digivolution route'}
 }
 
+H.poromon = {}
+
+H.hawkmon = {signal_unlimited = true}
+
+H.biyomon = {calculate = BM.effect_handlers.biyomon}
+
+H.aquilamon = {calculate = BM.effect_handlers.aquilamon}
+
+H.halsemon = {calculate = BM.effect_handlers.halsemon}
+
+H.parrotmon = {calculate = BM.effect_handlers.parrotmon}
+
+H.hippogryphonmon = {calculate = BM.effect_handlers.hippogryphonmon}
+
+function BM.signal_ignores_hand_size()
+    for _, joker in ipairs(G.jokers and G.jokers.cards or {}) do
+        if BM.is_active_digimon(joker) then
+            for _, slug in ipairs(BM.get_inherited(joker)) do
+                if BM.inherited_defs[slug].signal_unlimited then return true end
+            end
+        end
+    end
+    return false
+end
+
 function BM.inherit_food(card, amount)
     for _, slug in ipairs(BM.get_inherited(card)) do amount = amount + (BM.inherited_defs[slug].food or 0) end
     return amount

@@ -76,6 +76,9 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'Poromon', stage = stage, evolves_to = 'Hawkmon, Biyomon', effect = '+1 discard selection limit'}
+    BM.register_inherited(slug, {
+        '{C:attention}+1{} discard selection limit',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -90,7 +93,6 @@ do
             {
                 'Scored cards have a {C:green}1 in 10{} chance',
                 'to become {C:attention}Signal Cards{}',
-                'Apply {C:attention}Poromon{}',
             },
             {BM.care_status_text(stage)}
         }},
@@ -102,15 +104,20 @@ do
         balatromon = true,
         balatromon_stage = stage, balatromon_evolves_to = 'Aquilamon, Halsemon',
         loc_vars = function(self, info_queue, card)
-            BM.add_digimon_tooltip(info_queue, 'poromon', card)
             local e = card and card.ability and card.ability.extra or extra
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0, elements = {BM.care_bars(e, stage)}}}
         end,
         in_pool = function(self, args)
             return stage == 'Fresh' or stage == 'In-Training' or stage == 'Rookie' or stage == 'Champion' or stage == 'Rare'
         end,
-        add_to_deck = function(self, card, from_debuff) if not from_debuff then BM.on_add(card, slug) end end,
-        remove_from_deck = function(self, card, from_debuff) if not from_debuff then BM.on_remove(card, slug) end end,
+        add_to_deck = function(self, card, from_debuff)
+            if not from_debuff then BM.on_add(card, slug)
+            elseif BM.has_passive_deck_effect(slug, card) and not BM.is_tired(card) and not card.ability.extra.permanently_disabled then BM.apply_passive_deck_effect(card, slug) end
+        end,
+        remove_from_deck = function(self, card, from_debuff)
+            if not from_debuff then BM.on_remove(card, slug)
+            elseif card.ability.extra._bm_passive_applied then BM.remove_passive_deck_effect(card, slug) end
+        end,
         can_sell = function(self, card, context) return BM.can_sell(card, slug) end,
         calculate = function(self, card, context)
             BM.care_tick(card, context)
@@ -119,6 +126,10 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'Hawkmon', stage = stage, evolves_to = 'Aquilamon, Halsemon', effect = 'Scored cards have a 1 in 10 chance to become Signal Cards'}
+    BM.register_inherited(slug, {
+        '{C:attention}Signal Cards{} can ignore',
+        'the hand size limit when drawing',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -133,7 +144,6 @@ do
             {
                 'Gain {C:attention}+1{} hand when {C:attention}2 Signal Cards{}',
                 'of different ranks are drawn together',
-                'Apply {C:attention}Poromon{}',
             },
             {BM.care_status_text(stage)}
         }},
@@ -145,15 +155,20 @@ do
         balatromon = true,
         balatromon_stage = stage, balatromon_evolves_to = 'Birdramon',
         loc_vars = function(self, info_queue, card)
-            BM.add_digimon_tooltip(info_queue, 'poromon', card)
             local e = card and card.ability and card.ability.extra or extra
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0, elements = {BM.care_bars(e, stage)}}}
         end,
         in_pool = function(self, args)
             return stage == 'Fresh' or stage == 'In-Training' or stage == 'Rookie' or stage == 'Champion' or stage == 'Rare'
         end,
-        add_to_deck = function(self, card, from_debuff) if not from_debuff then BM.on_add(card, slug) end end,
-        remove_from_deck = function(self, card, from_debuff) if not from_debuff then BM.on_remove(card, slug) end end,
+        add_to_deck = function(self, card, from_debuff)
+            if not from_debuff then BM.on_add(card, slug)
+            elseif BM.has_passive_deck_effect(slug, card) and not BM.is_tired(card) and not card.ability.extra.permanently_disabled then BM.apply_passive_deck_effect(card, slug) end
+        end,
+        remove_from_deck = function(self, card, from_debuff)
+            if not from_debuff then BM.on_remove(card, slug)
+            elseif card.ability.extra._bm_passive_applied then BM.remove_passive_deck_effect(card, slug) end
+        end,
         can_sell = function(self, card, context) return BM.can_sell(card, slug) end,
         calculate = function(self, card, context)
             BM.care_tick(card, context)
@@ -162,6 +177,10 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'Biyomon', stage = stage, evolves_to = 'Birdramon', effect = 'Gain +1 hand when two Signal Cards of different ranks are drawn together'}
+    BM.register_inherited(slug, {
+        'Gain {C:attention}+1{} hand when {C:attention}2 Signal Cards{}',
+        'of different ranks are drawn together',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -177,7 +196,6 @@ do
                 'Gains {X:mult,C:white}X0.01{} Mult per {C:attention}Signal Card{}',
                 'drawn to hand',
                 '{C:inactive}(Currently {X:mult,C:white}X#4#{C:inactive} Mult){}',
-                'Apply {C:attention}Poromon{}',
             },
             {BM.care_status_text(stage)}
         }},
@@ -189,15 +207,20 @@ do
         balatromon = true,
         balatromon_stage = stage, balatromon_evolves_to = 'Garudamon',
         loc_vars = function(self, info_queue, card)
-            BM.add_digimon_tooltip(info_queue, 'poromon', card)
             local e = card and card.ability and card.ability.extra or extra
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0, e.xmult or 1, elements = {BM.care_bars(e, stage)}}}
         end,
         in_pool = function(self, args)
             return stage == 'Fresh' or stage == 'In-Training' or stage == 'Rookie' or stage == 'Champion' or stage == 'Rare'
         end,
-        add_to_deck = function(self, card, from_debuff) if not from_debuff then BM.on_add(card, slug) end end,
-        remove_from_deck = function(self, card, from_debuff) if not from_debuff then BM.on_remove(card, slug) end end,
+        add_to_deck = function(self, card, from_debuff)
+            if not from_debuff then BM.on_add(card, slug)
+            elseif BM.has_passive_deck_effect(slug, card) and not BM.is_tired(card) and not card.ability.extra.permanently_disabled then BM.apply_passive_deck_effect(card, slug) end
+        end,
+        remove_from_deck = function(self, card, from_debuff)
+            if not from_debuff then BM.on_remove(card, slug)
+            elseif card.ability.extra._bm_passive_applied then BM.remove_passive_deck_effect(card, slug) end
+        end,
         can_sell = function(self, card, context) return BM.can_sell(card, slug) end,
         calculate = function(self, card, context)
             BM.care_tick(card, context)
@@ -220,7 +243,6 @@ do
             {
                 'Scored {C:attention}Signal Cards{} give {C:mult}+4{} Mult',
                 'per other Signal Card played or held',
-                'Apply {C:attention}Poromon{}',
             },
             {BM.care_status_text(stage)}
         }},
@@ -232,15 +254,20 @@ do
         balatromon = true,
         balatromon_stage = stage, balatromon_evolves_to = 'Parrotmon, HippoGryphonmon',
         loc_vars = function(self, info_queue, card)
-            BM.add_digimon_tooltip(info_queue, 'poromon', card)
             local e = card and card.ability and card.ability.extra or extra
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0, elements = {BM.care_bars(e, stage)}}}
         end,
         in_pool = function(self, args)
             return stage == 'Fresh' or stage == 'In-Training' or stage == 'Rookie' or stage == 'Champion' or stage == 'Rare'
         end,
-        add_to_deck = function(self, card, from_debuff) if not from_debuff then BM.on_add(card, slug) end end,
-        remove_from_deck = function(self, card, from_debuff) if not from_debuff then BM.on_remove(card, slug) end end,
+        add_to_deck = function(self, card, from_debuff)
+            if not from_debuff then BM.on_add(card, slug)
+            elseif BM.has_passive_deck_effect(slug, card) and not BM.is_tired(card) and not card.ability.extra.permanently_disabled then BM.apply_passive_deck_effect(card, slug) end
+        end,
+        remove_from_deck = function(self, card, from_debuff)
+            if not from_debuff then BM.on_remove(card, slug)
+            elseif card.ability.extra._bm_passive_applied then BM.remove_passive_deck_effect(card, slug) end
+        end,
         can_sell = function(self, card, context) return BM.can_sell(card, slug) end,
         calculate = function(self, card, context)
             BM.care_tick(card, context)
@@ -249,6 +276,10 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'Aquilamon', stage = stage, evolves_to = 'Parrotmon, HippoGryphonmon', effect = 'Scored Signal Cards give +4 Mult per other Signal Card played or held'}
+    BM.register_inherited(slug, {
+        'Scored {C:attention}Signal Cards{} give {C:mult}+4{} Mult',
+        'per other Signal Card played or held',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -263,7 +294,6 @@ do
             {
                 'Each discarded {C:attention}Signal Card{}',
                 'gives {C:attention}+1{} discard',
-                'Apply {C:attention}Poromon{}',
             },
             {BM.care_status_text(stage)}
         }},
@@ -275,15 +305,20 @@ do
         balatromon = true,
         balatromon_stage = stage, balatromon_evolves_to = 'HippoGryphonmon',
         loc_vars = function(self, info_queue, card)
-            BM.add_digimon_tooltip(info_queue, 'poromon', card)
             local e = card and card.ability and card.ability.extra or extra
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0, elements = {BM.care_bars(e, stage)}}}
         end,
         in_pool = function(self, args)
             return stage == 'Fresh' or stage == 'In-Training' or stage == 'Rookie' or stage == 'Champion' or stage == 'Rare'
         end,
-        add_to_deck = function(self, card, from_debuff) if not from_debuff then BM.on_add(card, slug) end end,
-        remove_from_deck = function(self, card, from_debuff) if not from_debuff then BM.on_remove(card, slug) end end,
+        add_to_deck = function(self, card, from_debuff)
+            if not from_debuff then BM.on_add(card, slug)
+            elseif BM.has_passive_deck_effect(slug, card) and not BM.is_tired(card) and not card.ability.extra.permanently_disabled then BM.apply_passive_deck_effect(card, slug) end
+        end,
+        remove_from_deck = function(self, card, from_debuff)
+            if not from_debuff then BM.on_remove(card, slug)
+            elseif card.ability.extra._bm_passive_applied then BM.remove_passive_deck_effect(card, slug) end
+        end,
         can_sell = function(self, card, context) return BM.can_sell(card, slug) end,
         calculate = function(self, card, context)
             BM.care_tick(card, context)
@@ -292,6 +327,10 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'Halsemon', stage = stage, evolves_to = 'HippoGryphonmon', effect = 'Each discarded Signal Card gives +1 discard'}
+    BM.register_inherited(slug, {
+        'Each discarded {C:attention}Signal Card{}',
+        'gives {C:red}+1{} discard',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -307,7 +346,6 @@ do
                 'Gains {X:mult,C:white}X0.2{} Mult per {C:attention}Signal Card{}',
                 'drawn to hand',
                 '{C:inactive}(Currently {X:mult,C:white}X#4#{C:inactive} Mult){}',
-                'Apply {C:attention}Poromon{}',
             },
             {BM.care_status_text(stage)}
         }},
@@ -319,15 +357,20 @@ do
         balatromon = true,
         balatromon_stage = stage, balatromon_evolves_to = 'Phoenixmon, Valkyrimon',
         loc_vars = function(self, info_queue, card)
-            BM.add_digimon_tooltip(info_queue, 'poromon', card)
             local e = card and card.ability and card.ability.extra or extra
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0, e.xmult or 1, elements = {BM.care_bars(e, stage)}}}
         end,
         in_pool = function(self, args)
             return stage == 'Fresh' or stage == 'In-Training' or stage == 'Rookie' or stage == 'Champion' or stage == 'Rare'
         end,
-        add_to_deck = function(self, card, from_debuff) if not from_debuff then BM.on_add(card, slug) end end,
-        remove_from_deck = function(self, card, from_debuff) if not from_debuff then BM.on_remove(card, slug) end end,
+        add_to_deck = function(self, card, from_debuff)
+            if not from_debuff then BM.on_add(card, slug)
+            elseif BM.has_passive_deck_effect(slug, card) and not BM.is_tired(card) and not card.ability.extra.permanently_disabled then BM.apply_passive_deck_effect(card, slug) end
+        end,
+        remove_from_deck = function(self, card, from_debuff)
+            if not from_debuff then BM.on_remove(card, slug)
+            elseif card.ability.extra._bm_passive_applied then BM.remove_passive_deck_effect(card, slug) end
+        end,
         can_sell = function(self, card, context) return BM.can_sell(card, slug) end,
         calculate = function(self, card, context)
             BM.care_tick(card, context)
@@ -350,7 +393,6 @@ do
             {
                 'Retrigger played {C:attention}Signal Cards{}',
                 '{C:attention}2{} additional times',
-                'Apply {C:attention}Poromon{}',
             },
             {BM.care_status_text(stage)}
         }},
@@ -362,15 +404,20 @@ do
         balatromon = true,
         balatromon_stage = stage, balatromon_evolves_to = 'Phoenixmon, Valkyrimon',
         loc_vars = function(self, info_queue, card)
-            BM.add_digimon_tooltip(info_queue, 'poromon', card)
             local e = card and card.ability and card.ability.extra or extra
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0, elements = {BM.care_bars(e, stage)}}}
         end,
         in_pool = function(self, args)
             return stage == 'Fresh' or stage == 'In-Training' or stage == 'Rookie' or stage == 'Champion' or stage == 'Rare'
         end,
-        add_to_deck = function(self, card, from_debuff) if not from_debuff then BM.on_add(card, slug) end end,
-        remove_from_deck = function(self, card, from_debuff) if not from_debuff then BM.on_remove(card, slug) end end,
+        add_to_deck = function(self, card, from_debuff)
+            if not from_debuff then BM.on_add(card, slug)
+            elseif BM.has_passive_deck_effect(slug, card) and not BM.is_tired(card) and not card.ability.extra.permanently_disabled then BM.apply_passive_deck_effect(card, slug) end
+        end,
+        remove_from_deck = function(self, card, from_debuff)
+            if not from_debuff then BM.on_remove(card, slug)
+            elseif card.ability.extra._bm_passive_applied then BM.remove_passive_deck_effect(card, slug) end
+        end,
         can_sell = function(self, card, context) return BM.can_sell(card, slug) end,
         calculate = function(self, card, context)
             BM.care_tick(card, context)
@@ -379,6 +426,10 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'Parrotmon', stage = stage, evolves_to = 'Phoenixmon, Valkyrimon', effect = 'Retrigger played Signal Cards 2 additional times'}
+    BM.register_inherited(slug, {
+        'Retrigger played {C:attention}Signal Cards{}',
+        '{C:attention}2{} additional times',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -393,7 +444,6 @@ do
             {
                 'Draw {C:attention}2 Signal Cards{} at start of round',
                 'Earn {C:money}${} equal to their combined ranks',
-                'Apply {C:attention}Poromon{}',
             },
             {BM.care_status_text(stage)}
         }},
@@ -405,15 +455,20 @@ do
         balatromon = true,
         balatromon_stage = stage, balatromon_evolves_to = 'Phoenixmon, Valkyrimon',
         loc_vars = function(self, info_queue, card)
-            BM.add_digimon_tooltip(info_queue, 'poromon', card)
             local e = card and card.ability and card.ability.extra or extra
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0, elements = {BM.care_bars(e, stage)}}}
         end,
         in_pool = function(self, args)
             return stage == 'Fresh' or stage == 'In-Training' or stage == 'Rookie' or stage == 'Champion' or stage == 'Rare'
         end,
-        add_to_deck = function(self, card, from_debuff) if not from_debuff then BM.on_add(card, slug) end end,
-        remove_from_deck = function(self, card, from_debuff) if not from_debuff then BM.on_remove(card, slug) end end,
+        add_to_deck = function(self, card, from_debuff)
+            if not from_debuff then BM.on_add(card, slug)
+            elseif BM.has_passive_deck_effect(slug, card) and not BM.is_tired(card) and not card.ability.extra.permanently_disabled then BM.apply_passive_deck_effect(card, slug) end
+        end,
+        remove_from_deck = function(self, card, from_debuff)
+            if not from_debuff then BM.on_remove(card, slug)
+            elseif card.ability.extra._bm_passive_applied then BM.remove_passive_deck_effect(card, slug) end
+        end,
         can_sell = function(self, card, context) return BM.can_sell(card, slug) end,
         calculate = function(self, card, context)
             BM.care_tick(card, context)
@@ -422,6 +477,10 @@ do
         end,
     }
     BM.joker_defs[slug] = {name = 'HippoGryphonmon', stage = stage, evolves_to = 'Phoenixmon, Valkyrimon', effect = 'Draw 2 Signal Cards at start of round and earn their combined rank in money'}
+    BM.register_inherited(slug, {
+        'Draw {C:attention}2 Signal Cards{} at start of round',
+        'and earn their combined rank in {C:money}money{}',
+    })
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
@@ -437,7 +496,6 @@ do
                 'Gains {X:mult,C:white}X0.3{} Mult when a Signal Card',
                 'or {C:attention}#4#{} is drawn to hand',
                 '{C:inactive}(Currently {X:mult,C:white}X#5#{C:inactive} Mult){}',
-                'Apply {C:attention}Poromon{}',
             },
             {BM.care_status_text(stage)}
         }},
@@ -449,7 +507,6 @@ do
         balatromon = true,
         balatromon_stage = stage, balatromon_evolves_to = '-',
         loc_vars = function(self, info_queue, card)
-            BM.add_digimon_tooltip(info_queue, 'poromon', card)
             local e = card and card.ability and card.ability.extra or extra
             local rank = card and BM.ensure_target(card, 'target_rank', BM.deck_ranks(), 'phoenix_rank') or e.target_rank
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0, BM.rank_name(rank), e.xmult or 1, elements = {BM.care_bars(e, stage)}}}
@@ -457,8 +514,14 @@ do
         in_pool = function(self, args)
             return stage == 'Fresh' or stage == 'In-Training' or stage == 'Rookie' or stage == 'Champion' or stage == 'Rare'
         end,
-        add_to_deck = function(self, card, from_debuff) if not from_debuff then BM.on_add(card, slug) end end,
-        remove_from_deck = function(self, card, from_debuff) if not from_debuff then BM.on_remove(card, slug) end end,
+        add_to_deck = function(self, card, from_debuff)
+            if not from_debuff then BM.on_add(card, slug)
+            elseif BM.has_passive_deck_effect(slug, card) and not BM.is_tired(card) and not card.ability.extra.permanently_disabled then BM.apply_passive_deck_effect(card, slug) end
+        end,
+        remove_from_deck = function(self, card, from_debuff)
+            if not from_debuff then BM.on_remove(card, slug)
+            elseif card.ability.extra._bm_passive_applied then BM.remove_passive_deck_effect(card, slug) end
+        end,
         can_sell = function(self, card, context) return BM.can_sell(card, slug) end,
         calculate = function(self, card, context)
             BM.care_tick(card, context)
@@ -481,7 +544,6 @@ do
             {
                 'Played {C:attention}Signal Cards{} each give',
                 '{X:mult,C:white}X2{} Mult when scored',
-                'Apply {C:attention}Poromon{}',
             },
             {BM.care_status_text(stage)}
         }},
@@ -493,15 +555,20 @@ do
         balatromon = true,
         balatromon_stage = stage, balatromon_evolves_to = '-',
         loc_vars = function(self, info_queue, card)
-            BM.add_digimon_tooltip(info_queue, 'poromon', card)
             local e = card and card.ability and card.ability.extra or extra
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0, elements = {BM.care_bars(e, stage)}}}
         end,
         in_pool = function(self, args)
             return stage == 'Fresh' or stage == 'In-Training' or stage == 'Rookie' or stage == 'Champion' or stage == 'Rare'
         end,
-        add_to_deck = function(self, card, from_debuff) if not from_debuff then BM.on_add(card, slug) end end,
-        remove_from_deck = function(self, card, from_debuff) if not from_debuff then BM.on_remove(card, slug) end end,
+        add_to_deck = function(self, card, from_debuff)
+            if not from_debuff then BM.on_add(card, slug)
+            elseif BM.has_passive_deck_effect(slug, card) and not BM.is_tired(card) and not card.ability.extra.permanently_disabled then BM.apply_passive_deck_effect(card, slug) end
+        end,
+        remove_from_deck = function(self, card, from_debuff)
+            if not from_debuff then BM.on_remove(card, slug)
+            elseif card.ability.extra._bm_passive_applied then BM.remove_passive_deck_effect(card, slug) end
+        end,
         can_sell = function(self, card, context) return BM.can_sell(card, slug) end,
         calculate = function(self, card, context)
             BM.care_tick(card, context)

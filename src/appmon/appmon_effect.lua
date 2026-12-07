@@ -2313,7 +2313,7 @@ function BM.appmon_increase_digimon_hunger(card, amount)
 
         if slug
         and BM.has_passive_deck_effect
-        and BM.has_passive_deck_effect(slug)
+        and BM.has_passive_deck_effect(slug, card)
         and BM.on_remove then
             BM.on_remove(card, slug)
         end

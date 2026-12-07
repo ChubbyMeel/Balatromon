@@ -501,6 +501,8 @@ SMODS.Enhancement {
                 room
             )
 
+        if BM.signal_ignores_hand_size() then wanted = 2 end
+
         if wanted <= 0 then
             return
         end
