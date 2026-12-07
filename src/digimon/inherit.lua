@@ -474,6 +474,16 @@ H.parrotmon = {calculate = BM.effect_handlers.parrotmon}
 
 H.hippogryphonmon = {calculate = BM.effect_handlers.hippogryphonmon}
 
+H.tsumemon = {pseudo_empty = 1}
+
+H.keramon = {pseudo_empty = 1}
+
+H.bakemon = {pseudo_empty = 1}
+
+H.phantomon = {calculate = BM.effect_handlers.phantomon}
+
+H.pumpkinmon = {calculate = BM.effect_handlers.pumpkinmon}
+
 function BM.signal_ignores_hand_size()
     for _, joker in ipairs(G.jokers and G.jokers.cards or {}) do
         if BM.is_active_digimon(joker) then

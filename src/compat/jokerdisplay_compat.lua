@@ -985,11 +985,7 @@ SPECIAL.tsumemon = function(card, e, scoring, out)
 end
 
 SPECIAL.keramon = function(card, e, scoring, out)
-    local empty = BM.empty_joker_slots
-        and BM.empty_joker_slots({keramon = true})
-        or 0
-
-    out.mult = empty * 8
+    out.mult = BM.kuramon_empty_slots(true) * 8
 end
 
 SPECIAL.raremon = function(card, e, scoring, out)
@@ -998,25 +994,17 @@ SPECIAL.raremon = function(card, e, scoring, out)
         or 1
 end
 
-local function nightmare_empty()
-    return BM.empty_joker_slots
-        and BM.empty_joker_slots({
-            raremon = true,
-            phantomon = true,
-            pumpkinmon = true,
-        })
-        or 0
-end
-
 SPECIAL.bakemon = function(card, e, scoring, out)
-    out.xmult = nightmare_empty() * 0.5
+    out.xmult = BM.kuramon_empty_slots(true) * 0.5
 end
 
 SPECIAL.phantomon = function(card, e, scoring, out)
-    out.xmult = nightmare_empty()
+    out.xmult = BM.kuramon_empty_slots(true)
 end
 
-SPECIAL.pumpkinmon = SPECIAL.phantomon
+SPECIAL.pumpkinmon = function(card, e, scoring, out)
+    out.xmult = BM.kuramon_empty_slots(true, true)
+end
 
 SPECIAL.palmon = function(card, e, scoring, out)
     out.mult = 6 * (

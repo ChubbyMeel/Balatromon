@@ -1432,11 +1432,22 @@ H.tsumemon = function(card, context)
     end
 end
 
+function BM.kuramon_empty_slots(exclude_kuramon, exclude_yuramon)
+    if not G.jokers then return 0 end
+    local occupied, pseudo = 0, 0
+    for _, joker in ipairs(G.jokers.cards) do
+        local slug = BM.get_card_slug(joker)
+        if not (exclude_kuramon and (slug == 'pumpkinmon' or BM.tamer_card_in_lineage(joker, 'kuramon'))) and not (exclude_yuramon and BM.tamer_card_in_lineage(joker, 'yuramon')) then occupied = occupied + 1 end
+        if BM.is_active_digimon(joker) then
+            for _, ancestor in ipairs(BM.get_inherited(joker)) do pseudo = pseudo + (BM.inherited_defs[ancestor].pseudo_empty or 0) end
+        end
+    end
+    return math.max(0, G.jokers.config.card_limit - occupied) + pseudo
+end
+
 H.keramon = function(card, context)
     if context.joker_main then
-        local empty = BM.empty_joker_slots({
-            keramon = true
-        })
+        local empty = BM.kuramon_empty_slots(true)
 
         return {
             mult = empty * 8
@@ -1454,12 +1465,7 @@ end
 
 H.bakemon = function(card, context)
     if context.joker_main then
-        local empty = BM.empty_joker_slots({
-            raremon = true,
-            phantomon = true,
-            pumpkinmon = true,
-            bakemon = true,
-        })
+        local empty = BM.kuramon_empty_slots(true)
 
         return {
             xmult = empty * 0.5
@@ -1469,12 +1475,7 @@ end
 
 H.phantomon = function(card, context)
     if context.joker_main then
-        local empty = BM.empty_joker_slots({
-            raremon = true,
-            phantomon = true,
-            pumpkinmon = true,
-            bakemon = true,
-        })
+        local empty = BM.kuramon_empty_slots(true)
 
         return {
             xmult = empty
@@ -1484,12 +1485,7 @@ end
 
 H.pumpkinmon = function(card, context)
     if context.joker_main then
-        local empty = BM.empty_joker_slots({
-            raremon = true,
-            phantomon = true,
-            pumpkinmon = true,
-            bakemon = true,
-        })
+        local empty = BM.kuramon_empty_slots(true, true)
 
         return {
             xmult = empty
@@ -1504,7 +1500,7 @@ H.puppetmon = function(card, context)
     if context.end_of_round
     and context.main_eval
     and not context.blueprint then
-        local empty = BM.empty_joker_slots()
+        local empty = BM.kuramon_empty_slots()
 
         if empty > 0 then
             e.xmult = e.xmult + empty
