@@ -6,9 +6,9 @@ Balatromon wouldn't be possible without them.
 
 **Balatromon** is a Digimon mod for **Balatro**, built around raising, caring for, and Digivolving Digimon throughout a run.
 
-The mod currently adds **270+ Digimon Jokers** alongside branching Digivolution lines, Digi Items, Tamers, Crest Packs, X-Antibody forms, custom Boss Blinds, custom Decks, Vouchers, Tags, Seals, Enhancements, Editions, and more. We're still currently working on a lot of the art and assets for it.
+The mod currently adds **270+ Digimon Jokers** alongside branching Digivolution lines, Digi Items, Tamers, X-Antibody forms, custom Boss Blinds, custom Decks, Vouchers, Tags, Seals, Enhancements, Editions, and more. We're still currently working on a lot of the art and assets for it.
 
-We have a discord community server you can join [here](https://discord.gg/jCSX9QuAXv).
+We have a discord community server you can join for contribution or discussion [here](https://discord.gg/jCSX9QuAXv).
 
 ---
 
@@ -85,7 +85,7 @@ Suggestions, balancing feedback, bug fixes, code contributions, and artwork are 
 
 **Balatromon** is created by **ChubbyMeel**.
 
-<img width="662" height="637" alt="image" src="https://github.com/user-attachments/assets/ab25a6c3-4b1c-4ff6-954b-235631295f27" />
+<img width="647" height="668" alt="Screenshot 2026-12-07 112535" src="https://github.com/user-attachments/assets/bb2ee54e-b4b7-4fac-a25c-0a789a4051a7" />
 
 
 Special thanks to:
