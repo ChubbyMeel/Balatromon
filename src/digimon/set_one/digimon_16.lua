@@ -227,6 +227,12 @@ elements = {BM.care_bars(e, stage)}
         effect = 'Feeds itself and creates Food or Hefty Food at the end of a Boss Blind'
     }
 
+    BM.register_inherited(slug, {
+        'At the end of a {C:attention}Boss Blind{}, create',
+        'a {C:attention}Food{} or {C:attention}Hefty Food{}',
+        '{C:inactive}(Must have room){}',
+    })
+
     local weight = BM.stage_shop_weight(stage)
 
     if weight > 0 then
@@ -259,7 +265,6 @@ do
                     '{C:mult}+6{} Mult for every {C:attention}Food Item{}',
                     'in your consumable area',
                     '{C:inactive}(Currently {C:mult}+#4#{C:inactive} Mult){}',
-                    'Also applies {C:attention}Tanemon{} effect',
                 },
                 {
                     BM.care_status_text(stage),
@@ -291,8 +296,6 @@ do
                 and card.ability
                 and card.ability.extra
                 or extra
-
-            BM.add_digimon_tooltip(info_queue, 'tanemon', card)
 
             return {
                 vars = {
@@ -348,8 +351,14 @@ elements = {BM.care_bars(e, stage)},
         name = 'Palmon',
         stage = stage,
         evolves_to = 'Togemon, Numemon',
-        effect = '+6 Mult for each Food Item, also applies Tanemon effect'
+        effect = '+6 Mult for each Food Item'
     }
+
+    BM.register_inherited(slug, {
+        '{C:mult}+2{} Mult for every {C:attention}Food Item{}',
+        'fed to this Digimon',
+        '{C:inactive}(Currently {C:mult}+#1#{C:inactive} Mult){}',
+    })
 
     local weight = BM.stage_shop_weight(stage)
 
@@ -383,7 +392,6 @@ do
                     '{C:chips}+60{} Chips for every {C:attention}Food Item{}',
                     'in your consumable area',
                     '{C:inactive}(Currently {C:chips}+#4#{C:inactive} Chips){}',
-                    'Also applies {C:attention}Tanemon{} effect',
                 },
                 {
                     BM.care_status_text(stage),
@@ -415,8 +423,6 @@ do
                 and card.ability
                 and card.ability.extra
                 or extra
-
-            BM.add_digimon_tooltip(info_queue, 'tanemon', card)
 
             return {
                 vars = {
@@ -472,8 +478,14 @@ elements = {BM.care_bars(e, stage)},
         name = 'Lalamon',
         stage = stage,
         evolves_to = 'Sunflowmon',
-        effect = '+60 Chips for each Food Item, also applies Tanemon effect'
+        effect = '+60 Chips for each Food Item'
     }
+
+    BM.register_inherited(slug, {
+        '{C:chips}+50{} Chips for every {C:attention}Food Item{}',
+        'fed to this Digimon',
+        '{C:inactive}(Currently {C:chips}+#1#{C:inactive} Chips){}',
+    })
 
     local weight = BM.stage_shop_weight(stage)
 
@@ -507,7 +519,6 @@ do
                     'Earn {C:money}$2{} at end of round for every',
                     '{C:attention}Food Item{} held',
                     '{C:inactive}(Currently {C:money}$#4#{C:inactive}){}',
-                    'Also applies {C:attention}Tanemon{} effect',
                 },
                 {
                     BM.care_status_text(stage),
@@ -539,8 +550,6 @@ do
                 and card.ability
                 and card.ability.extra
                 or extra
-
-            BM.add_digimon_tooltip(info_queue, 'tanemon', card)
 
             return {
                 vars = {
@@ -599,8 +608,14 @@ elements = {BM.care_bars(e, stage)},
         name = 'Mushroomon',
         stage = stage,
         evolves_to = 'RedVegiemon, Woodmon',
-        effect = '$2 at end of round for each Food Item, also applies Tanemon effect'
+        effect = '$2 at end of round for each Food Item'
     }
+
+    BM.register_inherited(slug, {
+        'Earn {C:money}$2{} at end of round for every',
+        '{C:attention}Food Item{} fed to this Digimon',
+        '{C:inactive}(Currently {C:money}$#1#{C:inactive}){}',
+    })
 
     local weight = BM.stage_shop_weight(stage)
 
@@ -629,7 +644,6 @@ do
                     'Each {C:attention}Food Item{} gives',
                     '{X:mult,C:white}X0.75{} Mult',
                     '{C:inactive}(Currently {X:mult,C:white}X#4#{C:inactive} Mult){}',
-                    'Also applies {C:attention}Tanemon{} effect',
                 },
                 {
                     BM.care_status_text(stage),
@@ -655,8 +669,6 @@ do
 
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
-
-            BM.add_digimon_tooltip(info_queue, 'tanemon', card)
 
             return {
                 vars={
@@ -708,8 +720,14 @@ elements = {BM.care_bars(e, stage)},
         name = 'Togemon',
         stage = stage,
         evolves_to = 'Lillymon',
-        effect = 'Each Food Item gives X0.75 Mult, also applies Tanemon effect'
+        effect = 'Each Food Item gives X0.75 Mult'
     }
+
+    BM.register_inherited(slug, {
+        'Each {C:attention}Food Item{} held gives',
+        '{X:mult,C:white}X0.75{} Mult',
+        '{C:inactive}(Currently {X:mult,C:white}X#1#{C:inactive} Mult){}',
+    })
 
     local weight = BM.stage_shop_weight(stage)
 
@@ -737,7 +755,6 @@ do
                     'Feeds itself at the end of each round',
                     'All {C:attention}Digital Packs{} in the shop',
                     'become {C:attention}Mega Digital Packs{}',
-                    'Also applies {C:attention}Lalamon{} effect',
                 },
                 {
                     BM.care_status_text(stage),
@@ -763,7 +780,6 @@ do
 
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
-            BM.add_digimon_tooltip(info_queue, 'lalamon', card)
             return {
                 vars={
                     e.hunger or 1,
@@ -813,8 +829,14 @@ elements = {BM.care_bars(e, stage)}
         name = 'Sunflowmon',
         stage = stage,
         evolves_to = 'Lilamon, Pumpkinmon',
-        effect = 'All Digital Packs in the shop become Mega Digital Packs, also applies Lalamon effect'
+        effect = 'All Digital Packs in the shop become Mega Digital Packs'
     }
+
+    BM.register_inherited(slug, {
+        'All {C:attention}Digital Packs{} in the shop',
+        'become {C:attention}Mega Digital Packs{}',
+        'and cost {C:money}$4{}',
+    })
 
     local weight = BM.stage_shop_weight(stage)
 
@@ -920,6 +942,11 @@ elements = {BM.care_bars(e, stage)}
         effect = 'Food Item in the shop are free'
     }
 
+    BM.register_inherited(slug, {
+        'All {C:attention}Food Items{} in the shop',
+        'are {C:money}free{}',
+    })
+
     local weight = BM.stage_shop_weight(stage)
 
     if weight > 0 then
@@ -1024,6 +1051,13 @@ elements = {BM.care_bars(e, stage)}
         effect = 'Only the Joker to its left and Woodmon can Digivolve; creates a Farm Seal card each round'
     }
 
+    BM.register_inherited(slug, {
+        'Prevents all other Jokers from Digivolving',
+        'except the Joker directly to its left',
+        'At end of round, create a random',
+        'playing card with a {C:attention}Farm Seal{}',
+    })
+
     local weight = BM.stage_shop_weight(stage)
 
     if weight > 0 then
@@ -1050,10 +1084,6 @@ do
                     'Feeds itself at the end of each round',
                     'At the start of the round, apply {C:attention}Bloom{}',
                     'to a random card drawn to hand',
-                    'Consumes itself at end of round',
-                    'if no {C:attention}Food{} or {C:attention}Hefty Food{} is held',
-                    'Also applies {C:attention}Togemon{} effect',
-                    '{C:inactive}(Currently {X:mult,C:white}X#4#{C:inactive} Mult){}',
                 },
                 {
                     BM.care_status_text(stage),
@@ -1079,14 +1109,12 @@ do
 
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
-            BM.add_digimon_tooltip(info_queue, 'togemon', card)
             return {
                 vars={
                     e.hunger or 1,
                     e.bond or 0,
                     e.care_mistakes or 0,
-elements = {BM.care_bars(e, stage)},
-                1 + 0.5 * BM.count_food()
+elements = {BM.care_bars(e, stage)}
                 }
             }
 
@@ -1131,7 +1159,7 @@ elements = {BM.care_bars(e, stage)},
         name = 'Lillymon',
         stage = stage,
         evolves_to = 'Rosemon',
-        effect = 'Applies Bloom to a random drawn card, consumes itself if no Food is held, and also applies Togemon effect'
+        effect = 'Applies Bloom to a random drawn card'
     }
 
     local weight = BM.stage_shop_weight(stage)
@@ -1158,11 +1186,8 @@ do
             text={
                 {
                     'Feeds itself at the end of each round',
-                    'At the start of the round, apply {C:attention}Bloom{}',
+                    'At the start of the round, apply {C:attention}Farm Seal{}',
                     'to a random card drawn to hand',
-                    'Consumes itself at end of round',
-                    'if {C:attention}Food{} or {C:attention}Hefty Food{} is held',
-                    'Also applies {C:attention}Sunflowmon{} effect',
                 },
                 {
                     BM.care_status_text(stage),
@@ -1188,7 +1213,6 @@ do
 
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
-            BM.add_digimon_tooltip(info_queue, 'sunflowmon', card)
             return {
                 vars={
                     e.hunger or 1,
@@ -1238,7 +1262,7 @@ elements = {BM.care_bars(e, stage)}
         name = 'Lilamon',
         stage = stage,
         evolves_to = 'Rosemon',
-        effect = 'Applies Bloom to a random drawn card, consumes itself if Food is held, and also applies Sunflowmon effect'
+        effect = 'Applies Farm Seal to a random drawn card'
     }
 
     local weight = BM.stage_shop_weight(stage)
@@ -1374,8 +1398,6 @@ do
             name = 'Cherrymon',
             text={
                 {
-                    'Prevents all other Jokers from Digivolving',
-                    'except the Joker directly to its left',
                     'At end of round, create a random playing',
                     'card with {C:attention}Farm Seal{} and {C:attention}Bloom{}',
                 },
@@ -1452,7 +1474,7 @@ elements = {BM.care_bars(e, stage)}
         name = 'Cherrymon',
         stage = stage,
         evolves_to = 'Rosemon',
-        effect = 'Only the Joker to its left and Cherrymon can Digivolve; creates a Bloom Farm Seal card each round'
+        effect = 'Creates a Bloom Farm Seal card each round'
     }
 
     local weight = BM.stage_shop_weight(stage)
@@ -1482,8 +1504,6 @@ do
                     '{C:attention}1{} card, add a permanent copy to your deck',
                     'with {C:attention}Bloom{} and a {C:attention}Farm Seal{},',
                     'then draw that copy to hand',
-                    'Also applies {C:attention}Lillymon{} positive effect',
-                    '{C:inactive}(Inherited Mult: {X:mult,C:white}X#4#{C:inactive}){}',
                 },
                 {
                     BM.care_status_text(stage),
@@ -1508,14 +1528,12 @@ do
 
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
-            BM.add_digimon_tooltip(info_queue, 'lillymon', card)
             return {
                 vars={
                     e.hunger or 1,
                     e.bond or 0,
                     e.care_mistakes or 0,
-                    elements = {BM.care_bars(e, stage)},
-                    1 + 0.5 * BM.count_food()
+                    elements = {BM.care_bars(e, stage)}
                 }
             }
         end,
@@ -1559,7 +1577,7 @@ do
         name = 'Rosemon',
         stage = stage,
         evolves_to = '-',
-        effect = 'Copies a single-card first hand into a permanent Bloom Farm Seal card, also applies Lillymon effect without self-consumption'
+        effect = 'Copies a single-card first hand into a permanent Bloom Farm Seal card'
     }
 
     local weight = BM.stage_shop_weight(stage)

@@ -484,6 +484,46 @@ H.phantomon = {calculate = BM.effect_handlers.phantomon}
 
 H.pumpkinmon = {calculate = BM.effect_handlers.pumpkinmon}
 
+H.tanemon = {calculate = BM.effect_handlers.tanemon}
+
+H.palmon = {
+    calculate = function(card, context)
+        if context.joker_main then return {mult = 2 * (card.ability.extra.food_fed or 0)} end
+    end,
+    loc_vars = function(card) return {2 * (card.ability.extra.food_fed or 0)} end,
+    preview_text = {'{C:mult}+2{} Mult for every {C:attention}Food Item{}', 'fed to this Digimon'}
+}
+
+H.lalamon = {
+    calculate = function(card, context)
+        if context.joker_main then return {chips = 50 * (card.ability.extra.food_fed or 0)} end
+    end,
+    loc_vars = function(card) return {50 * (card.ability.extra.food_fed or 0)} end,
+    preview_text = {'{C:chips}+50{} Chips for every {C:attention}Food Item{}', 'fed to this Digimon'}
+}
+
+H.mushroomon = {
+    payout = function(card) return 2 * (card.ability.extra.food_fed or 0) end,
+    loc_vars = function(card) return {2 * (card.ability.extra.food_fed or 0)} end,
+    preview_text = {'Earn {C:money}$2{} at end of round for every', '{C:attention}Food Item{} fed to this Digimon'}
+}
+
+H.togemon = {calculate = BM.effect_handlers.togemon, loc_vars = function(card) return {1 + 0.75 * BM.count_food()} end, preview_text = {'Each {C:attention}Food Item{} held gives', '{X:mult,C:white}X0.75{} Mult'}}
+
+local function refresh_plant_shop()
+    G.E_MANAGER:add_event(Event({trigger = 'after', delay = 0, func = function()
+        BM.refresh_sunflowmon_shop_packs()
+        BM.refresh_planet_shop_costs()
+        return true
+    end}))
+end
+
+H.sunflowmon = {on_add = refresh_plant_shop, on_remove = refresh_plant_shop}
+
+H.redvegiemon = {on_add = refresh_plant_shop, on_remove = refresh_plant_shop}
+
+H.woodmon = {calculate = BM.effect_handlers.woodmon}
+
 function BM.signal_ignores_hand_size()
     for _, joker in ipairs(G.jokers and G.jokers.cards or {}) do
         if BM.is_active_digimon(joker) then

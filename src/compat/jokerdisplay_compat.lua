@@ -466,7 +466,7 @@ local STORED = {
         'tsunomon', 'gabumon', 'garurumon', 'leomon',
         'weregarurumon', 'loaderleomon', 'crabmon',
         'ikkakumon', 'zudomon', 'marinebullmon',
-        'lalamon', 'sunflowmon', 'lilamon', 'kausgammamon',
+        'lalamon', 'kausgammamon',
     },
     xmult = {
         'skullgreymon', 'numemon', 'machinedramon',
@@ -474,7 +474,7 @@ local STORED = {
         'magnaangemon', 'seraphimon', 'angewomon',
         'myotismon', 'piedmon', 'hiandromon',
         'raremon', 'bakemon', 'phantomon', 'pumpkinmon',
-        'puppetmon', 'togemon', 'lillymon', 'rosemon',
+        'puppetmon', 'togemon',
         'meramon', 'bluemeramon', 'canoweissmon',
         'regulusmon', 'hisyaryumon', 'dorugreymon',
     },
@@ -1018,17 +1018,12 @@ SPECIAL.lalamon = function(card, e, scoring, out)
     )
 end
 
-SPECIAL.sunflowmon = SPECIAL.lalamon
-SPECIAL.lilamon = SPECIAL.lalamon
-
 SPECIAL.togemon = function(card, e, scoring, out)
     out.xmult = 1 + 0.75 * (
         BM.count_food and BM.count_food() or 0
     )
 end
 
-SPECIAL.lillymon = SPECIAL.togemon
-SPECIAL.rosemon = SPECIAL.togemon
 SPECIAL.vikemon = function(card, e, scoring, out)
     out.chips = 1100
 end

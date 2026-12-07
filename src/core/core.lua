@@ -2424,7 +2424,7 @@ function BM.bad_care_animation(card, message)
     )
 end
 
-function BM.feed(card, amount)
+function BM.feed(card, amount, food_item)
     if not BM.is_digimon(card) then return end
 
     local e = card.ability.extra
@@ -2433,6 +2433,8 @@ function BM.feed(card, amount)
     if was_starved and not BM.can_revive_starved() then
         return
     end
+
+    if food_item then e.food_fed = (e.food_fed or 0) + 1 end
 
     e.hunger = math.max(
         1,
@@ -3187,7 +3189,7 @@ function BM.on_add(card, slug)
         }))
     end
 
-    if slug == 'sunflowmon' or slug == 'lilamon' then
+    if slug == 'sunflowmon' then
         G.E_MANAGER:add_event(Event({
             trigger = 'after',
             delay = 0,
