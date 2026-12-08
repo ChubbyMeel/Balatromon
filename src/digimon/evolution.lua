@@ -615,6 +615,24 @@ BM.evolution_rules = {
         commandramon = {note = 'Standard route'},
     },
 
+    mokumon = {
+        demimeramon = {note = 'Standard route'},
+    },
+
+    demimeramon = {
+        candlemon = {note = 'Standard route'},
+        solarmon = {note = 'Alternate standard route'},
+        hagurumon = {note = 'Alternate standard route'},
+    },
+
+    candlemon = {
+        meramon = {note = 'Standard route'},
+    },
+
+    deathmeramon = {
+        gankoomon = {note = 'Standard route'},
+    },
+
     solarmon = {
         meramon = {note = 'Standard route'},
         flarerizamon = {note = 'Alternate standard route'},

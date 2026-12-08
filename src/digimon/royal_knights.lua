@@ -8,7 +8,8 @@ BM.royal_knights = {
     ultraforceveedramon = true,
     imperialdramon_paladin_mode = true,
     alphamon = true,
-    alphamon_ouryuken = true
+    alphamon_ouryuken = true,
+    gankoomon = true
 }
 
 BM.ROYAL_KNIGHT_BADGE_COLOUR =

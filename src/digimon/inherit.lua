@@ -590,6 +590,14 @@ H.choromon = {
     preview_text = {'{C:chips}+3{} Chips for each {C:planet}Planet{} card used this run'}
 }
 
+H.demimeramon = {calculate = BM.effect_handlers.demimeramon}
+
+H.candlemon = {
+    on_evolve = function(card, s, old) s.candlemon_round = old.candlemon_round end,
+    on_return = function(card, s) card.ability.extra.candlemon_round = s.candlemon_round end,
+    calculate = function(card, context, s) return BM.candlemon_effect(card, context, s) end
+}
+
 H.solarmon = {
     calculate = BM.effect_handlers.solarmon,
     loc_vars = function() return {4 * BM.unique_planets_used()} end,

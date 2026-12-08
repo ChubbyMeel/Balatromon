@@ -3312,6 +3312,68 @@ H.choromon = function(card, context)
     if context.joker_main then return {chips = 3 * BM.total_planets_used()} end
 end
 
+H.mokumon = function(card, context)
+    if context.before and context.main_eval and BM.is_boss() and (G.GAME.current_round.hands_played or 0) == 0 then
+        if BM.add_planet_for_hand(context.scoring_name, 'mokumon_' .. tostring(card.sort_id or 0)) then return {message = 'Created!', colour = G.C.ATTENTION} end
+    end
+end
+
+local function hand_upgraded(context)
+    return context.poker_hand_changed and context.scoring_name and type(context.old_level) == 'number' and type(context.new_level) == 'number' and context.new_level > context.old_level
+end
+
+local demi_leveling
+H.demimeramon = function(card, context)
+    if hand_upgraded(context) and context.new_level % 2 == 0 and not demi_leveling then
+        local hand = context.scoring_name
+        local source = context.blueprint_card or card
+        return {message = 'Again!', colour = G.C.ATTENTION, func = function()
+            demi_leveling = true
+            SMODS.upgrade_poker_hands{hands = hand, level_up = 1, from = source}
+            demi_leveling = nil
+        end}
+    end
+end
+
+function BM.candlemon_effect(card, context, e)
+    if not (context.using_consumeable and is_planet_consumable(context.consumeable) and not context.blueprint and not context.retrigger_joker) then return end
+    local round = G.GAME.round or 0
+    if e.candlemon_round == round then return end
+    e.candlemon_round = round
+    G.E_MANAGER:add_event(Event({trigger = 'after', delay = 0, func = function()
+        if BM.add_consumable('Planet') then
+            card_eval_status_text(card, 'extra', nil, nil, nil, {message = 'Created!', colour = G.C.ATTENTION})
+        elseif e.candlemon_round == round then
+            e.candlemon_round = nil
+        end
+        return true
+    end}))
+end
+
+H.candlemon = function(card, context) return BM.candlemon_effect(card, context, card.ability.extra) end
+
+H.deathmeramon = function(card, context)
+    local e = card.ability.extra
+    if hand_upgraded(context) and not context.blueprint and not context.retrigger_joker then
+        e.hand_upgrades = (e.hand_upgrades or 0) + 1
+        if e.hand_upgrades >= 2 then
+            e.hand_upgrades = e.hand_upgrades - 2
+            e.emult = (e.emult or 1) + BM.inherit_gain(card, 0.01)
+            return {message = '^Mult Up!', colour = G.C.MULT}
+        end
+    end
+    if context.joker_main then BM.emult(card, e.emult or 1) end
+end
+
+H.gankoomon = function(card, context)
+    local e = card.ability.extra
+    if hand_upgraded(context) and not context.blueprint and not context.retrigger_joker then
+        e.emult = (e.emult or 1) + BM.inherit_gain(card, 0.02)
+        return {message = '^Mult Up!', colour = G.C.MULT}
+    end
+    if context.joker_main then BM.emult(card, e.emult or 1) end
+end
+
 H.solarmon = function(card, context)
     if context.joker_main then
         local mult =

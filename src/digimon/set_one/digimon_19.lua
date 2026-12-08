@@ -1,4 +1,5 @@
 local BM = Balatromon
+local atlas = 'Joker_2nd'
 
 BM.register_digimon({
     slug = 'choromon',
@@ -14,6 +15,56 @@ BM.register_digimon({
     dynamic_vars = function() return {3 * BM.total_planets_used()} end,
     inherit = {'{C:chips}+3{} Chips for each {C:planet}Planet{} card used this run', '{C:inactive}(Currently {C:chips}+#1#{C:inactive} Chips){}'},
     effect = '+3 Chips for each Planet card used this run'
+})
+
+BM.register_digimon({
+    slug = 'mokumon',
+    name = 'Mokumon',
+    stage = 'Fresh',
+    attribute = 'None',
+    evolves_to = 'DemiMeramon',
+    atlas = atlas,
+    pos = {x = 1, y = 7},
+    text = {
+        'Create the {C:planet}Planet{} card of the first',
+        'played poker hand of a {C:attention}Boss Blind{}',
+        '{C:inactive}(Must have room){}',
+    },
+    effect = 'Create the Planet card of the first played poker hand of a Boss Blind'
+})
+
+BM.register_digimon({
+    slug = 'demimeramon',
+    name = 'DemiMeramon',
+    stage = 'In-Training',
+    attribute = 'None',
+    evolves_to = 'Candlemon, Solarmon, Hagurumon',
+    atlas = atlas,
+    pos = {x = 2, y = 7},
+    text = {
+        'When a poker hand is upgraded to',
+        'an {C:attention}even numbered level{}, upgrade it again',
+    },
+    inherit = {'When a poker hand is upgraded to', 'an {C:attention}even numbered level{}, upgrade it again'},
+    effect = 'When a poker hand is upgraded to an even numbered level, upgrade it again'
+})
+
+BM.register_digimon({
+    slug = 'candlemon',
+    name = 'Candlemon',
+    stage = 'Rookie',
+    attribute = 'Data',
+    evolves_to = 'Meramon',
+    atlas = atlas,
+    pos = {x = 3, y = 7},
+    blueprint_compat = false,
+    text = {
+        'Create a random {C:planet}Planet{} card',
+        'when a {C:planet}Planet{} card is used',
+        '{C:inactive}(Once per round, must have room){}',
+    },
+    inherit = {'Create a random {C:planet}Planet{} card', 'when a {C:planet}Planet{} card is used', '{C:inactive}(Once per round, must have room){}'},
+    effect = 'Create a random Planet card when a Planet card is used, once per round'
 })
 
 BM.register_digimon({
@@ -135,3 +186,39 @@ BM.register_digimon({
     effect = 'Each played Wild Card draws an additional random card from the deck'
 })
 
+
+BM.register_digimon({
+    slug = 'deathmeramon',
+    name = 'DeathMeramon',
+    stage = 'Ultimate',
+    attribute = 'Data',
+    evolves_to = 'Gankoomon',
+    atlas = atlas,
+    pos = {x = 4, y = 7},
+    extra = {emult = 1, hand_upgrades = 0},
+    text = {
+        'Gain {X:mult,C:white}^0.01{} Mult every 2 times',
+        'a poker hand is upgraded',
+        '{C:inactive}(Currently {X:mult,C:white}^#4#{C:inactive} Mult, #5#/2 upgrades){}',
+    },
+    dynamic_vars = function(card, e) return {e.emult or 1, e.hand_upgrades or 0} end,
+    effect = 'Gain ^0.01 Mult every 2 times a poker hand is upgraded'
+})
+
+BM.register_digimon({
+    slug = 'gankoomon',
+    name = 'Gankoomon',
+    stage = 'Mega',
+    attribute = 'Data',
+    evolves_to = '-',
+    atlas = atlas,
+    pos = {x = 5, y = 7},
+    extra = {emult = 1},
+    text = {
+        'Gain {X:mult,C:white}^0.02{} Mult every time',
+        'a poker hand is upgraded',
+        '{C:inactive}(Currently {X:mult,C:white}^#4#{C:inactive} Mult){}',
+    },
+    dynamic_vars = function(card, e) return {e.emult or 1} end,
+    effect = 'Gain ^0.02 Mult every time a poker hand is upgraded'
+})
