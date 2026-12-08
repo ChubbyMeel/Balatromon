@@ -1051,13 +1051,15 @@ SPECIAL.hagurumon = function(card, e, scoring, out)
         or 0
 end
 
-SPECIAL.flarerizamon = function(card, e, scoring, out)
-    local count = BM.unique_planets_used
-        and BM.unique_planets_used()
-        or 0
+SPECIAL.choromon = function(card, e, scoring, out)
+    out.chips = 3 * BM.total_planets_used()
+end
 
-    out.mult = 4 * count
-    out.dollars = count
+SPECIAL.flarerizamon = function(card, e, scoring, out)
+    local mult, money = BM.flarerizamon_rates(card)
+    local count = BM.unique_planets_used()
+    out.mult = mult * count
+    out.dollars = money * count
 end
 
 SPECIAL.lavogaritamon = function(card, e, scoring, out)

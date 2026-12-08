@@ -4,27 +4,16 @@ BM.register_digimon({
     slug = 'choromon',
     name = 'Choromon',
     stage = 'Fresh',
-    evolves_to = 'Missimon',
+    evolves_to = 'Missimon, DemiMeramon',
     pos = {x = 2, y = 18},
     text = {
-        'On a {C:attention}Boss Blind{}, create the {C:planet}Planet{} card',
-        'of the first played poker hand',
-        '{C:inactive}(Must have room){}',
+        '{C:chips}+3{} Chips for each {C:planet}Planet{} card',
+        'used this run',
+        '{C:inactive}(Currently {C:chips}+#4#{C:inactive} Chips){}',
     },
-    effect = 'Create the Planet card of the first played poker hand on a Boss Blind'
-})
-
-BM.register_digimon({
-    slug = 'missimon',
-    name = 'Missimon',
-    stage = 'In-Training',
-    evolves_to = 'Solarmon, Hagurumon',
-    pos = {x = 3, y = 18},
-    text = {
-        'When a poker hand is upgraded to an',
-        '{C:attention}even-numbered level{}, upgrade it again',
-    },
-    effect = 'When a poker hand is upgraded to an even-numbered level, upgrade it again'
+    dynamic_vars = function() return {3 * BM.total_planets_used()} end,
+    inherit = {'{C:chips}+3{} Chips for each {C:planet}Planet{} card used this run', '{C:inactive}(Currently {C:chips}+#1#{C:inactive} Chips){}'},
+    effect = '+3 Chips for each Planet card used this run'
 })
 
 BM.register_digimon({
@@ -43,6 +32,7 @@ BM.register_digimon({
             4 * BM.unique_planets_used()
         }
     end,
+    inherit = {'{C:mult}+4{} Mult for each unique {C:planet}Planet{} card used this run', '{C:inactive}(Currently {C:mult}+#1#{C:inactive} Mult){}'},
     effect = '+4 Mult for each unique Planet card used this run'
 })
 
@@ -50,7 +40,7 @@ BM.register_digimon({
     slug = 'hagurumon',
     name = 'Hagurumon',
     stage = 'Rookie',
-    evolves_to = 'Meramon',
+    evolves_to = 'Meramon, Flarerizamon, Hi-Commandramon',
     pos = {x = 5, y = 18},
     text = {
         'Earn {C:money}$1{} at end of round for each unique',
@@ -62,6 +52,7 @@ BM.register_digimon({
             BM.unique_planets_used()
         }
     end,
+    inherit = {'Earn {C:money}$1{} at end of round for each unique {C:planet}Planet{} card used this run', '{C:inactive}(Currently {C:money}$#1#{C:inactive}){}'},
     effect = '$1 at end of round for each unique Planet card used this run'
 })
 
@@ -69,7 +60,7 @@ BM.register_digimon({
     slug = 'meramon',
     name = 'Meramon',
     stage = 'Champion',
-    evolves_to = 'BlueMeramon',
+    evolves_to = 'BlueMeramon, DeathMeramon',
     pos = {x = 6, y = 18},
     extra = {
         xmult = 1
@@ -93,15 +84,19 @@ BM.register_digimon({
     stage = 'Champion',
     evolves_to = '-',
     pos = {x = 7, y = 18},
-    digimon_tooltips = {
-        'solarmon',
-        'hagurumon'
-    },
     text = {
-        'Also applies {C:attention}Solarmon{} and',
-        '{C:attention}Hagurumon{} effects',
+        'Apply the {C:attention}Solarmon{} or {C:attention}Hagurumon{}',
+        'effect that is not inherited, upgraded to',
+        '{C:mult}+7{} Mult or {C:money}$3{} per unique {C:planet}Planet{} used',
+        'If neither is inherited, apply both normally',
+        '{C:inactive}(Currently {C:mult}+#4#{C:inactive} Mult and {C:money}$#5#{C:inactive}){}',
     },
-    effect = 'Applies Solarmon and Hagurumon effects'
+    dynamic_vars = function(card)
+        local mult, money = BM.flarerizamon_rates(card)
+        local count = BM.unique_planets_used()
+        return {mult * count, money * count}
+    end,
+    effect = 'Apply the missing Solarmon or Hagurumon effect at +7 Mult or $3 per unique Planet card used; if neither inherited, apply both normally'
 })
 
 BM.register_digimon({

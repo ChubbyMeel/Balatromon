@@ -607,41 +607,28 @@ BM.evolution_rules = {
     },
 
     choromon = {
-        missimon = {
-            note = 'Standard route'
-        },
+        missimon = {note = 'Standard route'},
+        demimeramon = {note = 'Standard route'},
     },
 
     missimon = {
-        solarmon = {
-            note = 'Standard route'
-        },
-
-        hagurumon = {
-            note = 'Alternate standard route'
-        },
+        commandramon = {note = 'Standard route'},
     },
 
     solarmon = {
-        meramon = {
-            note = 'Standard route'
-        },
-
-        flarerizamon = {
-            note = 'Alternate standard route'
-        },
+        meramon = {note = 'Standard route'},
+        flarerizamon = {note = 'Alternate standard route'},
     },
 
     hagurumon = {
-        meramon = {
-            note = 'Standard route'
-        },
+        meramon = {note = 'Standard route'},
+        flarerizamon = {note = 'Alternate standard route'},
+        hi_commandramon = {note = 'Alternate standard route'},
     },
 
     meramon = {
-        bluemeramon = {
-            note = 'Standard route'
-        },
+        bluemeramon = {note = 'Standard route'},
+        deathmeramon = {note = 'Alternate standard route'},
     },
 
     lavogaritamon = {

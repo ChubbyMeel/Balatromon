@@ -12,7 +12,7 @@ BM.round_money = {
     kyubimon = function(card) return card.ability.extra.payout or 10 end,
     mushroomon = function(card) return card.ability.extra.round_money or 0 end,
     hagurumon = function() return BM.unique_planets_used() end,
-    flarerizamon = function() return BM.unique_planets_used() end
+    flarerizamon = function(card) local _, money = BM.flarerizamon_rates(card); return money * BM.unique_planets_used() end
 }
 
 function BM.get_round_money(slug, card)
@@ -92,6 +92,26 @@ function BM.unique_planets_used()
     end
 
     return count
+end
+
+function BM.total_planets_used()
+    local count = 0
+    for _, usage in pairs(G and G.GAME and G.GAME.consumeable_usage or {}) do
+        if usage.set == 'Planet' then count = count + (usage.count or 1) end
+    end
+    return count
+end
+
+function BM.flarerizamon_rates(card)
+    local solar, haguru = false, false
+    for _, slug in ipairs(BM.get_inherited(card)) do
+        if slug == 'solarmon' then solar = true end
+        if slug == 'hagurumon' then haguru = true end
+    end
+    if solar and haguru then return 0, 0 end
+    if solar then return 0, 3 end
+    if haguru then return 7, 0 end
+    return 4, 1
 end
 
 BM.planet_hand_aliases = BM.planet_hand_aliases or {}
@@ -3289,57 +3309,7 @@ H.skadimon = function(card, context)
 end
 
 H.choromon = function(card, context)
-    if context.before
-    and context.main_eval
-    and BM.is_boss()
-    and (G.GAME.current_round.hands_played or 0) == 0 then
-
-        local made = BM.add_planet_for_hand(
-            context.scoring_name,
-            'choromon_' .. tostring(card.sort_id or 0)
-        )
-
-        if made then
-            return {
-                message = 'Created!',
-                colour =
-                    (G.C.SECONDARY_SET
-                    and G.C.SECONDARY_SET.Planet)
-                    or G.C.ATTENTION
-            }
-        end
-    end
-end
-
-H.missimon = function(card, context)
-    if context.poker_hand_changed
-    and context.scoring_name
-    and type(context.old_level) == 'number'
-    and type(context.new_level) == 'number'
-    and context.new_level > context.old_level
-    and context.new_level % 2 == 0
-    and not BM._missimon_bonus_leveling then
-
-        local hand_name = context.scoring_name
-        local source_card =
-            context.blueprint_card or card
-
-        return {
-            message = 'Again!',
-            colour = G.C.ATTENTION,
-            func = function()
-                BM._missimon_bonus_leveling = true
-
-                SMODS.upgrade_poker_hands {
-                    hands = hand_name,
-                    level_up = 1,
-                    from = source_card
-                }
-
-                BM._missimon_bonus_leveling = nil
-            end
-        }
-    end
+    if context.joker_main then return {chips = 3 * BM.total_planets_used()} end
 end
 
 H.solarmon = function(card, context)
@@ -3380,14 +3350,9 @@ end
 
 H.flarerizamon = function(card, context)
     if context.joker_main then
-        local mult =
-            4 * BM.unique_planets_used()
-
-        if mult > 0 then
-            return {
-                mult = mult
-            }
-        end
+        local rate = BM.flarerizamon_rates(card)
+        local mult = rate * BM.unique_planets_used()
+        if mult > 0 then return {mult = mult} end
     end
 end
 

@@ -584,6 +584,24 @@ H.grizzlymon = {
 
 H.greatgrizzlymon = {calculate = BM.effect_handlers.greatgrizzlymon}
 
+H.choromon = {
+    calculate = BM.effect_handlers.choromon,
+    loc_vars = function() return {3 * BM.total_planets_used()} end,
+    preview_text = {'{C:chips}+3{} Chips for each {C:planet}Planet{} card used this run'}
+}
+
+H.solarmon = {
+    calculate = BM.effect_handlers.solarmon,
+    loc_vars = function() return {4 * BM.unique_planets_used()} end,
+    preview_text = {'{C:mult}+4{} Mult for each unique {C:planet}Planet{} card used this run'}
+}
+
+H.hagurumon = {
+    payout = function() return BM.unique_planets_used() end,
+    loc_vars = function() return {BM.unique_planets_used()} end,
+    preview_text = {'Earn {C:money}$1{} at end of round for each unique {C:planet}Planet{} card used this run'}
+}
+
 function BM.signal_ignores_hand_size()
     for _, joker in ipairs(G.jokers and G.jokers.cards or {}) do
         if BM.is_active_digimon(joker) then

@@ -46,6 +46,7 @@ function BM.register_digimon(def)
 
         set_badges = function(self, card, badges)
             BM.add_royal_knight_badge(slug, badges)
+            BM.add_d_brigade_badge(slug, badges)
         end,
 
         loc_vars = function(self, info_queue, card)
