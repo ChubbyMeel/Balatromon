@@ -263,7 +263,8 @@ SMODS.DrawStep {
     end
 }
 
-Balatromon.EXPERIMENTAL_BUILD = true
+Balatromon.EXPERIMENTAL_BUILD = false
+Balatromon.SNAPSHOT_BUILD = true
 Balatromon.LATEST_RELEASE_URL = 'https://github.com/ChubbyMeel/Balatromon/releases/latest'
 
 G.FUNCS.balatromon_open_latest_release = function()
@@ -289,7 +290,7 @@ local function balatromon_experimental_notice()
                         {
                             n = G.UIT.T,
                             config = {
-                                text = 'Experimental Balatromon Build',
+                                text = Balatromon.SNAPSHOT_BUILD and 'Snapshot Balatromon Build' or 'Experimental Balatromon Build',
                                 scale = 0.6,
                                 colour = G.C.RED
                             }
@@ -307,7 +308,7 @@ local function balatromon_experimental_notice()
                         {
                             n = G.UIT.T,
                             config = {
-                                text = 'You are playing a development branch of Balatromon.',
+                                text = Balatromon.SNAPSHOT_BUILD and 'You are playing a snapshot build of Balatromon.' or 'You are playing a development branch of Balatromon.',
                                 scale = 0.4,
                                 colour = G.C.WHITE
                             }
@@ -459,7 +460,7 @@ local function apply_balatromon_main_menu()
         })
     end
 
-    if Balatromon.EXPERIMENTAL_BUILD
+    if (Balatromon.EXPERIMENTAL_BUILD or Balatromon.SNAPSHOT_BUILD)
         and not Balatromon._experimental_notice_shown then
 
         Balatromon._experimental_notice_shown = true
