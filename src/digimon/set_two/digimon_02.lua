@@ -8,6 +8,10 @@ BM.register_digimon({
     evolves_to = 'Bosamon',
     atlas = atlas,
     pos = {x = 2, y = 1},
+    inherit = {
+        '{C:attention}+5%{} chance for consumables',
+        'created by this Digimon to be {C:dark_edition}Negative{}'
+    },
     text = {
         'At end of round, if an',
         '{C:attention}attributed consumable{} is held,',
@@ -23,6 +27,10 @@ BM.register_digimon({
     evolves_to = 'Angoramon',
     atlas = atlas,
     pos = {x = 3, y = 1},
+    inherit = {
+        '{C:attention}+5%{} chance for consumables',
+        'created by this Digimon to be {C:dark_edition}Negative{}'
+    },
     text = {
         'After a hand is played, if the score is',
         'at least {C:attention}50%{} of the Blind requirement,',
@@ -38,6 +46,10 @@ BM.register_digimon({
     evolves_to = 'SymbareAngoramon',
     atlas = atlas,
     pos = {x = 4, y = 1},
+    inherit = {
+        '{C:attention}+5%{} chance for consumables',
+        'created by this Digimon to be {C:dark_edition}Negative{}'
+    },
     text = {
         'After a hand is played while',
         'you have {C:money}$0{} or less,',
@@ -53,6 +65,11 @@ BM.register_digimon({
     evolves_to = 'Lamortmon',
     atlas = atlas,
     pos = {x = 5, y = 1},
+    inherit = {
+        'After a hand is played while',
+        'you have {C:money}$6{} or less,',
+        'create a random {C:tarot}Tarot{} or {C:planet}Planet{}'
+    },
     text = {
         'After a hand is played while',
         'you have {C:money}$4{} or less,',
@@ -69,15 +86,19 @@ BM.register_digimon({
     atlas = atlas,
     pos = {x = 6, y = 1},
     blueprint_compat = false,
-    digimon_tooltips = {'symbareangoramon'},
+    inherit = {
+        'If the Blind would defeat you while',
+        'you have scored at least {C:attention}15%{}',
+        'of its requirement, consume this card',
+        'to {C:attention}save the run{}'
+    },
     text = {
         'If the Blind would defeat you while',
         'you have scored at least {C:attention}15%{}',
         'of its requirement, consume this card',
-        'to {C:attention}save the run{}',
-        'Applies {C:attention}SymbareAngoramon{}'
+        'to {C:attention}save the run{}'
     },
-    effect = 'Consumes itself to save the run if at least 15% of the Blind requirement was scored. Apply SymbareAngoramon'
+    effect = 'Consumes itself to save the run if at least 15% of the Blind requirement was scored'
 })
 
 BM.register_digimon({
@@ -88,10 +109,12 @@ BM.register_digimon({
     atlas = atlas,
     pos = {x = 7, y = 1},
     blueprint_compat = true,
-    digimon_tooltips = {'lamortmon', 'wezengammamon'},
+    digimon_tooltips = {'wezengammamon'},
+    negative_tooltip = true,
     text = {
-        'Applies {C:attention}Lamortmon{} and',
-        '{C:attention}WezenGammamon{}'
+        '{C:green}1 in 3{} chance to create a',
+        '{C:dark_edition}Negative{} copy of a used consumable',
+        'Applies {C:attention}WezenGammamon{}'
     },
-    effect = 'Apply Lamortmon and WezenGammamon'
+    effect = '1 in 3 chance to create a Negative copy of a used consumable. Apply WezenGammamon'
 })

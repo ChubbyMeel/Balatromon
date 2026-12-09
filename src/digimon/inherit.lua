@@ -425,7 +425,7 @@ H.lopmon = {
             if BM.card_has_rank(played, 12) then queen = true end
             if BM.card_has_rank(played, 10) then ten = true end
         end
-        if king and (queen or ten) and SMODS.pseudorandom_probability(card, 'inherit_lopmon_spectral', 1, 2) and BM.add_consumable('Spectral') then return {message = 'Spectral!', colour = G.C.PURPLE} end
+        if king and (queen or ten) and SMODS.pseudorandom_probability(card, 'inherit_lopmon_spectral', 1, 2) and BM.add_consumable('Spectral', nil, nil, card) then return {message = 'Spectral!', colour = G.C.PURPLE} end
     end,
     loc_vars = function(card) return {SMODS.get_probability_vars(card, 1, 2, 'inherit_lopmon_spectral')} end,
     preview_text = {'If played hand contains a {C:attention}King{}', 'and a {C:attention}Queen{} or {C:attention}10{},', '{C:green}1 in 2{} chance to create a random', '{C:spectral}Spectral{} card', '{C:inactive}(Must have room){}'}
@@ -555,7 +555,7 @@ H.armadillomon = {
 
 H.tentomon = {
     calculate = function(card, context)
-        if context.discard and context.other_card and context.other_card.seal == 'Purple' and not context.other_card.debuff and BM.add_consumable('Tarot') then return {message = 'Purple Seal!'} end
+        if context.discard and context.other_card and context.other_card.seal == 'Purple' and not context.other_card.debuff and BM.add_consumable('Tarot', nil, nil, card) then return {message = 'Purple Seal!'} end
     end
 }
 

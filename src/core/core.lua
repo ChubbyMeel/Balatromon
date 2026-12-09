@@ -2345,11 +2345,21 @@ function BM.count_deck_enhancement(key)
     return n
 end
 
-function BM.add_consumable(set, key, edition)
+function BM.negative_creation_edition(card)
+    if not card then return end
+    local chance = 0
+    for _, slug in ipairs(BM.get_inherited(card)) do
+        chance = chance + (BM.inherited_defs[slug].negative_creation or 0)
+    end
+    if chance > 0 and pseudorandom(pseudoseed('angoramon_negative_' .. tostring(card.sort_id or 0))) < chance / 100 then return 'e_negative' end
+end
+
+function BM.add_consumable(set, key, edition, source)
     if not G.consumeables then
         return nil
     end
 
+    edition = edition or BM.negative_creation_edition(source)
     local is_negative =
         edition == 'e_negative'
         or (
@@ -2380,13 +2390,14 @@ function BM.add_consumable(set, key, edition)
     return SMODS.add_card(args)
 end
 
-function BM.add_food(count)
+function BM.add_food(count, source)
     count = count or 1
     local made = 0
     for _ = 1, count do
-        if not BM.has_room(G.consumeables) then break end
+        local edition = BM.negative_creation_edition(source)
+        if not edition and not BM.has_room(G.consumeables) then break end
         if G.P_CENTERS['c_' .. BM.PREFIX .. '_food'] then
-            SMODS.add_card{set='DigiItem', area=G.consumeables, key='c_' .. BM.PREFIX .. '_food'}
+            SMODS.add_card{set='DigiItem', area=G.consumeables, key='c_' .. BM.PREFIX .. '_food', edition=edition}
             made = made + 1
         end
     end

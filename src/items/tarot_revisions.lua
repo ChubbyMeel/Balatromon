@@ -239,8 +239,9 @@ local function attributed_consumable_pool(set, attribute)
     return pool
 end
 
-function BM.create_attributed_consumable(set, attribute, seed)
-    if not G.consumeables or not BM.has_room(G.consumeables) then return end
+function BM.create_attributed_consumable(set, attribute, seed, source)
+    local edition = BM.negative_creation_edition(source)
+    if not G.consumeables or (not edition and not BM.has_room(G.consumeables)) then return end
     local pool = {}
     local virus = forced_attributes()
     for _, card_set in ipairs(set and {set} or {'Tarot', 'Planet', 'Spectral'}) do
@@ -256,6 +257,7 @@ function BM.create_attributed_consumable(set, attribute, seed)
         set = choice.set,
         area = G.consumeables,
         key = choice.key,
+        edition = edition,
         key_append = seed or 'balatromon_attributed_consumable'
     }
     if card and chosen_attribute then

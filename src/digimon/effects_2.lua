@@ -40,7 +40,7 @@ local function curimon_effect(card, context)
     if not BM.is_digimon(left) then return end
     local attribute = BM.get_attribute(left)
     if attribute == 'None' then return end
-    if BM.create_attributed_consumable('Planet', attribute, 'curimon_' .. tostring(card.sort_id or 0)) then
+    if BM.create_attributed_consumable('Planet', attribute, 'curimon_' .. tostring(card.sort_id or 0), card) then
         return {message = attribute .. ' Planet!', colour = G.C.SECONDARY_SET.Planet}
     end
 end
@@ -48,7 +48,7 @@ end
 local function gurimon_effect(card, context)
     if not (context.end_of_round and context.main_eval and not context.blueprint) then return end
     if BM.big(G.GAME.dollars or 0) <= BM.big(G.GAME.interest_cap or 25) then return end
-    if BM.create_attributed_consumable('Tarot', nil, 'gurimon_' .. tostring(card.sort_id or 0)) then
+    if BM.create_attributed_consumable('Tarot', nil, 'gurimon_' .. tostring(card.sort_id or 0), card) then
         return {message = 'Attributed Tarot!', colour = G.C.SECONDARY_SET.Tarot}
     end
 end
@@ -75,7 +75,7 @@ function BM.gammamon_effect(card, context, e)
     end
     local seed = 'gammamon_' .. tostring(card.sort_id or 0) .. '_' .. tostring(G.GAME.round or 0)
     local attribute = BM.random_element(tied, seed .. '_attribute')
-    if BM.create_attributed_consumable(nil, attribute, seed) then
+    if BM.create_attributed_consumable(nil, attribute, seed, card) then
         return {message = attribute .. ' Consumable!', colour = G.C.ATTENTION}
     end
 end
@@ -109,7 +109,7 @@ end
 
 local function wezengammamon_effect(card, context)
     if not used_attribute(context, 'Free') then return end
-    local tarot = BM.add_consumable('Tarot')
+    local tarot = BM.add_consumable('Tarot', nil, nil, card)
     if not tarot then return end
     BM.clear_attributed_consumable(tarot)
     return {message = 'Tarot!', colour = G.C.SECONDARY_SET.Tarot}
@@ -169,7 +169,7 @@ function BM.siriusmon_effect(card, context, e, route)
     if free > 0 and used_attribute(context, 'Free') then
         local made = 0
         for i = 1, free do
-            local tarot = BM.add_consumable('Tarot')
+            local tarot = BM.add_consumable('Tarot', nil, nil, card)
             if not tarot then break end
             BM.clear_attributed_consumable(tarot)
             made = made + 1
@@ -198,9 +198,10 @@ H.proximamon = function(card, context)
 end
 
 local function create_tarot_or_planet(card, seed)
-    if not G.consumeables or not BM.has_room(G.consumeables) then return end
+    local edition = BM.negative_creation_edition(card)
+    if not G.consumeables or (not edition and not BM.has_room(G.consumeables)) then return end
     local set = BM.random_element({'Tarot', 'Planet'}, seed .. ':' .. tostring(G.GAME and G.GAME.hands_played or 0) .. ':' .. tostring(card.sort_id or 0))
-    if BM.add_consumable(set) then return {message = set .. '!', colour = G.C.SECONDARY_SET[set]} end
+    if BM.add_consumable(set, nil, edition) then return {message = set .. '!', colour = G.C.SECONDARY_SET[set]} end
 end
 
 local function has_attributed_consumable()
@@ -229,14 +230,15 @@ H.angoramon = function(card, context)
     end
 end
 
-H.symbareangoramon = function(card, context)
-    if context.after and context.main_eval and not context.blueprint and not context.retrigger_joker and BM.big(G.GAME.dollars or 0) <= BM.big(4) then
+function BM.symbareangoramon_effect(card, context, limit)
+    if context.after and context.main_eval and not context.blueprint and not context.retrigger_joker and BM.big(G.GAME.dollars or 0) <= BM.big(limit) then
         return create_tarot_or_planet(card, 'symbareangoramon')
     end
 end
 
+H.symbareangoramon = function(card, context) return BM.symbareangoramon_effect(card, context, 4) end
+
 H.lamortmon = function(card, context)
-    local inherited = H.symbareangoramon(card, context)
     if context.end_of_round and context.main_eval and context.game_over and not context.blueprint and not context.retrigger_joker and G.GAME.blind and G.GAME.blind.chips and BM.big(G.GAME.blind.chips) > BM.big(0) and BM.big(G.GAME.chips) >= BM.big(G.GAME.blind.chips) * BM.big(0.15) then
         G.E_MANAGER:add_event(Event({
             trigger = 'after',
@@ -248,13 +250,21 @@ H.lamortmon = function(card, context)
         }))
         return {saved = true, message = 'Saved!', colour = G.C.RED}
     end
-    return inherited
 end
 
 H.diarbbitmon = function(card, context)
-    local inherited = H.lamortmon(card, context)
-    if inherited then return inherited end
-    return H.wezengammamon(card, context)
+    local result = H.wezengammamon(card, context)
+    if context.using_consumeable and context.consumeable and not context.blueprint and not context.retrigger_joker and SMODS.pseudorandom_probability(card, 'diarbbitmon_copy', 1, 3) then
+        local target = context.consumeable
+        local copy = copy_card(target)
+        copy:set_edition({negative = true}, true)
+        local attribute = BM.get_attributed_consumable_attribute(target)
+        if attribute then BM.set_attributed_consumable(copy, attribute) end
+        copy:add_to_deck()
+        G.consumeables:emplace(copy)
+        return merge_effects(result, {message = 'Copied!'})
+    end
+    return result
 end
 
 local function left_of(card)
@@ -536,7 +546,7 @@ end
 
 H.dodomon = function(card, context)
     if context.selling_self and not context.blueprint then
-        if BM.add_consumable('DigiItem', 'c_' .. BM.PREFIX .. '_x_antibody') then
+        if BM.add_consumable('DigiItem', 'c_' .. BM.PREFIX .. '_x_antibody', nil, card) then
             return {message = 'X-Antibody!', colour = G.C.PURPLE}
         end
     end
@@ -1071,7 +1081,7 @@ H.tankdramon = function(card, context)
     for _, joker in ipairs(G.jokers.cards) do
         if BM.is_d_brigade(joker) and not joker.REMOVED and not joker.getting_sliced and BM.has_room(G.consumeables) and SMODS.pseudorandom_probability(card, 'tankdramon_food_' .. tostring(joker.sort_id or 0), 1, 10) then
             local food = BM.random_element(foods, 'tankdramon_food_type')
-            SMODS.add_card{set = 'DigiItem', area = G.consumeables, key = 'c_' .. BM.PREFIX .. '_' .. food}
+            SMODS.add_card{set = 'DigiItem', area = G.consumeables, key = 'c_' .. BM.PREFIX .. '_' .. food, edition = BM.negative_creation_edition(card)}
             joker:juice_up()
         end
     end

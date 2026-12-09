@@ -57,6 +57,12 @@ H.siriusmon = {
 }
 H.arcturusmon = {on_add = function() BM.queue_attributed_refresh() end}
 
+H.pyonmon = {negative_creation = 5}
+H.bosamon = {negative_creation = 5}
+H.angoramon = {negative_creation = 5}
+H.symbareangoramon = {calculate = function(card, context) return BM.symbareangoramon_effect(card, context, 6) end}
+H.lamortmon = {calculate = BM.effect_handlers.lamortmon}
+
 H.missimon = {d_brigade = true}
 
 H.commandramon = {calculate = function(card, context)

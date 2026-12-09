@@ -829,7 +829,7 @@ BM.x_antibody_effects.terriermon = function(card, context, base)
     if context.individual and context.cardarea == G.play and played and not context.blueprint then
         if BM.card_has_rank(played, 8) or BM.card_has_rank(played, 10) or BM.is_face(played) then
             if SMODS.pseudorandom_probability(card, 'x_terriermon', 1, 2) then
-                if BM.add_consumable('Tarot') then
+                if BM.add_consumable('Tarot', nil, nil, card) then
                     return { mult = 10, message = 'Tarot!' }
                 end
             end

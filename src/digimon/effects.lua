@@ -131,9 +131,10 @@ function BM.planet_key_for_hand(hand_name)
     return nil
 end
 
-function BM.add_planet_for_hand(hand_name, key_append)
+function BM.add_planet_for_hand(hand_name, key_append, source)
+    local edition = BM.negative_creation_edition(source)
     if not G.consumeables
-    or not BM.has_room(G.consumeables) then
+    or (not edition and not BM.has_room(G.consumeables)) then
         return nil
     end
 
@@ -147,6 +148,7 @@ function BM.add_planet_for_hand(hand_name, key_append)
         set = 'Planet',
         area = G.consumeables,
         key = key,
+        edition = edition,
         key_append = key_append or 'balatromon_planet_hand'
     }
 end
@@ -946,8 +948,8 @@ H.heavyleomon = function(card, context)
         }
     end
 end
-H.monzaemon = function(card,context) if context.setting_blind and context.main_eval and not context.blueprint and BM.add_consumable('Tarot') then return {message='Tarot!'} end end
-H.warumonzaemon = function(card,context) if context.end_of_round and context.main_eval and not context.blueprint then local n=BM.add_food(2); if n>0 then return {message='Food!'} end end end
+H.monzaemon = function(card,context) if context.setting_blind and context.main_eval and not context.blueprint and BM.add_consumable('Tarot', nil, nil, card) then return {message='Tarot!'} end end
+H.warumonzaemon = function(card,context) if context.end_of_round and context.main_eval and not context.blueprint then local n=BM.add_food(2, card); if n>0 then return {message='Food!'} end end end
 H.polarbearmon = function(card, context)
 end
 H.pichimon = hand_chips('Three of a Kind',70)
@@ -1246,7 +1248,7 @@ H.gummymon = function(card,context) if context.end_of_round and context.main_eva
 H.terriermon = function(card, context)
     local played = context.other_card
     if context.individual and context.cardarea == G.play and (BM.card_has_rank(played, 8) or BM.card_has_rank(played, 10) or BM.card_has_rank(played, 11)) and SMODS.pseudorandom_probability(card, 'terriermon', 1, 4) and not context.blueprint then
-        if BM.add_consumable('Tarot') then return {message = 'Tarot!'} end
+        if BM.add_consumable('Tarot', nil, nil, card) then return {message = 'Tarot!'} end
     end
 end
 
@@ -1295,7 +1297,7 @@ H.tankdromon = function(card, context)
             end
         end
 
-        for _ = 1, purple do BM.add_consumable('Tarot') end
+        for _ = 1, purple do BM.add_consumable('Tarot', nil, nil, card) end
         if money > 0 or purple > 0 then return {dollars = money, message = 'Seals Activated!'} end
     end
 end
@@ -1435,7 +1437,7 @@ H.akatorimon = function(card,context)
     if context.end_of_round and context.main_eval and not context.blueprint then local pool={}; for _,c in ipairs(G.jokers.cards or {}) do if c~=card and BM.is_digimon(c) then pool[#pool+1]=c end end; for i=1,math.min(3,#pool) do local pick=BM.random_element(pool,'akatorimon'..i); BM.feed(pick,1); for j=#pool,1,-1 do if pool[j]==pick then table.remove(pool,j) break end end end; return {message='Fed!'} end
 end
 H.kokatorimon = function(card,context) if context.end_of_round and context.main_eval and not context.blueprint then local i=BM.joker_index(card); local t=i and G.jokers.cards[i-1]; if t and BM.is_digimon(t) then BM.feed(t,1); return {message='Fed!'} end end end
-H.pinamon = function(card,context) if context.selling_self and not context.blueprint then BM.add_food(1) end end
+H.pinamon = function(card,context) if context.selling_self and not context.blueprint then BM.add_food(1, card) end end
 H.kuramon = function(card, context)
     if context.joker_main then
         return {
@@ -2560,9 +2562,7 @@ H.tentomon = function(card, context)
     and context.other_card.seal == 'Purple'
     and not context.other_card.debuff
     and SMODS.pseudorandom_probability(card, 'tentomon_purple', 1, 2) then
-        if BM.add_consumable(
-            'Tarot'
-        ) then
+        if BM.add_consumable('Tarot', nil, nil, card) then
             return {
                 message = 'Purple Seal!'
             }
@@ -2640,9 +2640,7 @@ H.digmon = function(card, context)
         context.scoring_hand,
         e.target_rank
     ) then
-        if BM.add_consumable(
-            'Spectral'
-        ) then
+        if BM.add_consumable('Spectral', nil, nil, card) then
             return {
                 message = 'Spectral!',
                 colour = G.C.PURPLE
@@ -2689,9 +2687,7 @@ H.kabuterimon = function(card, context)
         G.consumeables
     ) then
 
-        if BM.add_consumable(
-            'Spectral'
-        ) then
+        if BM.add_consumable('Spectral', nil, nil, card) then
             e.kabuterimon_destroy_id =
                 bm_playing_card_id(
                     context.full_hand[1]
@@ -2728,9 +2724,7 @@ H.kuwagamon = function(card, context)
         or context.scoring_name
             == 'Flush Five'
     ) then
-        if BM.add_consumable(
-            'Spectral'
-        ) then
+        if BM.add_consumable('Spectral', nil, nil, card) then
             return {
                 message = 'Spectral!',
                 colour = G.C.PURPLE
@@ -2810,9 +2804,7 @@ H.okuwamon = function(card, context)
     ) then
 
         local made =
-            BM.add_consumable(
-                'Spectral'
-            )
+            BM.add_consumable('Spectral', nil, nil, card)
 
         if made then
             for _, played in ipairs(
@@ -3314,7 +3306,7 @@ end
 
 H.mokumon = function(card, context)
     if context.before and context.main_eval and BM.is_boss() and (G.GAME.current_round.hands_played or 0) == 0 then
-        if BM.add_planet_for_hand(context.scoring_name, 'mokumon_' .. tostring(card.sort_id or 0)) then return {message = 'Created!', colour = G.C.ATTENTION} end
+        if BM.add_planet_for_hand(context.scoring_name, 'mokumon_' .. tostring(card.sort_id or 0), card) then return {message = 'Created!', colour = G.C.ATTENTION} end
     end
 end
 
@@ -3341,7 +3333,7 @@ function BM.candlemon_effect(card, context, e)
     if e.candlemon_round == round then return end
     e.candlemon_round = round
     G.E_MANAGER:add_event(Event({trigger = 'after', delay = 0, func = function()
-        if BM.add_consumable('Planet') then
+        if BM.add_consumable('Planet', nil, nil, card) then
             card_eval_status_text(card, 'extra', nil, nil, nil, {message = 'Created!', colour = G.C.ATTENTION})
         elseif e.candlemon_round == round then
             e.candlemon_round = nil
@@ -3865,7 +3857,7 @@ function(card, context)
             false
 
         if SMODS.pseudorandom_probability(card, 'lopmon_planet', 1, 3) then
-            local created = BM.add_consumable('Planet')
+            local created = BM.add_consumable('Planet', nil, nil, card)
 
             if created then
                 planet = true
@@ -3875,7 +3867,7 @@ function(card, context)
         end
 
         if SMODS.pseudorandom_probability(card, 'lopmon_spectral', 1, 5) then
-            local created = BM.add_consumable('Spectral')
+            local created = BM.add_consumable('Spectral', nil, nil, card)
 
             if created then
                 spectral = true
