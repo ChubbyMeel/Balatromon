@@ -482,7 +482,7 @@ local STORED = {
         'gabumon_naked', 'metalgarurumon', 'heavyleomon',
         'saberleomon', 'omegamon',
     },
-    emult = {'ouryumon', 'dorugoramon', 'omegamon'},
+    emult = {'ouryumon', 'dorugoramon', 'omegamon', 'deathmeramon', 'gankoomon'},
 }
 
 local FIELD = {}
@@ -528,12 +528,8 @@ local function apply_stored_values(slug, e, out, x_form)
         out.mult = e.vaccine_mult or 0
     elseif slug == 'kausgammamon' then
         out.chips = e.data_chips or 0
-    elseif slug == 'siriusmon' then
-        out.xmult = e.vaccine_xmult or 1
-    elseif slug == 'arcturusmon' then
-        out.xmult = e.virus_xmult or 1
-    elseif slug == 'proximamon' then
-        out.xmult = (e.vaccine_xmult or 1) * (e.virus_xmult or 1)
+    elseif slug == 'siriusmon' or slug == 'proximamon' then
+        out.xmult = 1
     end
 end
 
@@ -1344,10 +1340,16 @@ SPECIAL.regulusmon = function(card, e, scoring, out)
     out.xmult = e.virus_xmult or 1
 end
 
-SPECIAL.siriusmon = SPECIAL.canoweissmon
-SPECIAL.arcturusmon = SPECIAL.regulusmon
+SPECIAL.siriusmon = function(card, e, scoring, out)
+    local vaccine, data = BM.siriusmon_rates(BM.gammamon_route(e))
+    out.xmult = vaccine > 0 and (e.vaccine_xmult or 1) or 1
+    out.chips = data > 0 and (e.data_chips or 0) or 0
+end
 SPECIAL.proximamon = function(card, e, scoring, out)
-    out.xmult = (e.vaccine_xmult or 1) * (e.virus_xmult or 1)
+    if BM.proximamon_applies(card, 'siriusmon') then
+        out.xmult = e.vaccine_xmult or 1
+        out.chips = e.data_chips or 0
+    end
 end
 
 SPECIAL.ginryumon = function(card, e, scoring, out)

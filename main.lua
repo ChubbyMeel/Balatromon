@@ -263,8 +263,8 @@ SMODS.DrawStep {
     end
 }
 
-Balatromon.EXPERIMENTAL_BUILD = false
-Balatromon.SNAPSHOT_BUILD = true
+Balatromon.EXPERIMENTAL_BUILD = true
+Balatromon.SNAPSHOT_BUILD = false
 Balatromon.LATEST_RELEASE_URL = 'https://github.com/ChubbyMeel/Balatromon/releases/latest'
 
 G.FUNCS.balatromon_open_latest_release = function()

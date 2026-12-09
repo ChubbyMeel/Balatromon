@@ -18,12 +18,16 @@ BM.evolution_rules.gulusgammamon = {
     regulusmon = {note = 'Standard route'}
 }
 BM.evolution_rules.betelgammamon = {
-    canoweissmon = {note = 'Standard route'}
+    canoweissmon = {note = 'Standard route'},
+    metalgreymon = {note = 'Alternate standard route'},
+    skullgreymon = {bad_path = true, note = 'Care Crisis route'}
 }
 BM.evolution_rules.kausgammamon = {
-    wingdramon = {note = 'Standard route'}
+    wingdramon = {note = 'Standard route'},
+    canoweissmon = {note = 'Alternate standard route'}
 }
 BM.evolution_rules.wezengammamon = {
+    canoweissmon = {note = 'Alternate standard route'},
     triceramon = {note = 'Standard route'},
     lamortmon = {note = 'Standard route'}
 }

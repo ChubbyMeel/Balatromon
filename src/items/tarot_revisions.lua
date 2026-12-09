@@ -139,6 +139,66 @@ function BM.clear_attributed_consumable(card)
     if card.config and card.config.center then card:set_sprites(card.config.center) end
 end
 
+function BM.attributed_consumables_used(attribute)
+    local counts = G.GAME and G.GAME.balatromon_attributed_usage
+    return counts and counts[attribute] or 0
+end
+
+local function forced_attributes()
+    local virus, all = false, false
+    for _, card in ipairs(G.jokers and G.jokers.cards or {}) do
+        if BM.is_active_digimon(card) then
+            local slug = BM.get_card_slug(card)
+            if slug == 'arcturusmon' then virus = true end
+            if slug == 'proximamon' then
+                all = true
+                if BM.proximamon_applies(card, 'arcturusmon') then virus = true end
+            end
+            for _, ancestor in ipairs(BM.get_inherited(card)) do
+                if ancestor == 'arcturusmon' then virus = true end
+            end
+            if virus and all then break end
+        end
+    end
+    return virus, all
+end
+
+local function force_attribute(card, data, virus, all)
+    if not data then return false end
+    if virus and (data.any or data.attribute == 'Virus') then
+        BM.set_attributed_consumable(card, 'Virus')
+        return true
+    end
+    local set = card.config.center.set
+    if all and (set == 'Tarot' or set == 'Planet') then
+        if not BM.get_attributed_consumable_attribute(card) then
+            local attribute = data.any and BM.random_element(attributes, 'balatromon_forced_attribute') or data.attribute
+            BM.set_attributed_consumable(card, attribute)
+        end
+        return true
+    end
+    return false
+end
+
+function BM.queue_attributed_refresh()
+    G.E_MANAGER:add_event(Event({func = function()
+        local virus, all = forced_attributes()
+        if virus or all then
+            for _, area in pairs({G.consumeables, G.shop_jokers, G.pack_cards}) do
+                for _, card in ipairs(area.cards or {}) do force_attribute(card, card_data(card), virus, all) end
+            end
+        end
+        return true
+    end}))
+end
+
+local on_add = BM.on_add
+function BM.on_add(card, slug)
+    local result = on_add(card, slug)
+    if not card._bm_suppress_on_add and (slug == 'arcturusmon' or slug == 'proximamon') then BM.queue_attributed_refresh() end
+    return result
+end
+
 local function roll_attribute(card, data, seed, chance)
     if not data or not SMODS.pseudorandom_probability(card, seed, 1, chance) then return end
     local attribute = data.any and BM.random_element(attributes, seed .. '_attribute') or data.attribute
@@ -149,6 +209,10 @@ function BM.roll_attributed_consumable(card)
     local key = card_key(card)
     local center = card and card.config and card.config.center
     if not key or not center then return end
+    local data = card_data(card)
+    if not data then return end
+    local virus, all = forced_attributes()
+    if force_attribute(card, data, virus, all) then return end
     if center.set == 'Tarot' then
         roll_attribute(card, card_data(card), 'balatromon_attributed_tarot', 8)
     elseif center.set == 'Planet' then
@@ -178,9 +242,10 @@ end
 function BM.create_attributed_consumable(set, attribute, seed)
     if not G.consumeables or not BM.has_room(G.consumeables) then return end
     local pool = {}
+    local virus = forced_attributes()
     for _, card_set in ipairs(set and {set} or {'Tarot', 'Planet', 'Spectral'}) do
         for _, entry in ipairs(attributed_consumable_pool(card_set, attribute)) do
-            pool[#pool + 1] = entry
+            if not (virus and attribute and attribute ~= 'Virus' and entry.any) then pool[#pool + 1] = entry end
         end
     end
     local choice = BM.random_element(pool, seed or 'balatromon_attributed_consumable')
@@ -193,7 +258,10 @@ function BM.create_attributed_consumable(set, attribute, seed)
         key = choice.key,
         key_append = seed or 'balatromon_attributed_consumable'
     }
-    if card and chosen_attribute then BM.set_attributed_consumable(card, chosen_attribute) end
+    if card and chosen_attribute then
+        if virus and (choice.any or choice.attribute == 'Virus') then chosen_attribute = 'Virus' end
+        BM.set_attributed_consumable(card, chosen_attribute)
+    end
     return card
 end
 
@@ -316,7 +384,8 @@ SMODS.Consumable:take_ownership('fool', {
         local created = SMODS.add_card {set = center.set, area = G.consumeables, key = key, key_append = 'balatromon_fool'}
         local attribute = G.GAME.balatromon_last_consumable_attribute
         if created and attribute and (center.set == 'Tarot' or center.set == 'Planet') then
-            BM.set_attributed_consumable(created, attribute)
+            local virus = forced_attributes()
+            if not force_attribute(created, card_data(created), virus, false) then BM.set_attributed_consumable(created, attribute) end
         end
     end,
 }, true)
@@ -436,6 +505,11 @@ local use_consumeable = Card.use_consumeable
 function Card:use_consumeable(area, copier)
     local key = card_key(self)
     local attribute = BM.get_attributed_consumable_attribute(self)
+    if G.GAME and attribute then
+        G.GAME.balatromon_attributed_usage = G.GAME.balatromon_attributed_usage or {}
+        local counts = G.GAME.balatromon_attributed_usage
+        counts[attribute] = (counts[attribute] or 0) + 1
+    end
     if G.GAME and self.config and self.config.center
     and (self.config.center.set == 'Tarot' or self.config.center.set == 'Planet') then
         G.GAME.balatromon_last_consumable_attribute = attribute or false

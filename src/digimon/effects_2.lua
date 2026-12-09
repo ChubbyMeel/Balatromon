@@ -53,8 +53,8 @@ local function gurimon_effect(card, context)
     end
 end
 
-local function gammamon_effect(card, context)
-    local e = card.ability.extra
+function BM.gammamon_effect(card, context, e)
+    e = e or card.ability.extra
     if context.post_trigger and context.other_card ~= card and BM.is_digimon(context.other_card) and not context.blueprint then
         local attribute = BM.get_attribute(context.other_card)
         local field = count_fields[attribute]
@@ -135,7 +135,7 @@ end
 
 H.curimon = curimon_effect
 H.gurimon = gurimon_effect
-H.gammamon = gammamon_effect
+H.gammamon = BM.gammamon_effect
 H.gulusgammamon = gulusgammamon_effect
 H.betelgammamon = betelgammamon_effect
 H.kausgammamon = kausgammamon_effect
@@ -143,16 +143,58 @@ H.wezengammamon = wezengammamon_effect
 H.canoweissmon = canoweissmon_effect
 H.regulusmon = regulusmon_effect
 
-H.siriusmon = function(card, context)
-    return merge_effects(canoweissmon_effect(card, context), wezengammamon_effect(card, context))
+function BM.gammamon_route(e)
+    for _, slug in ipairs(e.evolution_history or {}) do
+        if slug == 'betelgammamon' or slug == 'kausgammamon' or slug == 'wezengammamon' then return slug end
+    end
 end
 
-H.arcturusmon = function(card, context)
-    return merge_effects(regulusmon_effect(card, context), gammamon_effect(card, context))
+function BM.siriusmon_rates(route)
+    if route == 'betelgammamon' then return 0, 30, 2 end
+    if route == 'kausgammamon' then return 0.5, 0, 2 end
+    if route == 'wezengammamon' then return 0.5, 30, 0 end
+    return 0.25, 15, 1
+end
+
+function BM.siriusmon_effect(card, context, e, route)
+    local vaccine, data, free = BM.siriusmon_rates(route)
+    if vaccine > 0 and used_attribute(context, 'Vaccine') then
+        e.vaccine_xmult = (e.vaccine_xmult or 1) + vaccine
+        return {message = '+X' .. vaccine .. ' Mult', colour = G.C.MULT}
+    end
+    if data > 0 and used_attribute(context, 'Data') then
+        e.data_chips = (e.data_chips or 0) + data
+        return {message = '+' .. data .. ' Chips', colour = G.C.CHIPS}
+    end
+    if free > 0 and used_attribute(context, 'Free') then
+        local made = 0
+        for i = 1, free do
+            local tarot = BM.add_consumable('Tarot')
+            if not tarot then break end
+            BM.clear_attributed_consumable(tarot)
+            made = made + 1
+        end
+        if made > 0 then return {message = 'Tarot!', colour = G.C.SECONDARY_SET.Tarot} end
+    end
+    if context.joker_main then
+        return {xmult = vaccine > 0 and (e.vaccine_xmult or 1) or 1, chips = data > 0 and (e.data_chips or 0) or 0}
+    end
+end
+
+function BM.proximamon_applies(card, slug)
+    for _, ancestor in ipairs(BM.get_inherited(card)) do
+        if ancestor == slug then return false end
+    end
+    return true
+end
+
+H.siriusmon = function(card, context)
+    local e = card.ability.extra
+    return BM.siriusmon_effect(card, context, e, BM.gammamon_route(e))
 end
 
 H.proximamon = function(card, context)
-    return merge_effects(H.siriusmon(card, context), H.arcturusmon(card, context))
+    if BM.proximamon_applies(card, 'siriusmon') then return BM.siriusmon_effect(card, context, card.ability.extra) end
 end
 
 local function create_tarot_or_planet(card, seed)
