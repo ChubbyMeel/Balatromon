@@ -252,11 +252,9 @@ local function increase_all_hunger()
             local old_hunger =
                 e.hunger or 1
 
-            e.hunger =
-                math.min(
-                    5,
-                    old_hunger + 1
-                )
+            if old_hunger < 5 and not BM.resist_d_brigade_hunger(card) then
+                e.hunger = math.min(5, old_hunger + 1)
+            end
 
             if e.hunger > old_hunger then
                 if BM.care_animation then

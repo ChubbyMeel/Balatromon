@@ -989,3 +989,92 @@ H.rubeusdramon = function(card, context)
         return {message = 'Inherited!'}
     end
 end
+
+H.bommon = function(card, context)
+    if not context.selling_self or context.blueprint or context.retrigger_joker then return end
+    local pool = {}
+    for _, joker in ipairs(G.jokers.cards) do
+        if joker ~= card and BM.is_digimon(joker) and not BM.is_d_brigade(joker) and not joker.REMOVED and not joker.getting_sliced then pool[#pool + 1] = joker end
+    end
+    if #pool > 0 then BM.recruit_d_brigade(BM.random_element(pool, 'bommon_recruit')) end
+end
+
+H.commandramon = function(card, context)
+    if context.joker_main then return {mult = 2 * BM.count_d_brigade()} end
+end
+
+H.hi_commandramon = function(card, context)
+    if context.joker_main then return {chips = 5 * BM.count_d_brigade()} end
+end
+
+function BM.d_brigade_mult(card, context, rate)
+    local source = context.blueprint_card or card
+    local target = context.other_joker
+    if not target or target == source or target.debuff or not BM.is_d_brigade(target) then return end
+    local count = 0
+    for _, joker in ipairs(G.jokers.cards) do
+        if joker ~= source and not joker.debuff and not joker.REMOVED and not joker.getting_sliced and BM.is_d_brigade(joker) then
+            if joker == target then return {xmult = 1 + rate / (1 + rate * count), card = target} end
+            count = count + 1
+        end
+    end
+end
+
+H.cargodramon = function(card, context) return BM.d_brigade_mult(card, context, 0.25) end
+H.brigadramon = function(card, context) return BM.d_brigade_mult(card, context, 0.5) end
+
+H.tankdramon = function(card, context)
+    if not (context.end_of_round and context.main_eval and not context.blueprint and not context.retrigger_joker) then return end
+    local foods = {'food', 'hefty_food', 'frozen_meal', 'spicy_buffet'}
+    for _, joker in ipairs(G.jokers.cards) do
+        if BM.is_d_brigade(joker) and not joker.REMOVED and not joker.getting_sliced and BM.has_room(G.consumeables) and SMODS.pseudorandom_probability(card, 'tankdramon_food_' .. tostring(joker.sort_id or 0), 1, 10) then
+            local food = BM.random_element(foods, 'tankdramon_food_type')
+            SMODS.add_card{set = 'DigiItem', area = G.consumeables, key = 'c_' .. BM.PREFIX .. '_' .. food}
+            joker:juice_up()
+        end
+    end
+end
+
+function BM.darkdramon_consume(card)
+    local e = card.ability.extra
+    if e.darkdramon_consumed or card._bm_darkdramon_pending then return end
+    card._bm_darkdramon_pending = true
+    G.E_MANAGER:add_event(Event({trigger = 'after', delay = 0, func = function()
+        card._bm_darkdramon_pending = nil
+        if card.REMOVED or card.area ~= G.jokers or BM.get_card_slug(card) ~= 'darkdramon' or card.ability.extra ~= e or e.darkdramon_consumed then return true end
+        e.darkdramon_consumed = true
+        local pool = {}
+        for _, joker in ipairs(G.jokers.cards) do
+            if joker ~= card and BM.is_d_brigade(joker) and not joker.ability.eternal and not joker.REMOVED and not joker.getting_sliced then pool[#pool + 1] = joker end
+        end
+        for _, joker in ipairs(pool) do
+            joker.getting_sliced = true
+            G.jokers:remove_card(joker)
+            joker:start_dissolve()
+            e.xmult = (e.xmult or 1) + 1
+        end
+        if #pool > 0 then BM.care_animation(card, 'Consumed!', G.C.MULT) end
+        return true
+    end}))
+end
+
+H.darkdramon = function(card, context)
+    if context.joker_main then return {xmult = card.ability.extra.xmult or 1} end
+end
+
+H.chaosmon = function(card, context)
+    if not (context.end_of_round and context.main_eval and not context.blueprint and not context.retrigger_joker) then return end
+    G.jokers:handle_card_limit()
+    local room = BM.has_room(G.jokers) or BM.d_brigade_slots_active()
+    local pool = {}
+    for slug in pairs(BM.d_brigade) do
+        local def = BM.joker_defs[slug]
+        if def and (def.stage == 'Fresh' or def.stage == 'In-Training' or def.stage == 'Rookie' or def.stage == 'Champion' or def.stage == 'Ultimate' or def.stage == 'Rare') then pool[#pool + 1] = slug end
+    end
+    if #pool == 0 then return end
+    table.sort(pool)
+    local slug = BM.random_element(pool, 'chaosmon_d_brigade')
+    if not room and slug ~= 'missimon' then return end
+    SMODS.add_card{set = 'Joker', area = G.jokers, key = BM.center_key(slug), key_append = 'chaosmon_d_brigade'}
+    return {message = 'D-Brigade!'}
+end

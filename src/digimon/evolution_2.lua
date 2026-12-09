@@ -214,3 +214,19 @@ BM.evolution_rules.tempomon = {
 BM.evolution_rules.kazuchimon = {
     fenrirloogamon_takemikazuchi = {device = 'golden_digivice', note = 'Beyond route'}
 }
+
+BM.evolution_rules.bommon = {missimon = {note = 'Standard route'}}
+BM.evolution_rules.commandramon = {
+    sealsdramon = {note = 'Standard route'},
+    hi_commandramon = {note = 'Alternate standard route'}
+}
+BM.evolution_rules.sealsdramon = {tankdramon = {note = 'Standard route'}}
+BM.evolution_rules.hi_commandramon = {
+    tankdramon = {note = 'Standard route'},
+    cargodramon = {note = 'Alternate standard route'}
+}
+BM.evolution_rules.cargodramon = {brigadramon = {note = 'Standard route'}}
+BM.evolution_rules.tankdromon = {machinedramon = {note = 'Standard route'}, tankdramon = {note = 'Alternate standard route'}}
+BM.evolution_rules.tankdramon = {darkdramon = {note = 'Standard route'}}
+BM.evolution_rules.brigadramon = {chaosmon = {device = 'golden_digivice', note = 'Beyond route'}}
+BM.evolution_rules.darkdramon = {chaosmon = {device = 'golden_digivice', note = 'Beyond route'}}

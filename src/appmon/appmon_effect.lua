@@ -2282,7 +2282,7 @@ function BM.appmon_increase_digimon_hunger(card, amount)
         old_hunger + math.max(0, tonumber(amount) or 1)
     )
 
-    if new_hunger <= old_hunger then
+    if new_hunger <= old_hunger or BM.resist_d_brigade_hunger(card) then
         return false
     end
 

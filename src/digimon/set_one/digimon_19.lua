@@ -174,20 +174,6 @@ BM.register_digimon({
 })
 
 BM.register_digimon({
-    slug = 'lavogaritamon',
-    name = 'Lavogaritamon',
-    stage = 'Ultimate',
-    evolves_to = 'HippoGryphonmon',
-    pos = {x = 9, y = 18},
-    text = {
-        'Each played {C:attention}Wild Card{} draws',
-        'an additional random card from the deck',
-    },
-    effect = 'Each played Wild Card draws an additional random card from the deck'
-})
-
-
-BM.register_digimon({
     slug = 'deathmeramon',
     name = 'DeathMeramon',
     stage = 'Ultimate',
@@ -221,4 +207,17 @@ BM.register_digimon({
     },
     dynamic_vars = function(card, e) return {e.emult or 1} end,
     effect = 'Gain ^0.02 Mult every time a poker hand is upgraded'
+})
+
+BM.register_digimon({
+    slug = 'lavogaritamon',
+    name = 'Lavogaritamon',
+    stage = 'Ultimate',
+    evolves_to = 'HippoGryphonmon',
+    pos = {x = 9, y = 18},
+    text = {
+        'Each played {C:attention}Wild Card{} draws',
+        'an additional random card from the deck',
+    },
+    effect = 'Each played Wild Card draws an additional random card from the deck'
 })

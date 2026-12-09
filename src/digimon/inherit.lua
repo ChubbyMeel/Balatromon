@@ -406,7 +406,7 @@ H.rapidmon = {
 
 H.andromon = {}
 
-H.tankdramon = {calculate = BM.effect_handlers.tankdramon}
+H.tankdromon = {calculate = BM.effect_handlers.tankdromon}
 
 H.conomon = {
     calculate = BM.effect_handlers.conomon,

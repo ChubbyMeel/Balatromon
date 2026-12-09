@@ -14,6 +14,7 @@ local normal = {
     magnaangemon = {{'xmult', 'xmult'}}, seraphimon = {{'xmult', 'xmult'}},
     angewomon = {{'xmult', 'xmult'}}, magnadramon = {{'xmult', 'xmult'}},
     piedmon = {{'xmult', 'xmult'}}, hiandromon = {{'xmult', 'xmult'}},
+    darkdramon = {{'xmult', 'xmult'}},
     meramon = {{'xmult', 'xmult'}},
     deathmeramon = {{'emult', 'emult'}}, gankoomon = {{'emult', 'emult'}},
     bluemeramon = {{'xmult', 'xmult'}}, puppetmon = {{'xmult', 'xmult', 4}},

@@ -114,7 +114,7 @@ BM.register_digimon({
     slug = 'ankiromon',
     name = 'Ankiromon',
     stage = 'Champion',
-    evolves_to = 'Triceramon, Tankdramon',
+    evolves_to = 'Triceramon, Tankdromon',
     pos = {x = 9, y = 15},
     seal_tooltips = {
         'Red'
@@ -183,7 +183,7 @@ BM.register_digimon({
     slug = 'tortomon',
     name = 'Tortomon',
     stage = 'Champion',
-    evolves_to = 'Triceramon, Tankdramon, MegaKabuterimon',
+    evolves_to = 'Triceramon, Tankdromon, MegaKabuterimon',
     pos = {x = 1, y = 16},
     text = {
         'Each sealed card played or held in hand',

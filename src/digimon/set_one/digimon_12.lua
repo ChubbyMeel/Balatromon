@@ -337,7 +337,7 @@ do
         atlas = 'Joker', pos = {x = 9, y = 10},
         blueprint_compat = true, eternal_compat = true, perishable_compat = true,
         balatromon = true,
-        balatromon_stage = stage, balatromon_evolves_to = 'Andromon, Tankdramon',
+        balatromon_stage = stage, balatromon_evolves_to = 'Andromon, Tankdromon',
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0, elements = {BM.care_bars(e, stage)}}}
@@ -354,7 +354,7 @@ do
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'Guardromon', stage = stage, evolves_to = 'Andromon, Tankdramon', effect = 'When round begins, add a random playing card with a random seal to your hand'}
+    BM.joker_defs[slug] = {name = 'Guardromon', stage = stage, evolves_to = 'Andromon, Tankdromon', effect = 'When round begins, add a random playing card with a random seal to your hand'}
     BM.register_inherited(slug, {
         'If played hand is not a Straight, gain a random',
         'playing card with a random seal and draw it to hand',
@@ -381,7 +381,7 @@ do
         atlas = 'Joker', pos = {x = 0, y = 11},
         blueprint_compat = true, eternal_compat = true, perishable_compat = true,
         balatromon = true,
-        balatromon_stage = stage, balatromon_evolves_to = 'LoaderLeomon, Tankdramon',
+        balatromon_stage = stage, balatromon_evolves_to = 'LoaderLeomon, Tankdromon',
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0, elements = {BM.care_bars(e, stage)}}}
@@ -398,7 +398,7 @@ do
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'Machmon', stage = stage, evolves_to = 'LoaderLeomon, Tankdramon', effect = 'Allows Straights to be made with gaps of 1 rank'}
+    BM.joker_defs[slug] = {name = 'Machmon', stage = stage, evolves_to = 'LoaderLeomon, Tankdromon', effect = 'Allows Straights to be made with gaps of 1 rank'}
     BM.register_inherited(slug, {
         'Allows Straights to be made with gaps of 1 rank',
     })
@@ -497,12 +497,12 @@ do
 end
 
 do
-    local slug = 'tankdramon'
+    local slug = 'tankdromon'
     local stage = 'Ultimate'
     local extra = {hunger = 1, bond = 0, care_mistakes = 0, care_rounds = 0}
     SMODS.Joker {
         key = slug,
-        loc_txt = {name = 'Tankdramon', text = {
+        loc_txt = {name = 'Tankdromon', text = {
             {
                 'Activate any purple seal and gold seal held in',
                 'hand at the end of a round',
@@ -515,7 +515,7 @@ do
         atlas = 'Joker', pos = {x = 3, y = 11},
         blueprint_compat = true, eternal_compat = true, perishable_compat = true,
         balatromon = true,
-        balatromon_stage = stage, balatromon_evolves_to = 'Machinedramon',
+        balatromon_stage = stage, balatromon_evolves_to = 'Machinedramon, Tankdramon',
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0, elements = {BM.care_bars(e, stage)}}}
@@ -532,7 +532,7 @@ do
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'Tankdramon', stage = stage, evolves_to = 'Machinedramon', effect = 'Activate any purple seal and gold seal held in hand at the end of a round'}
+    BM.joker_defs[slug] = {name = 'Tankdromon', stage = stage, evolves_to = 'Machinedramon, Tankdramon', effect = 'Activate any purple seal and gold seal held in hand at the end of a round'}
     BM.register_inherited(slug, {
         'Activate any purple seal and gold seal held in',
         'hand at the end of a round',

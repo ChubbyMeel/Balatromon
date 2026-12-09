@@ -1282,7 +1282,7 @@ end
 
 H.andromon = function() end
 
-H.tankdramon = function(card, context)
+H.tankdromon = function(card, context)
     if context.end_of_round and context.main_eval and not context.blueprint then
         local money = 0
         local purple = 0

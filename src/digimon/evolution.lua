@@ -223,11 +223,11 @@ BM.evolution_rules = {
     },
     guardromon = {
         andromon = {note = 'Standard route'},
-        tankdramon = {min_care = 1, note = 'Rough-care route'},
+        tankdromon = {min_care = 1, note = 'Rough-care route'},
     },
     machmon = {
         loaderleomon = {note = 'Standard route'},
-        tankdramon = {min_hunger = 3, note = 'High-Hunger route'},
+        tankdromon = {min_hunger = 3, note = 'High-Hunger route'},
     },
     poromon = {
         hawkmon = {note = 'Standard route'},
@@ -463,7 +463,7 @@ BM.evolution_rules = {
         triceramon = {
             note = 'Standard route'
         },
-        tankdramon = {
+        tankdromon = {
             min_care = 1,
             note = 'Rough-care route'
         },
@@ -483,7 +483,7 @@ BM.evolution_rules = {
         triceramon = {
             note = 'Standard route'
         },
-        tankdramon = {
+        tankdromon = {
             min_care = 1,
             note = 'Rough-care route'
         },

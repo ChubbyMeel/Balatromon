@@ -2735,10 +2735,9 @@ function BM.care_tick(card, context)
     if e.care_rounds % BM.get_hunger_rounds(card) == 0 then
         local old_hunger = e.hunger or 1
 
-        e.hunger = math.min(
-            hunger_max,
-            old_hunger + 1
-        )
+        if old_hunger < hunger_max and not BM.resist_d_brigade_hunger(card) then
+            e.hunger = math.min(hunger_max, old_hunger + 1)
+        end
 
         if e.hunger > old_hunger then
             BM.care_animation(
@@ -3176,6 +3175,8 @@ function BM.on_add(card, slug)
     elseif card.ability.extra._bm_passive_slug then
         BM.remove_passive_deck_effect(card, slug)
     end
+
+    if slug == 'darkdramon' then BM.darkdramon_consume(card) end
 
     if slug == 'digitamamon' then
         card.ability.rental = true
