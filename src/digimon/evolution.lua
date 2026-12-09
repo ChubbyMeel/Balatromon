@@ -100,7 +100,8 @@ BM.evolution_rules = {
 
             note =
                 'Beyond route'
-        }
+        },
+        chaosmon = {device = 'golden_digivice', note = 'Beyond route'}
     },
     durandamon = {
         ragnaloardmon = {device = 'golden_digivice', note = 'Beyond route'},

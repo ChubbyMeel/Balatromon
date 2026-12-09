@@ -3749,10 +3749,13 @@ function(card, context)
                 card.sort_id or 0
             )
 
-        BM.queue_bancholeomon_spawn(
-            card,
-            seed
-        )
+        local recruit = false
+        if BM.get_card_slug(card) == 'chaosmon' then
+            for _, slug in ipairs(card.ability.extra.evolution_history or {}) do
+                if slug == 'bancholeomon' then recruit = true; break end
+            end
+        end
+        BM.queue_bancholeomon_spawn(card, seed, recruit)
     end
 end
 
@@ -3767,24 +3770,6 @@ function(card, context)
     and context.main_eval
     and not context.blueprint
     and not context.retrigger_joker then
-
-        if context.beat_boss then
-            local ante =
-                G.GAME
-                and G.GAME.round_resets
-                and G.GAME.round_resets.ante
-                or 0
-
-            BM.queue_bancholeomon_spawn(
-                card,
-                'bancho_burst_'
-                    .. tostring(ante)
-                    .. '_'
-                    .. tostring(
-                        card.sort_id or 0
-                    )
-            )
-        end
 
         local grown =
             BM.apply_bancho_burst_growth(

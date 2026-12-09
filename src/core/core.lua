@@ -508,7 +508,8 @@ end
 
 function BM.queue_bancholeomon_spawn(
     card,
-    seed
+    seed,
+    recruit
 )
     if not card
     or card.REMOVED
@@ -557,6 +558,7 @@ function BM.queue_bancholeomon_spawn(
                     )
 
                 if created then
+                    if recruit then BM.recruit_d_brigade(created) end
                     card_eval_status_text(
                         card,
                         'extra',

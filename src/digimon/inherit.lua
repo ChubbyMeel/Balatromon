@@ -90,6 +90,8 @@ H.weregarurumon = {
     end
 }
 
+H.bancholeomon = {calculate = BM.effect_handlers.bancholeomon}
+
 H.gigimon = {food = 1}
 
 H.growlmon = {

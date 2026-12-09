@@ -1029,7 +1029,7 @@ BM.register_digimon({
         'Mega',
 
     evolves_to =
-        'BanchoLeomon Burst Mode',
+        'BanchoLeomon Burst Mode, Chaosmon',
 
     unlocked = false,
 
@@ -1066,7 +1066,13 @@ BM.register_digimon({
     },
 
     effect =
-        'At the end of a Boss Blind, create a Negative random Leomon'
+        'At the end of a Boss Blind, create a Negative random Leomon',
+
+    inherit = {
+        'At the end of a {C:attention}Boss Blind{},',
+        'create a random {C:dark_edition}Negative{}',
+        '{C:attention}Leomon{}'
+    }
 })
 
 BM.register_digimon({
@@ -1090,23 +1096,15 @@ BM.register_digimon({
     blueprint_compat =
         false,
 
-    negative_tooltip =
-        true,
-
-    digimon_tooltips = {
-        'bancholeomon'
-    },
-
     text = {
         'At the end of the round,',
         'each other {C:attention}Leomon{} gains',
         '{C:attention}twice{} its normal',
-        'scaling amount',
-        'Applies {C:attention}BanchoLeomon{}'
+        'scaling amount'
     },
 
     effect =
-        'Double the normal scaling gain of each Leomon at end of round and apply BanchoLeomon'
+        'Double the normal scaling gain of each Leomon at end of round'
 })
 
 BM.register_digimon({

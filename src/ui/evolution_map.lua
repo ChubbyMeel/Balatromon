@@ -1008,6 +1008,7 @@ function BM.build_evolution_map_layout()
     end
 
     local filtered_pages = {}
+    local merge_choromon = nodes.choromon and nodes.bommon and nodes.mokumon
 
     for _, page in ipairs(
         normal_pages
@@ -1018,7 +1019,9 @@ function BM.build_evolution_map_layout()
             and page.roots[1]
                 == 'bancholeomon'
 
-        if not standalone_bancho then
+        local standalone_choromon = merge_choromon and #page.roots == 1 and page.roots[1] == 'choromon'
+
+        if not standalone_bancho and not standalone_choromon then
             local has_leomon =
                 false
 
@@ -1044,6 +1047,7 @@ function BM.build_evolution_map_layout()
                     page.node_set
                         .bancholeomon =
                         true
+                    if nodes.chaosmon then page.node_set.chaosmon = true end
                 end
 
                 if nodes[
@@ -1126,6 +1130,11 @@ function BM.build_evolution_map_layout()
                     baby_order[root] or math.huge
                 )
             end
+        end
+
+        if merge_choromon and #page.roots == 1 and (page.roots[1] == 'bommon' or page.roots[1] == 'mokumon') then
+            page.node_set.choromon = true
+            page.roots[#page.roots + 1] = 'choromon'
         end
 
         layout_page(page, nodes, edges)
