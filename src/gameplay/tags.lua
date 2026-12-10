@@ -20,7 +20,7 @@ local function get_fresh_digimon_pool()
 
     local fresh_rarity = BM.stage_rarity('Fresh')
     for _, center in ipairs(G.P_CENTER_POOLS.Joker) do
-        if center.balatromon == true and center.rarity == fresh_rarity then
+        if center.balatromon == true and center.rarity == fresh_rarity and not BM.is_extinct(center.key) then
             result[#result + 1] = center
         end
     end

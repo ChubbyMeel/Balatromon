@@ -85,3 +85,7 @@ H.darkdramon = {
     loc_vars = function(card, s) return {s.xmult or 1} end,
     preview_text = {'Retain the final {X:mult,C:white}XMult{}', 'of Darkdramon before Digivolving'}
 }
+
+H.pteromon = {thrash_reduction = 1}
+H.galemon = {thrash_reduction = 1}
+H.grandgalemon = {thrash_reduction = 1}

@@ -98,6 +98,7 @@ function BM.register_digimon(def)
         end,
 
         in_pool = function(self, args)
+            if BM.is_extinct(self.key) then return false end
             return stage == 'Fresh' or stage == 'In-Training' or stage == 'Rookie'
                 or stage == 'Champion' or stage == 'Rare'
         end,

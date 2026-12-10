@@ -417,7 +417,7 @@ if not BM._shop_pool_patched and get_current_pool then
                     local key = BM.center_key(slug)
                     local center = G.P_CENTERS[key]
 
-                    if center and center.balatromon == true then
+                    if center and center.balatromon == true and not BM.is_extinct(key) then
                         pool[#pool + 1] = key
                     end
                 end
@@ -454,7 +454,7 @@ if not BM._shop_pool_patched and get_current_pool then
             for _, entry in ipairs(BM.shop_joker_keys) do
                 local center = G.P_CENTERS[entry.key]
 
-                if center then
+                if center and not BM.is_extinct(entry.key) then
                     local allowed = true
 
                     local special_shop_ultimate =

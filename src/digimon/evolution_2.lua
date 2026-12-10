@@ -234,3 +234,9 @@ BM.evolution_rules.tankdromon = {machinedramon = {note = 'Standard route'}, tank
 BM.evolution_rules.tankdramon = {darkdramon = {note = 'Standard route'}}
 BM.evolution_rules.brigadramon = {chaosmon = {device = 'golden_digivice', note = 'Beyond route'}}
 BM.evolution_rules.darkdramon = {chaosmon = {device = 'golden_digivice', note = 'Beyond route'}}
+
+BM.evolution_rules.yolkmon = {fluffymon = {note = 'Standard route'}}
+BM.evolution_rules.fluffymon = {pteromon = {note = 'Standard route'}}
+BM.evolution_rules.pteromon = {galemon = {note = 'Standard route'}}
+BM.evolution_rules.galemon = {grandgalemon = {note = 'Standard route'}}
+BM.evolution_rules.grandgalemon = {zephagamon = {note = 'Standard route'}}

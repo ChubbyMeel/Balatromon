@@ -924,7 +924,7 @@ end
 local function random_digimon_center(seed, attribute)
     local pool = {}
     for _, center in ipairs(G.P_CENTER_POOLS and G.P_CENTER_POOLS.Joker or {}) do
-        if center.balatromon == true and (not attribute or BM.has_attribute(center, attribute)) then pool[#pool + 1] = center end
+        if center.balatromon == true and not BM.is_extinct(center.key) and (not attribute or BM.has_attribute(center, attribute)) then pool[#pool + 1] = center end
     end
     table.sort(pool, function(a, b) return tostring(a.key) < tostring(b.key) end)
     if #pool == 0 then return nil end

@@ -326,7 +326,7 @@ local function stage_cards(stage)
     for slug, def in pairs(BM.joker_defs or {}) do
         if def.stage == stage then
             local key = BM.center_key(slug)
-            if G.P_CENTERS[key] then out[#out + 1] = key end
+            if G.P_CENTERS[key] and not BM.is_extinct(key) then out[#out + 1] = key end
         end
     end
     return out

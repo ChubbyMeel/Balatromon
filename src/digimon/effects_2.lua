@@ -1130,3 +1130,60 @@ H.chaosmon = function(card, context)
     SMODS.add_card{set = 'Joker', area = G.jokers, key = BM.center_key(slug), key_append = 'chaosmon_d_brigade'}
     return {message = 'D-Brigade!'}
 end
+
+local yolkmon_line = {'yolkmon', 'fluffymon', 'pteromon', 'galemon', 'grandgalemon', 'zephagamon'}
+
+local function extinct_yolkmon()
+    G.GAME.balatromon_extinct = G.GAME.balatromon_extinct or {}
+    G.GAME.banned_keys = G.GAME.banned_keys or {}
+    for _, slug in ipairs(yolkmon_line) do
+        local key = BM.center_key(slug)
+        G.GAME.balatromon_extinct[key] = true
+        G.GAME.banned_keys[key] = true
+    end
+end
+
+local function sold_evolution(card, context, stage, count, leftmost, extinct)
+    if not context.selling_self or context.blueprint or context.retrigger_joker or not BM.is_active_digimon(card) then return end
+    local device = stage == 'Mega' and 'golden_digivice' or 'evolution_card'
+    local opts = {ignore_bond = true}
+    local pool = {}
+    for _, joker in ipairs(G.jokers.cards) do
+        if joker ~= card and not joker.REMOVED and not joker.getting_sliced and BM.get_stage(joker) == stage then
+            local options = {}
+            for _, option in ipairs(BM.get_valid_evolutions(joker, device, opts)) do
+                local rank = stages[option.stage] or (option.stage == 'Rare' and 4 or 0)
+                if not option.is_dedigivolution and not option.same_form and rank > stages[stage] then options[#options + 1] = option end
+            end
+            if #options > 0 then
+                pool[#pool + 1] = {card = joker, options = options}
+                if leftmost then break end
+            end
+        end
+    end
+    for _, slug in ipairs(BM.get_inherited(card)) do
+        count = count - (BM.inherited_defs[slug].thrash_reduction or 0)
+    end
+    local target = leftmost and pool[1] or (#pool > 0 and BM.random_element(pool, 'yolkmon_target_' .. stage))
+    local evolved
+    if target then
+        local option = BM.random_element(target.options, 'yolkmon_evolution_' .. stage)
+        evolved = BM.perform_digivolution(target.card, option, device, opts)
+        if evolved then
+            for i = 1, math.max(0, count) do
+                local slug = BM.get_inherited(target.card)[1]
+                if not slug or not BM.thrash(target.card, slug) then break end
+            end
+        end
+    end
+    if extinct then extinct_yolkmon() end
+    if evolved then return {message = 'Digivolved!', colour = G.C.GREEN} end
+    if extinct then return {message = 'Extinct!', colour = G.C.ATTENTION} end
+end
+
+H.yolkmon = function(card, context) return sold_evolution(card, context, 'Fresh', 0, false, false) end
+H.fluffymon = function(card, context) return sold_evolution(card, context, 'In-Training', 0, false, true) end
+H.pteromon = function(card, context) return sold_evolution(card, context, 'Rookie', 1, false, true) end
+H.galemon = function(card, context) return sold_evolution(card, context, 'Champion', 2, true, true) end
+H.grandgalemon = function(card, context) return sold_evolution(card, context, 'Ultimate', 3, true, true) end
+H.zephagamon = function(card, context) return sold_evolution(card, context, 'Mega', 3, true, true) end

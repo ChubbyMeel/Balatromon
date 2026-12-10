@@ -11,7 +11,8 @@ local function mega_digimon_pool()
                 BM.center_key(slug)
 
             if G.P_CENTERS
-            and G.P_CENTERS[key] then
+            and G.P_CENTERS[key]
+            and not BM.is_extinct(key) then
                 pool[#pool + 1] = {
                     slug = slug,
                     key = key

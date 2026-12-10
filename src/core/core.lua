@@ -162,6 +162,10 @@ function BM.center_key(slug)
     return 'j_' .. BM.PREFIX .. '_' .. slug
 end
 
+function BM.is_extinct(key)
+    return G.GAME and G.GAME.balatromon_extinct and G.GAME.balatromon_extinct[key] == true
+end
+
 function BM.is_digimon(card)
     return card and card.config and card.config.center and card.config.center.balatromon == true
 end

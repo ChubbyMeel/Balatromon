@@ -618,7 +618,7 @@ local function mutable_digimon_key(seed)
     local pool = {}
 
     for _, entry in ipairs(BM.shop_joker_keys or {}) do
-        if G.P_CENTERS[entry.key] then
+        if G.P_CENTERS[entry.key] and not BM.is_extinct(entry.key) then
             local weight = math.max(1, math.floor(entry.weight or 1))
             for _ = 1, weight do pool[#pool + 1] = entry.key end
         end
