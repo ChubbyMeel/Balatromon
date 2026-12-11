@@ -63,6 +63,17 @@ H.angoramon = {negative_creation = 5}
 H.symbareangoramon = {calculate = function(card, context) return BM.symbareangoramon_effect(card, context, 6) end}
 H.lamortmon = {calculate = BM.effect_handlers.lamortmon}
 
+H.puyoyomon = {calculate = BM.effect_handlers.puyoyomon}
+H.teslajellymon = {}
+H.thetismon = {
+    calculate = function(card, context) return BM.thetismon_effect(card, context, 8, 'inherit_thetismon_reset') end,
+    loc_vars = function(card)
+        local numerator, denominator = SMODS.get_probability_vars(card, 1, 8, 'inherit_thetismon_reset')
+        return {numerator, denominator}
+    end,
+    preview_text = {'{C:green}1 in 8{} chance at end of round to', 'reset a random Digimon\'s', '{C:attention}Hunger{} or {C:attention}Care Mistakes{}'}
+}
+
 H.missimon = {d_brigade = true}
 
 H.commandramon = {calculate = function(card, context)

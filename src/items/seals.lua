@@ -183,7 +183,7 @@ local function care_pick(card)
     if not target then return end
     local e = target.ability.extra
     if kind == 'care' then
-        e.care_mistakes = math.max(0, (e.care_mistakes or 0) - 1)
+        BM.set_care_value(target, 'care_mistakes', math.max(0, (e.care_mistakes or 0) - 1))
         if e.care_mistakes < 3 then e.care_crisis = nil end
         BM.care_animation(target, 'Care -1!', G.C.GREEN)
     elseif kind == 'bond' then

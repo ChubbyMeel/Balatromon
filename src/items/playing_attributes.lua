@@ -195,10 +195,14 @@ function Card:set_debuff(value)
         local blind = G.GAME and G.GAME.blind
         if BM._playing_attribute_blind_debuff and blind and blind.boss and not blind.disabled then
             self.ability.balatromon_protected_blind = true
+            BM.note_card_protected(self)
             if self.debuff then return set_debuff(self, false) end
             return
         end
-        if protect(self) then return end
+        if protect(self) then
+            BM.note_card_protected(self)
+            return
+        end
     end
     return set_debuff(self, value)
 end

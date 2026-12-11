@@ -317,7 +317,7 @@ end
 local function change_care(card, amount)
     if not BM.is_digimon(card) then return end
     local e = card.ability.extra
-    e.care_mistakes = math.max(0, math.min(3, (e.care_mistakes or 0) + (amount or 0)))
+    BM.set_care_value(card, 'care_mistakes', math.max(0, math.min(3, (e.care_mistakes or 0) + (amount or 0))))
     if e.care_mistakes < 3 then e.care_crisis = nil end
 end
 

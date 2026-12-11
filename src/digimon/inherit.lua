@@ -65,8 +65,8 @@ H.grapleomon = {
 H.leomon = {
     care_save = function(card)
         local e = card.ability.extra
-        e.hunger = 1
-        e.care_mistakes = 0
+        BM.set_care_value(card, 'hunger', 1)
+        BM.set_care_value(card, 'care_mistakes', 0)
         e.care_crisis = nil
         BM.thrash(card, 'leomon')
         BM.care_animation(card, 'Protected!', G.C.GREEN)

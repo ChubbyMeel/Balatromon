@@ -277,12 +277,17 @@ local function boss_active()
     return blind and blind.boss and not blind.disabled
 end
 
+local function tesla_guard(card)
+    if BM.get_card_slug(card) == 'teslajellymon' then return true end
+    for _, slug in ipairs(BM.get_inherited(card)) do
+        if slug == 'teslajellymon' then return true end
+    end
+    return false
+end
+
 function BM.care_guarded(target)
     for _, card in ipairs(G.jokers and G.jokers.cards or {}) do
-        local slug = BM.get_card_slug(card)
-        if (slug == 'teslajellymon' or slug == 'amphimon') and BM.is_active_digimon(card) and left_of(card) == target then
-            return true
-        end
+        if BM.is_active_digimon(card) and left_of(card) == target and tesla_guard(card) then return true end
     end
     return false
 end
@@ -303,6 +308,7 @@ function BM.prevent_boss_debuff(target)
                 end
             end
         end
+        if guarded then BM.note_card_protected(target) end
         return guarded
     end
 
@@ -312,8 +318,10 @@ function BM.prevent_boss_debuff(target)
         if BM.is_active_digimon(card) then
             local slug = BM.get_card_slug(card)
             local left = left_of(card)
-            if slug == 'jellymon_unfurl' and (target == card or target == left) then return true end
-            if (slug == 'teslajellymon' or slug == 'amphimon') and target == left then return true end
+            if (slug == 'jellymon_unfurl' and (target == card or target == left)) or (target == left and tesla_guard(card)) then
+                BM.note_card_protected(target)
+                return true
+            end
         end
     end
     return false
@@ -378,9 +386,9 @@ end
 H.jellymon_unfurl = function() end
 H.teslajellymon = function() end
 
-H.thetismon = function(card, context)
+function BM.thetismon_effect(card, context, odds, key)
     if not (context.end_of_round and context.main_eval and not context.blueprint and not context.retrigger_joker) then return end
-    if not SMODS.pseudorandom_probability(card, 'thetismon_reset', 1, 10) then return end
+    if not SMODS.pseudorandom_probability(card, key, 1, odds) then return end
 
     local options = {}
     for _, target in ipairs(G.jokers and G.jokers.cards or {}) do
@@ -392,24 +400,28 @@ H.thetismon = function(card, context)
     end
 
     if #options == 0 then return end
-    local pick = BM.random_element(options, 'thetismon_pick_' .. tostring(card.sort_id or 0) .. '_' .. tostring(G.GAME.round or 0))
+    local pick = BM.random_element(options, (key == 'thetismon_reset' and 'thetismon_pick_' or 'inherit_thetismon_pick_') .. tostring(card.sort_id or 0) .. '_' .. tostring(G.GAME.round or 0))
     if not pick then return end
 
     local e = pick.card.ability.extra
     if pick.kind == 'care' then
-        e.care_mistakes = 0
+        BM.set_care_value(pick.card, 'care_mistakes', 0)
         e.care_crisis = nil
         BM.care_animation(pick.card, 'Care Reset!', G.C.GREEN)
         return {message = 'Care Reset!', colour = G.C.GREEN}
     end
 
-    e.hunger = 1
+    BM.set_care_value(pick.card, 'hunger', 1)
     BM.care_animation(pick.card, 'Hunger Reset!', G.C.GREEN)
     return {message = 'Hunger Reset!', colour = G.C.GREEN}
 end
 
+H.thetismon = function(card, context)
+    return BM.thetismon_effect(card, context, 10, 'thetismon_reset')
+end
+
 H.amphimon = function(card, context)
-    return merge_effects(H.thetismon(card, context), H.teslajellymon(card, context))
+    if context.joker_main then return {xmult = card.ability.extra.xmult or 1} end
 end
 
 local function held_consumables(filter)

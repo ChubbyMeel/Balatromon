@@ -27,6 +27,7 @@ BM.register_digimon({
         'Sell this card to enable all',
         '{C:attention}playing cards{} that are disabled'
     },
+    inherit = {'Sell this card to enable all', '{C:attention}playing cards{} that are disabled'},
     effect = 'Sell this card to enable all disabled playing cards'
 })
 
@@ -74,6 +75,7 @@ BM.register_digimon({
         'Boss Blind disabling, {C:attention}starvation{},',
         'and reverting from {C:attention}Care Mistakes{}'
     },
+    inherit = {'Protect the {C:attention}Digimon to the left{} from', 'Boss Blind disabling, {C:attention}starvation{},', 'and reverting from {C:attention}Care Mistakes{}'},
     effect = 'Protect the Digimon to the left from Boss Blind disabling, starvation, and reverting from Care Mistakes'
 })
 
@@ -93,6 +95,7 @@ BM.register_digimon({
         local numerator, denominator = SMODS.get_probability_vars(card, 1, 10, 'thetismon_reset')
         return {numerator, denominator}
     end,
+    inherit = {'{C:green}#1# in #2#{} chance at end of round to', 'reset a random Digimon\'s', '{C:attention}Hunger{} or {C:attention}Care Mistakes{}'},
     effect = '1 in 10 chance at end of round to reset a random Digimon hunger or Care Mistakes'
 })
 
@@ -103,10 +106,13 @@ BM.register_digimon({
     evolves_to = '-',
     atlas = atlas,
     pos = {x = 4, y = 2},
-    digimon_tooltips = {'thetismon', 'teslajellymon'},
+    extra = {xmult = 1},
     text = {
-        'Applies {C:attention}Thetismon{} and',
-        '{C:attention}TeslaJellymon{}'
+        'Gain {X:mult,C:white}X0.3{} Mult whenever a Digimon\'s',
+        '{C:attention}Hunger{} or {C:attention}Care Mistakes{} are lowered,',
+        'or a card is protected from disabling',
+        '{C:inactive}(Currently {X:mult,C:white}X#4#{C:inactive} Mult)'
     },
-    effect = 'Apply Thetismon and TeslaJellymon'
+    dynamic_vars = function(card, e) return {e.xmult or 1} end,
+    effect = 'Gain X0.3 Mult whenever Hunger or Care Mistakes are lowered or a card is protected from disabling'
 })

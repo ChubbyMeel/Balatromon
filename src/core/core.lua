@@ -2455,6 +2455,44 @@ function BM.bad_care_animation(card, message)
     )
 end
 
+function BM.amphimon_gain()
+    local gained = false
+    for _, joker in ipairs(G.jokers and G.jokers.cards or {}) do
+        if BM.is_active_digimon(joker, 'amphimon') and not joker.REMOVED and not joker.getting_sliced then
+            local e = joker.ability.extra
+            e.xmult = (e.xmult or 1) + 0.3
+            BM.care_animation(joker, 'Upgrade!', G.C.MULT)
+            gained = true
+        end
+    end
+    return gained
+end
+
+function BM.set_care_value(card, field, value)
+    local e = card.ability.extra
+    local old = e[field] or (field == 'hunger' and 1 or 0)
+    e[field] = value
+    if value < old then BM.amphimon_gain() end
+end
+
+local amphimon_protections = setmetatable({}, {__mode = 'k'})
+
+function BM.note_card_protected(card, kind)
+    local game = G.GAME
+    if not game then return end
+    local round = game.current_round or {}
+    local stamp = tostring(game.round or 0) .. ':' .. (kind or 'debuff')
+    if kind ~= 'care' then stamp = stamp .. ':' .. tostring(round.hands_played or 0) .. ':' .. tostring(round.discards_used or 0) end
+    local previous = amphimon_protections[card]
+    if not previous or previous.game ~= game then previous = {game = game} end
+    local key = kind or 'debuff'
+    if previous[key] == stamp then return end
+    if BM.amphimon_gain() then
+        previous[key] = stamp
+        amphimon_protections[card] = previous
+    end
+end
+
 function BM.feed(card, amount, food_item)
     if not BM.is_digimon(card) then return end
 
@@ -2467,10 +2505,7 @@ function BM.feed(card, amount, food_item)
 
     if food_item then e.food_fed = (e.food_fed or 0) + 1 end
 
-    e.hunger = math.max(
-        1,
-        (e.hunger or 1) - (amount or 1)
-    )
+    BM.set_care_value(card, 'hunger', math.max(1, (e.hunger or 1) - (amount or 1)))
 
     local hunger_max = BM.get_hunger_max()
 
@@ -2818,11 +2853,15 @@ function BM.care_tick(card, context)
 
     if (e.hunger or 1) >= hunger_max then
         if guarded then
+            BM.note_card_protected(card, 'care')
             BM.care_animation(card, 'Protected!', G.C.GREEN)
             return
         end
 
-        if BM.inherited_care_save(card) then return end
+        if BM.inherited_care_save(card) then
+            BM.note_card_protected(card, 'care')
+            return
+        end
         local slug =
             BM.get_card_slug(card)
 

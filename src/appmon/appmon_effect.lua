@@ -2297,7 +2297,15 @@ function BM.appmon_increase_digimon_hunger(card, amount)
     end
 
     if new_hunger >= hunger_max then
-        if BM.inherited_care_save(card) then return true end
+        if BM.care_guarded(card) then
+            BM.note_card_protected(card, 'care')
+            BM.care_animation(card, 'Protected!', G.C.GREEN)
+            return true
+        end
+        if BM.inherited_care_save(card) then
+            BM.note_card_protected(card, 'care')
+            return true
+        end
         local slug = BM.get_card_slug
             and BM.get_card_slug(card)
 
