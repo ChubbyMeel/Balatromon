@@ -13,6 +13,7 @@ BM.register_digimon({
         'Sell this card to create an',
         '{C:attention}X-Antibody{} Digi Item'
     },
+    inherit = {'Sell this card to create an', '{C:attention}X-Antibody{} Digi Item'},
     effect = 'Sell to create an X-Antibody'
 })
 
@@ -33,6 +34,7 @@ BM.register_digimon({
     dynamic_vars = function(card, e)
         return {e.mult or 3}
     end,
+    inherit = {'{C:mult}+#1#{} Mult'},
     effect = 'Starts with +3 Mult. Gains +2 Mult whenever an X-Antibody appears in a shop or pack'
 })
 
@@ -71,6 +73,7 @@ BM.register_digimon({
     dynamic_vars = function()
         return {10 * (G.GAME and G.GAME.balatromon_x_used or 0)}
     end,
+    inherit = {'{C:mult}+#1#{} Mult'},
     effect = '+10 Mult for each X-Antibody used this run'
 })
 
@@ -89,6 +92,7 @@ BM.register_digimon({
         '{C:attention}X-Antibody{} at end of round',
         'Become inactive after giving one'
     },
+    inherit = {'Become {C:attention}active{} when a {C:attention}Boss Blind{} starts', 'While active, give a random viable Digimon', '{C:attention}X-Antibody{} at end of round', 'Become inactive after giving one', '{C:inactive}(Currently #1#){}'},
     effect = 'Activates on a Boss Blind. Gives a random viable Digimon X-Antibody at end of round, then deactivates'
 })
 
@@ -108,6 +112,7 @@ BM.register_digimon({
     dynamic_vars = function()
         return {string.format('%.2f', 1 + 0.3 * (G.GAME and G.GAME.balatromon_x_used or 0))}
     end,
+    inherit = {'{X:mult,C:white}X#1#{} Mult'},
     effect = 'Gain X0.3 Mult for every X-Antibody used this run'
 })
 
@@ -119,13 +124,11 @@ BM.register_digimon({
     atlas = atlas,
     pos = {x = 7, y = 3},
     natural_x = true,
-    digimon_tooltips = {'raptordramon'},
     text = {
         'Retrigger {C:attention}X-Antibody{} Digimon',
-        'immediately to the left once',
-        'Applies {C:attention}Raptordramon{}'
+        'immediately to the left once'
     },
-    effect = 'Retrigger X-Antibody Digimon immediately to the left once. Apply Raptordramon'
+    effect = 'Retrigger X-Antibody Digimon immediately to the left once'
 })
 
 BM.register_digimon({
@@ -155,13 +158,11 @@ BM.register_digimon({
     atlas = atlas,
     pos = {x = 9, y = 3},
     natural_x = true,
-    digimon_tooltips = {'raptordramon'},
     text = {
         'Retrigger all other {C:attention}X-Antibody{}',
-        'Digimon once',
-        'Applies {C:attention}Raptordramon{}'
+        'Digimon once'
     },
-    effect = 'Retrigger all other X-Antibody Digimon once. Apply Raptordramon'
+    effect = 'Retrigger all other X-Antibody Digimon once'
 })
 
 BM.register_digimon({

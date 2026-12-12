@@ -91,6 +91,40 @@ H.hisyaryumon = {
     preview_text = {'Retain the final {X:mult,C:white}XMult{}', 'of Hisyaryumon before Digivolving'}
 }
 
+H.dodomon = {calculate = BM.effect_handlers.dodomon}
+H.dorimon = {
+    on_evolve = function(card, s, old) s.mult = old.mult or 3 end,
+    on_return = function(card, s) card.ability.extra.mult = s.mult or 3 end,
+    calculate = function(card, context, s)
+        if context.joker_main then return {mult = s.mult or 3} end
+    end,
+    loc_vars = function(card, s) return {s.mult or 3} end,
+    preview_text = {'Retain the final {C:mult}+Mult{}', 'of Dorimon before Digivolving'}
+}
+H.dorugamon = {
+    on_evolve = function(card, s) s.mult = 10 * (G.GAME and G.GAME.balatromon_x_used or 0) end,
+    calculate = function(card, context, s)
+        if context.joker_main then return {mult = s.mult or 0} end
+    end,
+    loc_vars = function(card, s) return {s.mult or 0} end,
+    preview_text = {'Retain the final {C:mult}+Mult{}', 'of DORUgamon before Digivolving'}
+}
+H.raptordramon = {
+    on_evolve = function(card, s, old) s.active = old.active or false end,
+    on_return = function(card, s) card.ability.extra.active = s.active or false end,
+    calculate = function(card, context, s) return BM.raptordramon_effect(card, context, s) end,
+    loc_vars = function(card, s) return {s.active and 'Active' or 'Inactive'} end,
+    preview_text = {'Become {C:attention}active{} when a {C:attention}Boss Blind{} starts', 'While active, give a random viable Digimon', '{C:attention}X-Antibody{} at end of round', 'Become inactive after giving one'}
+}
+H.dorugreymon = {
+    on_evolve = function(card, s) s.xmult = 1 + 0.3 * (G.GAME and G.GAME.balatromon_x_used or 0) end,
+    calculate = function(card, context, s)
+        if context.joker_main then return {xmult = s.xmult or 1} end
+    end,
+    loc_vars = function(card, s) return {string.format('%.2f', s.xmult or 1)} end,
+    preview_text = {'Retain the final {X:mult,C:white}XMult{}', 'of DORUGreymon before Digivolving'}
+}
+
 H.missimon = {d_brigade = true}
 
 H.commandramon = {calculate = function(card, context)

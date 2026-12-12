@@ -579,8 +579,7 @@ H.dorugamon = function(card, context)
     return expose(card, context)
 end
 
-H.raptordramon = function(card, context)
-    local e = card.ability.extra
+function BM.raptordramon_effect(card, context, e)
     if context.setting_blind and context.main_eval and not context.blueprint and not context.retrigger_joker then
         local blind = context.blind or G.GAME.blind
         if blind and blind.boss then
@@ -602,6 +601,8 @@ H.raptordramon = function(card, context)
     end
 end
 
+H.raptordramon = function(card, context) return BM.raptordramon_effect(card, context, card.ability.extra) end
+
 H.dorugreymon = function(card, context)
     if context.joker_main then return {xmult = 1 + 0.3 * x_used()} end
     return expose(card, context)
@@ -614,7 +615,6 @@ H.grademon = function(card, context)
             return {repetitions = 1}
         end
     end
-    return H.raptordramon(card, context)
 end
 
 H.dorugoramon = function(card, context)
@@ -625,7 +625,6 @@ H.alphamon = function(card, context)
     if context.retrigger_joker_check and context.other_card ~= card and not context.retrigger_joker and BM.is_digimon(context.other_card) and BM.has_x_antibody(context.other_card) then
         return {repetitions = 1}
     end
-    return H.raptordramon(card, context)
 end
 
 H.alphamon_ouryuken = function(card, context)
