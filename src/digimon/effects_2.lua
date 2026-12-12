@@ -462,8 +462,7 @@ H.ryudamon = function(card, context)
     end
 end
 
-H.ginryumon = function(card, context)
-    local e = card.ability.extra
+function BM.ginryumon_effect(card, context, e)
     e.mult = e.mult or 0
     if context.end_of_round and context.main_eval and not context.blueprint then
         local count = held_consumables(non_negative)
@@ -474,6 +473,8 @@ H.ginryumon = function(card, context)
     end
     if context.joker_main and e.mult > 0 then return {mult = e.mult} end
 end
+
+H.ginryumon = function(card, context) return BM.ginryumon_effect(card, context, card.ability.extra) end
 
 H.hisyaryumon = function(card, context)
     local e = card.ability.extra

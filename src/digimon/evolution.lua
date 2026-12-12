@@ -1073,7 +1073,7 @@ function BM.get_valid_evolutions(card, device_key, opts)
             )
 
         if center
-        and x_allowed then
+        and (x_allowed or (source_slug == 'ginryumon' and slug == 'cargodramon')) then
             local bad =
                 is_bad_rule(rule)
 
@@ -1495,7 +1495,7 @@ function BM.perform_digivolution(card, option, device_key, opts)
                 return true
             end
         }))
-    elseif x_antibody_rounds > 0 then
+    elseif had_x_antibody then
         card:remove_sticker(BM.PREFIX .. '_x_antibody')
         card.ability[BM.PREFIX .. '_x_antibody'] = nil
     end
@@ -2359,7 +2359,7 @@ function BM.get_display_evolutions(card)
             )
 
         if center
-        and x_allowed then
+        and (x_allowed or (source_slug == 'ginryumon' and slug == 'cargodramon')) then
             local rule =
                 BM.evolution_rules
                 and BM.evolution_rules[
@@ -2433,7 +2433,7 @@ function BM.get_display_evolutions(card)
                     bad_path,
 
                 x_form =
-                    is_x
+                    is_x and x_allowed
             }
         end
     end

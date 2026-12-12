@@ -107,7 +107,8 @@ BM.evolution_rules.ryudamon = {
 }
 
 BM.evolution_rules.ginryumon = {
-    hisyaryumon = {note = 'Standard route'}
+    hisyaryumon = {note = 'Standard route'},
+    cargodramon = {note = 'Alternate standard route'}
 }
 
 BM.evolution_rules.hisyaryumon = {

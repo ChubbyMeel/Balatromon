@@ -74,6 +74,23 @@ H.thetismon = {
     preview_text = {'{C:green}1 in 8{} chance at end of round to', 'reset a random Digimon\'s', '{C:attention}Hunger{} or {C:attention}Care Mistakes{}'}
 }
 
+H.ginryumon = {
+    on_evolve = function(card, s, old) s.mult = old.mult or 0 end,
+    on_return = function(card, s) card.ability.extra.mult = s.mult or 0 end,
+    calculate = function(card, context, s) return BM.ginryumon_effect(card, context, s) end,
+    loc_vars = function(card, s) return {s.mult or 0} end,
+    preview_text = {'At end of round, gain {C:mult}+6{} Mult for each', 'non-{C:dark_edition}Negative{} consumable held'}
+}
+H.hisyaryumon = {
+    on_evolve = function(card, s, old) s.xmult = old.xmult or 1 end,
+    on_return = function(card, s) card.ability.extra.xmult = s.xmult or 1 end,
+    calculate = function(card, context, s)
+        if context.joker_main then return {xmult = s.xmult or 1} end
+    end,
+    loc_vars = function(card, s) return {string.format('%.2f', s.xmult or 1)} end,
+    preview_text = {'Retain the final {X:mult,C:white}XMult{}', 'of Hisyaryumon before Digivolving'}
+}
+
 H.missimon = {d_brigade = true}
 
 H.commandramon = {calculate = function(card, context)

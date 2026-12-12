@@ -50,7 +50,7 @@ BM.register_digimon({
     slug = 'ginryumon',
     name = 'Ginryumon',
     stage = 'Champion',
-    evolves_to = 'Hisyaryumon',
+    evolves_to = 'Hisyaryumon, Cargodramon',
     atlas = atlas,
     pos = {x = 8, y = 2},
     natural_x = true,
@@ -63,6 +63,7 @@ BM.register_digimon({
     dynamic_vars = function(card, e)
         return {e.mult or 0}
     end,
+    inherit = {'At end of round, gain {C:mult}+6{} Mult for each', 'non-{C:dark_edition}Negative{} consumable held', '{C:inactive}(Currently {C:mult}+#1#{} {C:inactive}Mult){}'},
     effect = 'Gain +6 Mult for every non-Negative consumable held at end of round'
 })
 
@@ -84,6 +85,7 @@ BM.register_digimon({
     dynamic_vars = function(card, e)
         return {string.format('%.2f', e.xmult or 1)}
     end,
+    inherit = {'{X:mult,C:white}X#1#{} Mult'},
     effect = 'Gain X0.4 Mult for every non-Negative consumable held at end of round. Reset if consumable slots are empty'
 })
 
