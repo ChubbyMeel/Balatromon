@@ -501,38 +501,30 @@ SMODS.Enhancement {
                 room
             )
 
-        if BM.signal_ignores_hand_size() then wanted = 2 end
+        local unlimited = BM.signal_ignores_hand_size()
+        if unlimited then wanted = 2 end
 
         if wanted <= 0 then
             return
         end
 
         local pulls = {}
-
-        for i = #G.deck.cards, 1, -1 do
-            local candidate =
-                G.deck.cards[i]
-
-            if candidate
-            and not candidate
-                ._bm_signal_reserved
-            and BM.card_has_rank(
-                candidate,
-                rank
-            ) then
-                candidate
-                    ._bm_signal_reserved =
-                    true
-
-                pulls[
-                    #pulls + 1
-                ] =
-                    candidate
-
-                if #pulls >= wanted then
-                    break
+        local repeat_signal = BM.yokomon_active()
+        local remaining = wanted
+        while remaining > 0 do
+            local drawn, wild = 0, false
+            for i = #G.deck.cards, 1, -1 do
+                local candidate = G.deck.cards[i]
+                if not candidate._bm_signal_reserved and BM.card_has_rank(candidate, rank) then
+                    candidate._bm_signal_reserved = true
+                    pulls[#pulls + 1] = candidate
+                    drawn = drawn + 1
+                    if BM.has_enhancement(candidate, 'm_wild') then wild = true end
+                    if drawn >= remaining then break end
                 end
             end
+            if not repeat_signal or not wild or drawn == 0 then break end
+            remaining = unlimited and 2 or math.min(2, room - #pulls)
         end
 
         if #pulls == 0 then

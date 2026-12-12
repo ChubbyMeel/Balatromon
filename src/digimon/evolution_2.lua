@@ -240,3 +240,9 @@ BM.evolution_rules.fluffymon = {pteromon = {note = 'Standard route'}}
 BM.evolution_rules.pteromon = {galemon = {note = 'Standard route'}}
 BM.evolution_rules.galemon = {grandgalemon = {note = 'Standard route'}}
 BM.evolution_rules.grandgalemon = {zephagamon = {note = 'Standard route'}}
+
+BM.evolution_rules.nyokimon = {yokomon = {note = 'Standard route'}}
+BM.evolution_rules.yokomon = {vorvomon = {note = 'Standard route'}, biyomon = {note = 'Alternate standard route'}}
+BM.evolution_rules.vorvomon = {lavorvomon = {note = 'Standard route'}}
+BM.evolution_rules.lavorvomon = {lavogaritamon = {note = 'Standard route'}}
+BM.evolution_rules.lavogaritamon.volcanicdramon = {note = 'Standard route'}

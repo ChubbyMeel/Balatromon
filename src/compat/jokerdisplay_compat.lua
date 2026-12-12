@@ -1059,7 +1059,21 @@ SPECIAL.flarerizamon = function(card, e, scoring, out)
 end
 
 SPECIAL.lavogaritamon = function(card, e, scoring, out)
-    out.xmult = 1.2 ^ count_held_planets()
+    out.mult, out.chips, out.xmult, out.dollars = 0, 0, 1, 0
+end
+
+SPECIAL.vorvomon = function(card, e, scoring, out)
+    out.mult = 0
+    for _, playing_card in ipairs(scoring) do
+        if BM.card_has_suit(playing_card, e.target_suit) then out.mult = out.mult + 4 * (JD.calculate_card_triggers and JD.calculate_card_triggers(playing_card, scoring, false) or 1) end
+    end
+end
+
+SPECIAL.volcanicdramon = function(card, e, scoring, out)
+    out.xmult = 1
+    for _, playing_card in ipairs(scoring) do
+        if BM.card_has_suit(playing_card, e.target_suit) then out.xmult = out.xmult * 2 ^ (JD.calculate_card_triggers and JD.calculate_card_triggers(playing_card, scoring, false) or 1) end
+    end
 end
 
 SPECIAL.tortomon = function(card, e, scoring, out)

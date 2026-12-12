@@ -3433,7 +3433,7 @@ H.bluemeramon = function(card, context)
     end
 end
 
-H.lavogaritamon = function(card, context)
+function BM.lavogaritamon_draw(card, context)
     if not (context.before and context.main_eval and not context.blueprint and not context.retrigger_joker) then return end
     local n = 0
     for _, c in ipairs(context.full_hand or {}) do
@@ -3441,16 +3441,41 @@ H.lavogaritamon = function(card, context)
     end
     if n == 0 then return end
     local pool = {}
-    for _, c in ipairs(G.deck and G.deck.cards or {}) do pool[#pool + 1] = c end
+    for _, c in ipairs(G.deck and G.deck.cards or {}) do
+        if not c._bm_signal_reserved then pool[#pool + 1] = c end
+    end
     n = math.min(n, #pool)
     for i = 1, n do
         local chosen = BM.random_element(pool, 'lavogaritamon_' .. tostring(card.sort_id or 0) .. '_' .. tostring(i))
         for j, c in ipairs(pool) do
             if c == chosen then table.remove(pool, j) break end
         end
+        chosen._bm_signal_reserved = true
         draw_card(G.deck, G.hand, i * 100 / n, 'up', true, chosen)
+        local target = chosen
+        G.E_MANAGER:add_event(Event({trigger = 'after', delay = 0.25, func = function()
+            target._bm_signal_reserved = nil
+            BM._signal_pending_draws = math.max(0, (BM._signal_pending_draws or 0) - 1)
+            return true
+        end}))
     end
-    return {message = 'Draw ' .. n .. '!'}
+    BM._signal_pending_draws = (BM._signal_pending_draws or 0) + n
+    if n > 0 then return {message = 'Draw ' .. n .. '!'} end
+end
+
+H.lavogaritamon = function(card, context)
+    if not (context.individual and context.cardarea == G.play and context.other_card and not context.other_card.debuff and BM.has_enhancement(context.other_card, 'm_wild')) then return end
+    local key = BM.random_element({'j_bloodstone', 'j_rough_gem', 'j_onyx_agate', 'j_arrowhead'}, 'lavogaritamon_effect_' .. tostring(card.sort_id or 0))
+    local e = G.P_CENTERS[key].config.extra
+    if key == 'j_bloodstone' then
+        if SMODS.pseudorandom_probability(card, 'lavogaritamon_bloodstone', 1, e.odds) then return {xmult = e.Xmult} end
+    elseif key == 'j_rough_gem' then
+        return {dollars = e}
+    elseif key == 'j_onyx_agate' then
+        return {mult = e}
+    else
+        return {chips = e}
+    end
 end
 
 H.omegamon = function(card, context)

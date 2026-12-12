@@ -894,6 +894,10 @@ function BM.build_evolution_map_layout()
     end)
 
     local forced_groups = {
+        pururumon_nyokimon = {
+            name = 'Pururumon / Nyokimon Line',
+            roots = {pururumon = true, nyokimon = true}
+        },
         leafmon_chibomon = {
             name = 'Leafmon / Chibomon Line',
             roots = {

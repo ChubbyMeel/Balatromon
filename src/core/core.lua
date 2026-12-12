@@ -3233,6 +3233,8 @@ function BM.on_add(card, slug)
     end
 
     if slug == 'darkdramon' then BM.darkdramon_consume(card) end
+    if slug == 'vorvomon' then BM.vorvomon_suit(card, card.ability.extra) end
+    if slug == 'volcanicdramon' then BM.ensure_target(card, 'target_suit', BM.SUITS, 'volcanicdramon_suit') end
 
     if slug == 'digitamamon' then
         card.ability.rental = true

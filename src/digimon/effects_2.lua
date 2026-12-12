@@ -1199,3 +1199,69 @@ H.pteromon = function(card, context) return sold_evolution(card, context, 'Rooki
 H.galemon = function(card, context) return sold_evolution(card, context, 'Champion', 2, true, true) end
 H.grandgalemon = function(card, context) return sold_evolution(card, context, 'Ultimate', 3, true, true) end
 H.zephagamon = function(card, context) return sold_evolution(card, context, 'Mega', 3, true, true) end
+
+H.nyokimon = function(card, context)
+    if not (context.selling_self and not context.blueprint and not context.retrigger_joker and G.STATE == G.STATES.SELECTING_HAND and #G.hand.cards > 0) then return end
+    local target = BM.random_element(G.hand.cards, 'nyokimon_copy')
+    local copy = SMODS.copy_card(target, {area = G.hand})
+    if copy then
+        BM.set_enhancement(copy, BM.random_element({'m_' .. BM.PREFIX .. '_signal', 'm_wild'}, 'nyokimon_enhancement'))
+        return {message = 'Copied!'}
+    end
+end
+
+function BM.yokomon_active()
+    for _, joker in ipairs(G.jokers and G.jokers.cards or {}) do
+        if BM.is_active_digimon(joker) then
+            if BM.get_card_slug(joker) == 'yokomon' then return true end
+            for _, slug in ipairs(BM.get_inherited(joker)) do
+                if slug == 'yokomon' then return true end
+            end
+        end
+    end
+    return false
+end
+
+function BM.vorvomon_suit(card, e)
+    e.target_suit = e.target_suit or BM.random_element(BM.SUITS, 'vorvomon_suit_' .. tostring(card.sort_id or 0))
+    return e.target_suit
+end
+
+function BM.vorvomon_effect(card, context, e)
+    if context.individual and context.cardarea == G.play and context.other_card and not context.other_card.debuff and BM.card_has_suit(context.other_card, BM.vorvomon_suit(card, e)) then
+        return {mult = 4}
+    end
+end
+
+H.vorvomon = function(card, context) return BM.vorvomon_effect(card, context, card.ability.extra) end
+
+H.lavorvomon = function(card, context)
+    local e = card.ability.extra
+    if context.blueprint or context.retrigger_joker then return end
+    if context.before and context.main_eval then
+        e.lavorvomon_destroy = nil
+        local pair = context.poker_hands and context.poker_hands.Pair and context.poker_hands.Pair[1] or context.scoring_hand
+        if context.scoring_name == 'Pair' and pair and #pair == 2 and SMODS.pseudorandom_probability(card, 'lavorvomon_pair', 1, 2) then
+            local target = BM.random_element(pair, 'lavorvomon_destroy')
+            local other = target == pair[1] and pair[2] or pair[1]
+            e.lavorvomon_destroy = target.playing_card or target.sort_id
+            BM.set_enhancement(other, 'm_wild')
+            return {message = 'Wild!'}
+        end
+    end
+    local target = context.destroy_card or context.destroying_card
+    if target and e.lavorvomon_destroy and (target.playing_card or target.sort_id) == e.lavorvomon_destroy then
+        e.lavorvomon_destroy = nil
+        return {remove = true}
+    end
+end
+
+H.volcanicdramon = function(card, context)
+    local e = card.ability.extra
+    local suit = BM.ensure_target(card, 'target_suit', BM.SUITS, 'volcanicdramon_suit')
+    if context.end_of_round and context.main_eval and not context.blueprint and not context.retrigger_joker then
+        BM.reroll_target(card, 'target_suit', BM.SUITS, 'volcanicdramon_suit')
+        return BM.target_change_return(card, 'Suit changed!', G.C.ATTENTION)
+    end
+    if context.individual and context.cardarea == G.play and context.other_card and not context.other_card.debuff and BM.card_has_suit(context.other_card, suit) then return {xmult = 2} end
+end

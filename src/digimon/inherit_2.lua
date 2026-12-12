@@ -100,3 +100,19 @@ H.darkdramon = {
 H.pteromon = {thrash_reduction = 1}
 H.galemon = {thrash_reduction = 1}
 H.grandgalemon = {thrash_reduction = 1}
+
+H.yokomon = {}
+H.vorvomon = {
+    on_evolve = function(card, s, old) s.target_suit = old.target_suit or BM.vorvomon_suit(card, s) end,
+    on_return = function(card, s) card.ability.extra.target_suit = s.target_suit end,
+    calculate = function(card, context, s) return BM.vorvomon_effect(card, context, s) end,
+    loc_vars = function(card, s) return {BM.vorvomon_suit(card, s)} end,
+    preview_text = {'Scoring cards of a fixed {C:attention}Suit{}', 'give {C:mult}+4{} Mult'}
+}
+H.lavorvomon = {calculate = function(card, context)
+    if context.individual and context.cardarea == G.play and not context.blueprint and not context.retrigger_joker and context.other_card and not context.other_card.debuff and not BM.has_enhancement(context.other_card, 'm_wild') and context.full_hand and #context.full_hand > 0 and SMODS.pseudorandom_probability(card, 'inherit_lavorvomon', 1, #context.full_hand) then
+        BM.set_enhancement(context.other_card, 'm_wild')
+        return {message = 'Wild!'}
+    end
+end}
+H.lavogaritamon = {calculate = BM.lavogaritamon_draw}
