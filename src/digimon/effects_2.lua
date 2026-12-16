@@ -888,8 +888,8 @@ H.climbmon = function(card, context)
     if context.joker_main then return {xmult = e.xmult or 1} end
 end
 
-H.tempomon = function(card, context)
-    local e = card.ability.extra
+H.tempomon = function(card, context, e)
+    e = e or card.ability.extra
     if context.before and context.main_eval and not context.blueprint and not context.retrigger_joker then e.triggers = 0 end
     if context.individual and context.cardarea == G.play and not context.blueprint then
         e.triggers = (e.triggers or 0) + 1
@@ -935,8 +935,8 @@ local function pulse_most(hand)
     return true
 end
 
-H.kazuchimon = function(card, context)
-    local e = card.ability.extra
+H.kazuchimon = function(card, context, e)
+    e = e or card.ability.extra
     if context.before and context.main_eval and not context.blueprint and not context.retrigger_joker then
         e.most = pulse_most(context.scoring_name)
     end

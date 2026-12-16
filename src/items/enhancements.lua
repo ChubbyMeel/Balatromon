@@ -508,23 +508,15 @@ SMODS.Enhancement {
             return
         end
 
-        local pulls = {}
-        local repeat_signal = BM.yokomon_active()
-        local remaining = wanted
-        while remaining > 0 do
-            local drawn, wild = 0, false
-            for i = #G.deck.cards, 1, -1 do
-                local candidate = G.deck.cards[i]
-                if not candidate._bm_signal_reserved and BM.card_has_rank(candidate, rank) then
-                    candidate._bm_signal_reserved = true
-                    pulls[#pulls + 1] = candidate
-                    drawn = drawn + 1
-                    if BM.has_enhancement(candidate, 'm_wild') then wild = true end
-                    if drawn >= remaining then break end
-                end
+        local pulls, wild = {}, false
+        for i = #G.deck.cards, 1, -1 do
+            local candidate = G.deck.cards[i]
+            if not candidate._bm_signal_reserved and BM.card_has_rank(candidate, rank) then
+                candidate._bm_signal_reserved = true
+                pulls[#pulls + 1] = candidate
+                if BM.has_enhancement(candidate, 'm_wild') then wild = true end
+                if #pulls >= wanted then break end
             end
-            if not repeat_signal or not wild or drawn == 0 then break end
-            remaining = unlimited and 2 or math.min(2, room - #pulls)
         end
 
         if #pulls == 0 then
@@ -578,6 +570,8 @@ SMODS.Enhancement {
                 end
             })
         )
+
+        if wild and BM.yokomon_active() then BM.queue_signal_retrigger(card, context) end
 
         return {
             message = 'Signal!',

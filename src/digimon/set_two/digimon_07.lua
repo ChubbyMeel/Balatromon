@@ -35,6 +35,7 @@ BM.register_digimon({
 
 BM.register_digimon({
     slug = 'pulsemon',
+    inherit = {'Gives {C:chips}+#1#{} Chips', '{C:inactive}(Triple the most-played hand at Digivolution){}'},
     name = 'Pulsemon',
     stage = 'Rookie',
     evolves_to = 'Runnermon, Bulkmon, Exermon, Namakemon',
@@ -50,6 +51,7 @@ BM.register_digimon({
 
 BM.register_digimon({
     slug = 'runnermon',
+    inherit = {'Gives {C:chips}+#1#{} Chips'},
     name = 'Runnermon',
     stage = 'Champion',
     evolves_to = 'Pistmon, Footmon',
@@ -84,6 +86,7 @@ BM.register_digimon({
 
 BM.register_digimon({
     slug = 'exermon',
+    inherit = {'Gives {C:chips}+#1#{} Chips'},
     name = 'Exermon',
     stage = 'Champion',
     evolves_to = 'Climbmon',
@@ -103,6 +106,7 @@ BM.register_digimon({
 
 BM.register_digimon({
     slug = 'namakemon',
+    inherit = {'Gives {C:chips}+#1#{} Chips'},
     name = 'Namakemon',
     stage = 'Champion',
     evolves_to = 'Tempomon',
@@ -122,6 +126,7 @@ BM.register_digimon({
 
 BM.register_digimon({
     slug = 'pistmon',
+    inherit = {'Gives {C:chips}+#1#{} Chips'},
     name = 'Pistmon',
     stage = 'Ultimate',
     evolves_to = 'Archillesmon',
@@ -161,6 +166,7 @@ BM.register_digimon({
 
 BM.register_digimon({
     slug = 'boutmon',
+    inherit = {'Gives {X:chips,C:white}X2{} Chips for each time', 'the played {C:attention}poker hand{} has been', 'played this run'},
     name = 'Boutmon',
     stage = 'Ultimate',
     evolves_to = 'Kazuchimon, Shroudmon',
@@ -209,6 +215,7 @@ BM.register_digimon({
 
 BM.register_digimon({
     slug = 'tempomon',
+    inherit = {'Gain {X:chips,C:white}X0.2{} Chips for every', 'scoring-card trigger this hand', '{C:inactive}(Currently {X:chips,C:white}X#1#{} {C:inactive}Chips){}'},
     name = 'Tempomon',
     stage = 'Ultimate',
     evolves_to = 'Kazuchimon',
@@ -264,6 +271,7 @@ BM.register_digimon({
 
 BM.register_digimon({
     slug = 'kazuchimon',
+    inherit = {'When playing your most-played {C:attention}poker hand{},', 'each played card permanently gains {X:chips,C:white}X1{} Chips', 'Otherwise apply {C:attention}Bulkmon{}'},
     name = 'Kazuchimon',
     stage = 'Mega',
     evolves_to = 'FenrirLoogamon Takemikazuchi',

@@ -141,6 +141,44 @@ H.fenrirloogamon = {
     preview_text = {'Applies {C:attention}Soloogarmon{} and', '{C:attention}Helloogarmon{} effects'}
 }
 
+H.pulsemon = {
+    earned = function(card, history, index)
+        local s = (card.ability.extra.bm_inherited_state or {}).pulsemon
+        return not (s and s.excluded) and (history[index + 1] or BM.get_card_slug(card)) ~= 'bulkmon'
+    end,
+    on_evolve = function(card, s)
+        s.excluded = not s.granted and BM.get_card_slug(card) == 'bulkmon'
+        local most = 0
+        for _, hand in pairs(G.GAME.hands) do most = math.max(most, hand.played or 0) end
+        s.chips = s.excluded and 0 or 3 * most
+    end,
+    calculate = function(card, context, s)
+        if context.joker_main then return {chips = s.chips or s.mult or 0} end
+    end,
+    loc_vars = function(card, s) return {s.chips or s.mult or 0} end,
+    preview_text = {'Retain {C:chips}+Chips{} equal to triple the plays', 'of the most-played hand when Digivolving', '{C:inactive}(Except the Bulkmon route){}'}
+}
+
+for _, slug in ipairs({'runnermon', 'exermon', 'namakemon', 'pistmon'}) do
+    H[slug] = {
+        on_evolve = function(card, s, old) s.chips = old.chips or 0 end,
+        on_return = function(card, s) card.ability.extra.chips = s.chips or 0 end,
+        calculate = function(card, context, s)
+            if context.joker_main then return {chips = s.chips or 0} end
+        end,
+        loc_vars = function(card, s) return {s.chips or 0} end,
+        preview_text = {'Retain the final {C:chips}+Chips{} before Digivolving'}
+    }
+end
+
+H.boutmon = {calculate = BM.effect_handlers.boutmon}
+H.tempomon = {
+    calculate = BM.effect_handlers.tempomon,
+    loc_vars = function(card, s) return {string.format('%.2f', 1 + (s.triggers or 0) * 0.2)} end,
+    preview_text = {'Gain {X:chips,C:white}X0.2{} Chips for every', 'scoring-card trigger this hand'}
+}
+H.kazuchimon = {calculate = BM.effect_handlers.kazuchimon}
+
 H.missimon = {d_brigade = true}
 
 H.commandramon = {calculate = function(card, context)

@@ -25,6 +25,24 @@ local function has_real_retrigger(reps)
 end
 
 
+local scoring_card, scoring_context, signal_reps, signal_pending
+local old_score_card = SMODS.score_card
+SMODS.score_card = function(card, context)
+    local prev_card, prev_context, prev_reps, prev_pending = scoring_card, scoring_context, signal_reps, signal_pending
+    scoring_card, scoring_context, signal_reps, signal_pending = card, context, nil, 0
+    old_score_card(card, context)
+    scoring_card, scoring_context, signal_reps, signal_pending = prev_card, prev_context, prev_reps, prev_pending
+end
+
+function BM.queue_signal_retrigger(card, context)
+    if scoring_card ~= card or scoring_context ~= context then return end
+    if signal_reps then
+        SMODS.insert_repetitions(signal_reps, {repetitions = 1, message = 'Again!'}, card)
+    else
+        signal_pending = signal_pending + 1
+    end
+end
+
 local old_calculate_repetitions =
     SMODS.calculate_repetitions
 
@@ -47,6 +65,14 @@ function(card, context, reps)
         )
 
     reps = result or reps
+
+    if scoring_card == card and scoring_context == context and context.cardarea == G.play then
+        signal_reps = reps
+        if signal_pending > 0 then
+            SMODS.insert_repetitions(reps, {repetitions = signal_pending, message = 'Again!'}, card)
+            signal_pending = 0
+        end
+    end
 
     local sources =
         context.balatromon_magnamon_sources

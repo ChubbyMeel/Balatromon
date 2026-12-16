@@ -65,7 +65,7 @@ function BM.get_inherited(card)
     for i, slug in ipairs(history) do
         snapshot[i] = slug
         local def = BM.inherited_defs[slug]
-        if def and not seen[slug] and (not def.available or def.available(history, i)) then
+        if def and not seen[slug] and (not def.available or def.available(history, i)) and (not def.earned or def.earned(card, history, i)) then
             result[#result + 1] = slug
             seen[slug] = true
         end
