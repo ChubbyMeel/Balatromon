@@ -49,6 +49,17 @@ SMODS.Enhancement {
         end
     end,
 
+    set_sprites = function(self, card)
+        local scores = card.ability and card.ability.extra and card.ability.extra.scores or 0
+        if card.children and card.children.center then
+            card.children.center:set_sprite_pos({x = scores == 0 and 0 or math.min(scores, 2) + 3, y = 0})
+        end
+    end,
+
+    load = function(self, card)
+        self:set_sprites(card)
+    end,
+
     loc_vars = function(self, info_queue, card)
 
         local scores = 0
@@ -69,92 +80,28 @@ SMODS.Enhancement {
     end,
 
     calculate = function(self, card, context)
-
-        if context.cardarea == G.play
-        and context.main_scoring then
-
-            card.ability.extra =
-                card.ability.extra or {}
-
-            local extra = card.ability.extra
-
-
-            if extra.transforming then
-                return
+        if context.cardarea ~= G.play or not context.main_scoring or card.debuff or card.repetition_trigger then return end
+        local extra = card.ability.extra
+        if extra.transforming then return end
+        extra.scores = (extra.scores or 0) + 1
+        local scores = extra.scores
+        if scores >= 3 then extra.transforming = true end
+        card:juice_up(0.25, 0.25)
+        card_eval_status_text(card, 'extra', nil, nil, nil, {message = tostring(scores) .. '/3', colour = G.C.ATTENTION})
+        G.E_MANAGER:add_event(Event({
+            trigger = 'immediate',
+            func = function()
+                if card.REMOVED or not SMODS.has_enhancement(card, 'm_DigiMeel_calumon') then return true end
+                if scores < 3 then
+                    self:set_sprites(card)
+                else
+                    card:set_ability(G.P_CENTERS['m_DigiMeel_evolution'])
+                    card:juice_up(0.5, 0.5)
+                    card_eval_status_text(card, 'extra', nil, nil, nil, {message = 'Evolve!', colour = G.C.GREEN})
+                end
+                return true
             end
-
-            extra.scores =
-                (extra.scores or 0) + 1
-
-
-            card:juice_up(0.25, 0.25)
-
-            card_eval_status_text(
-                card,
-                'extra',
-                nil,
-                nil,
-                nil,
-                {
-                    message =
-                        tostring(extra.scores) .. '/3',
-                    colour = G.C.ATTENTION
-                }
-            )
-
-
-
-            if extra.scores < 3 then
-                return
-            end
-
-
-            extra.transforming = true
-
-
-            G.E_MANAGER:add_event(Event({
-                trigger = 'after',
-                delay = 0.20,
-
-                func = function()
-
-                    if not card
-                    or card.REMOVED then
-                        return true
-                    end
-
-
-                    if not SMODS.has_enhancement(
-                        card,
-                        'm_DigiMeel_calumon'
-                    ) then
-                        return true
-                    end
-
-
-                    card_eval_status_text(
-                        card,
-                        'extra',
-                        nil,
-                        nil,
-                        nil,
-                        {
-                            message = 'Evolve!',
-                            colour = G.C.GREEN
-                        }
-                    )
-
-
-                    BM.animate_enhancement_change(
-                        card,
-                        'm_DigiMeel_evolution'
-                    )
-
-                    return true
-                end,
-            }))
-
-        end
+        }))
     end,
 }
 
