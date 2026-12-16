@@ -3380,21 +3380,23 @@ function BM.calculate_evolution_tag(context)
     G.CONTROLLER.locks[lock] = true
 
     tag:yep('Calumon!', G.C.GREEN, function()
-        local card = SMODS.add_card {
-            set = 'Playing Card',
-            area = G.hand,
-            enhancement = enhancement,
-            key_append = 'balatromon_evolution_tag',
-        }
+        for i = 1, 3 do
+            local card = SMODS.add_card {
+                set = 'Playing Card',
+                area = G.hand,
+                enhancement = enhancement,
+                key_append = 'balatromon_evolution_tag',
+            }
 
-        if card then
-            card:juice_up(0.8, 0.6)
-            card_eval_status_text(card, 'extra', nil, nil, nil, {
-                message = 'Calumon!',
-                colour = G.C.GREEN,
-            })
-        else
-            print('[Balatromon] Evolution Tag: failed to create Calumon playing card')
+            if card then
+                card:juice_up(0.8, 0.6)
+                card_eval_status_text(card, 'extra', nil, nil, nil, {
+                    message = 'Calumon!',
+                    colour = G.C.GREEN,
+                })
+            else
+                print('[Balatromon] Evolution Tag: failed to create Calumon playing card')
+            end
         end
 
         G.CONTROLLER.locks[lock] = nil

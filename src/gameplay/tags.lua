@@ -152,8 +152,8 @@ SMODS.Tag {
         name = 'Evolution Tag',
         text = {
             'At the start of the next Blind,',
-            'create a {C:attention}Calumon Card{}',
-            'and draw it to hand',
+            'create {C:attention}3 Calumon Cards{}',
+            'and draw them to hand',
         },
     },
 
