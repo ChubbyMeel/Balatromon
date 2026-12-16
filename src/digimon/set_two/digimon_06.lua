@@ -17,8 +17,9 @@ BM.register_digimon({
         '{C:inactive}(Currently {C:mult}+#4#{} {C:inactive}Mult){}'
     },
     dynamic_vars = function(card, e)
-        return {e.mult or 0}
+        return {tonumber(string.format('%.2f', e.mult or 0))}
     end,
+    inherit = {'Keep {C:attention}1/8{} of accumulated', '{C:mult}+Mult{} or {X:mult,C:white}XMult{} gains after reset'},
     effect = 'Gain +2 to +3 Mult when a Tarot is used. Reset at end of round'
 })
 
@@ -38,8 +39,9 @@ BM.register_digimon({
         '{C:inactive}(Currently {C:mult}+#4#{} {C:inactive}Mult){}'
     },
     dynamic_vars = function(card, e)
-        return {e.mult or 0}
+        return {tonumber(string.format('%.2f', e.mult or 0))}
     end,
+    inherit = {'Keep {C:attention}1/8{} of accumulated', '{C:mult}+Mult{} or {X:mult,C:white}XMult{} gains after reset'},
     effect = 'Gain +3 to +5 Mult when a Tarot or Digi Item is used. Reset every 2 rounds'
 })
 
@@ -59,8 +61,9 @@ BM.register_digimon({
         '{C:inactive}(Currently {C:mult}+#4#{} {C:inactive}Mult){}'
     },
     dynamic_vars = function(card, e)
-        return {e.mult or 0}
+        return {tonumber(string.format('%.2f', e.mult or 0))}
     end,
+    inherit = {'Keep {C:attention}1/8{} of accumulated', '{C:mult}+Mult{} or {X:mult,C:white}XMult{} gains after reset'},
     effect = 'Gain +6 to +10 Mult when a consumable is used. Reset after defeating a Boss Blind'
 })
 
@@ -75,14 +78,15 @@ BM.register_digimon({
     extra = {mult = 0},
     text = {
         'Gain {C:mult}+20{} Mult when a',
-        '{C:attention}consumable{} is sold',
+        '{C:attention}consumable{} is sold or used',
         'Resets at end of round',
         '{C:inactive}(Currently {C:mult}+#4#{} {C:inactive}Mult){}'
     },
     dynamic_vars = function(card, e)
-        return {e.mult or 0}
+        return {tonumber(string.format('%.2f', e.mult or 0))}
     end,
-    effect = 'Gain +20 Mult when a consumable is sold. Reset at end of round'
+    inherit = {'Keep {C:attention}1/8{} of accumulated', '{C:mult}+Mult{} or {X:mult,C:white}XMult{} gains after reset'},
+    effect = 'Gain +20 Mult when a consumable is sold or used. Reset at end of round'
 })
 
 BM.register_digimon({
@@ -103,6 +107,7 @@ BM.register_digimon({
     dynamic_vars = function(card, e)
         return {string.format('%.2f', e.solo_xmult or 1)}
     end,
+    inherit = {'Keep {C:attention}1/8{} of accumulated', '{C:mult}+Mult{} or {X:mult,C:white}XMult{} gains after reset'},
     effect = 'Gain X0.25 Mult when a consumable is used. Reset after defeating a Boss Blind'
 })
 
@@ -124,6 +129,7 @@ BM.register_digimon({
     dynamic_vars = function(card, e)
         return {string.format('%.2f', e.hello_xmult or 1)}
     end,
+    inherit = {'Keep {C:attention}1/8{} of accumulated', '{C:mult}+Mult{} or {X:mult,C:white}XMult{} gains after reset'},
     effect = 'Gain X0.75 Mult when any card is sold. Reset after defeating a Boss Blind'
 })
 
@@ -141,6 +147,7 @@ BM.register_digimon({
         'Applies {C:attention}Soloogarmon{} and',
         '{C:attention}Helloogarmon{} effects'
     },
+    inherit = {'Applies {C:attention}Soloogarmon{} and', '{C:attention}Helloogarmon{} effects', '{C:inactive}(Currently {X:mult,C:white}X#1#{} {C:inactive}and {X:mult,C:white}X#2#{}{C:inactive}){}'},
     effect = 'Apply Soloogarmon and Helloogarmon'
 })
 

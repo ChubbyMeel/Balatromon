@@ -257,7 +257,7 @@ end
 H.garbagemon = function(card,context)
     local e=card.ability.extra; e.round_xmult=e.round_xmult or 1
     e.target_rank=BM.ensure_shared_target('garbagemon_rank',BM.deck_ranks(),'garbage_rank')
-    if context.end_of_round and context.main_eval and not context.blueprint then e.round_xmult=1; e.target_rank=BM.reroll_shared_target('garbagemon_rank',BM.deck_ranks(),'garbage_rank'); return BM.target_change_return(card,'Target: '..BM.rank_name(e.target_rank),G.C.ATTENTION) end
+    if context.end_of_round and context.main_eval and not context.blueprint then e.round_xmult=BM.reset_mult(card,e.round_xmult,1); e.target_rank=BM.reroll_shared_target('garbagemon_rank',BM.deck_ranks(),'garbage_rank'); return BM.target_change_return(card,'Target: '..BM.rank_name(e.target_rank),G.C.ATTENTION) end
     if context.discard and BM.card_has_rank(context.other_card,e.target_rank) and not context.blueprint then e.round_xmult=e.round_xmult+0.75; return {message='XMult Up!'} end
     if context.joker_main then return {xmult=e.round_xmult} end
 end
@@ -3957,7 +3957,7 @@ function(card, context, inherited)
         end
 
         if e.mult ~= 0 then
-            e.mult = 0
+            e.mult = BM.reset_mult(card, e.mult, 0)
 
             return {
                 message =
@@ -4007,7 +4007,7 @@ function(card, context, inherited)
         end
 
         if e.mult ~= 0 then
-            e.mult = 0
+            e.mult = BM.reset_mult(card, e.mult, 0)
 
             return {
                 message =

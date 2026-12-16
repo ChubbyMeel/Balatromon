@@ -483,7 +483,7 @@ H.hisyaryumon = function(card, context)
         local total = held_consumables()
         if total == 0 then
             if e.xmult ~= 1 then
-                e.xmult = 1
+                e.xmult = BM.reset_mult(card, e.xmult, 1)
                 return {message = 'Reset!', colour = G.C.MULT}
             end
             return
@@ -650,6 +650,14 @@ function BM.on_x_antibody_seen(area, card)
     end
 end
 
+function BM.reset_mult(card, value, base)
+    local keep = 0
+    for _, slug in ipairs(BM.get_inherited(card)) do
+        keep = keep + (BM.inherited_defs[slug].reset_keep or 0)
+    end
+    return base + ((value or base) - base) * keep
+end
+
 local loog_rolls = {
     fusamon = {2, 3},
     bowmon = {3, 4, 5},
@@ -679,7 +687,7 @@ H.fusamon = function(card, context)
         return {message = '+' .. n .. ' Mult', colour = G.C.MULT}
     end
     if context.end_of_round and context.main_eval and not context.blueprint and not context.retrigger_joker then
-        e.mult = 0
+        e.mult = BM.reset_mult(card, e.mult, 0)
     end
     if context.joker_main then return {mult = e.mult or 0} end
 end
@@ -694,7 +702,7 @@ H.bowmon = function(card, context)
     if context.end_of_round and context.main_eval and not context.blueprint and not context.retrigger_joker then
         e.rounds = (e.rounds or 0) + 1
         if e.rounds >= 2 then
-            e.mult = 0
+            e.mult = BM.reset_mult(card, e.mult, 0)
             e.rounds = 0
         end
     end
@@ -708,48 +716,48 @@ H.loogamon = function(card, context)
         e.mult = (e.mult or 0) + n
         return {message = '+' .. n .. ' Mult', colour = G.C.MULT}
     end
-    if loog_boss_reset(context) then e.mult = 0 end
+    if loog_boss_reset(context) then e.mult = BM.reset_mult(card, e.mult, 0) end
     if context.joker_main then return {mult = e.mult or 0} end
 end
 
 H.loogarmon = function(card, context)
     local e = card.ability.extra
-    if context.selling_card and context.card and context.card.area == G.consumeables
+    if (context.using_consumeable or (context.selling_card and context.card and context.card.area == G.consumeables))
         and not context.blueprint and not context.retrigger_joker then
         e.mult = (e.mult or 0) + 20
         return {message = '+20 Mult', colour = G.C.MULT}
     end
     if context.end_of_round and context.main_eval and not context.blueprint and not context.retrigger_joker then
-        e.mult = 0
+        e.mult = BM.reset_mult(card, e.mult, 0)
     end
     if context.joker_main then return {mult = e.mult or 0} end
 end
 
-H.soloogarmon = function(card, context)
-    local e = card.ability.extra
+H.soloogarmon = function(card, context, inherited)
+    local e = inherited or card.ability.extra
     if context.using_consumeable and not context.blueprint and not context.retrigger_joker then
         e.solo_xmult = (e.solo_xmult or 1) + 0.25
         return {message = 'XMult Up!', colour = G.C.MULT}
     end
-    if loog_boss_reset(context) then e.solo_xmult = 1 end
+    if loog_boss_reset(context) then e.solo_xmult = BM.reset_mult(card, e.solo_xmult, 1) end
     if context.joker_main then return {xmult = e.solo_xmult or 1} end
 end
 
-H.helloogarmon = function(card, context)
-    local e = card.ability.extra
+H.helloogarmon = function(card, context, inherited)
+    local e = inherited or card.ability.extra
     if context.selling_card and not context.blueprint and not context.retrigger_joker then
         e.hello_xmult = (e.hello_xmult or 1) + 0.75
         return {message = 'XMult Up!', colour = G.C.MULT}
     end
-    if loog_boss_reset(context) then e.hello_xmult = 1 end
+    if loog_boss_reset(context) then e.hello_xmult = BM.reset_mult(card, e.hello_xmult, 1) end
     if context.joker_main then return {xmult = e.hello_xmult or 1} end
 end
 
-H.fenrirloogamon = function(card, context)
-    local solo = H.soloogarmon(card, context)
-    local hello = H.helloogarmon(card, context)
+H.fenrirloogamon = function(card, context, inherited)
+    local e = inherited or card.ability.extra
+    local solo = H.soloogarmon(card, context, e)
+    local hello = H.helloogarmon(card, context, e)
     if context.joker_main then
-        local e = card.ability.extra
         return {xmult = (e.solo_xmult or 1) * (e.hello_xmult or 1)}
     end
     return solo or hello

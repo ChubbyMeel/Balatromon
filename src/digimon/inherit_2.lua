@@ -125,6 +125,22 @@ H.dorugreymon = {
     preview_text = {'Retain the final {X:mult,C:white}XMult{}', 'of DORUGreymon before Digivolving'}
 }
 
+for _, slug in ipairs({'fusamon', 'bowmon', 'loogamon', 'loogarmon', 'soloogarmon', 'helloogarmon'}) do
+    H[slug] = {reset_keep = 1 / 8}
+end
+
+H.fenrirloogamon = {
+    on_evolve = function(card, s, old)
+        s.solo_xmult, s.hello_xmult = old.solo_xmult or 1, old.hello_xmult or 1
+    end,
+    on_return = function(card, s)
+        card.ability.extra.solo_xmult, card.ability.extra.hello_xmult = s.solo_xmult or 1, s.hello_xmult or 1
+    end,
+    calculate = BM.effect_handlers.fenrirloogamon,
+    loc_vars = function(card, s) return {string.format('%.2f', s.solo_xmult or 1), string.format('%.2f', s.hello_xmult or 1)} end,
+    preview_text = {'Applies {C:attention}Soloogarmon{} and', '{C:attention}Helloogarmon{} effects'}
+}
+
 H.missimon = {d_brigade = true}
 
 H.commandramon = {calculate = function(card, context)
