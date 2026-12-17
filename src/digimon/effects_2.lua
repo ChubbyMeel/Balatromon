@@ -1273,3 +1273,62 @@ H.volcanicdramon = function(card, context)
     end
     if context.individual and context.cardarea == G.play and context.other_card and not context.other_card.debuff and BM.card_has_suit(context.other_card, suit) then return {xmult = 2} end
 end
+
+function BM.booster_kind(card)
+    local center = card and card.config and card.config.center
+    if not center or center.set ~= 'Booster' then return end
+    if center.kind then return center.kind end
+    local key = center.key or ''
+    if key:match('^p_arcana_') then return 'Arcana' end
+    if key:match('^p_celestial_') then return 'Celestial' end
+end
+
+local function skipped_pack(context, kind)
+    return context.skipping_booster and (not kind or context.bm_pack_kind == kind or BM.booster_kind(context.card) == kind)
+end
+
+function BM.pack_scaling(card, context, e, field, rate, opening, kind)
+    local base = (field == 'mult' or field == 'chips') and 0 or 1
+    if not context.blueprint and not context.retrigger_joker and (opening and context.open_booster or not opening and skipped_pack(context, kind)) then
+        e[field] = (e[field] or base) + BM.inherit_gain(card, rate)
+        return {message = 'Upgrade!', colour = (field == 'chips' or field == 'xchips') and G.C.CHIPS or G.C.MULT}
+    end
+    if context.joker_main then return {[field] = e[field] or base} end
+end
+
+H.celestiamon = function(card, context)
+    local e = card.ability.extra
+    if not context.blueprint and not context.retrigger_joker then
+        if skipped_pack(context, 'Celestial') then
+            e.chips = (e.chips or 0) + BM.inherit_gain(card, 7)
+            return {message = '+7 Chips', colour = G.C.CHIPS}
+        elseif skipped_pack(context, 'Arcana') then
+            e.mult = (e.mult or 0) + BM.inherit_gain(card, 1)
+            return {message = '+1 Mult', colour = G.C.MULT}
+        end
+    end
+    if context.joker_main then return {chips = e.chips or 0, mult = e.mult or 0} end
+end
+
+H.sunmon = function(card, context) return BM.pack_scaling(card, context, card.ability.extra, 'mult', 3, false, 'Arcana') end
+H.moonmon = function(card, context) return BM.pack_scaling(card, context, card.ability.extra, 'chips', 9, false, 'Celestial') end
+H.coronamon = function(card, context) return BM.pack_scaling(card, context, card.ability.extra, 'mult', 4, false) end
+H.lunamon = function(card, context) return BM.pack_scaling(card, context, card.ability.extra, 'chips', 12, false) end
+H.firamon = function(card, context) return BM.pack_scaling(card, context, card.ability.extra, 'xmult', 0.01, false) end
+H.lekismon = function(card, context) return BM.pack_scaling(card, context, card.ability.extra, 'chips', 18, true) end
+H.flaremon = function(card, context) return BM.pack_scaling(card, context, card.ability.extra, 'xmult', 0.04, false) end
+H.crescemon = function(card, context) return BM.pack_scaling(card, context, card.ability.extra, 'chips', 30, true) end
+H.apollomon = function(card, context) return BM.pack_scaling(card, context, card.ability.extra, 'xmult', 0.1, false) end
+H.dianamon = function(card, context) return BM.pack_scaling(card, context, card.ability.extra, 'xchips', 0.08, true) end
+H.gracenovamon = function(card, context)
+    local e = card.ability.extra
+    if context.open_booster and not context.blueprint and not context.retrigger_joker then
+        e.emult = (e.emult or 1) + BM.inherit_gain(card, 0.01)
+        e.xchips = (e.xchips or 1) + BM.inherit_gain(card, 0.1)
+        return {message = 'Upgrade!', colour = G.C.MULT}
+    end
+    if context.joker_main then
+        BM.emult(card, e.emult or 1)
+        return {xchips = e.xchips or 1}
+    end
+end

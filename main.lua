@@ -751,7 +751,7 @@ local balatromon_emplace = CardArea.emplace
 function CardArea:emplace(card, ...)
     local result = balatromon_emplace(self, card, ...)
     BM.on_x_antibody_seen(self, card)
-    if (G.shop_booster and self == G.shop_booster and BM.digital_pack_size(card.config.center.key)) or (G.shop_jokers and self == G.shop_jokers and BM.is_food_card(card)) then card:set_cost() end
+    if (G.shop_booster and self == G.shop_booster and (BM.digital_pack_size(card.config.center.key) or BM.booster_kind(card) == 'Arcana' or BM.booster_kind(card) == 'Celestial')) or (G.shop_jokers and self == G.shop_jokers and BM.is_food_card(card)) then card:set_cost() end
     return result
 end
 

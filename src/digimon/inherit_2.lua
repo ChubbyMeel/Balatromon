@@ -221,3 +221,40 @@ H.lavorvomon = {calculate = function(card, context)
     end
 end}
 H.lavogaritamon = {calculate = BM.lavogaritamon_draw}
+
+H.celestiamon = {
+    on_evolve = function(card, s, old) s.mult, s.chips = old.mult or 0, old.chips or 0 end,
+    on_return = function(card, s) card.ability.extra.mult, card.ability.extra.chips = s.mult or 0, s.chips or 0 end,
+    calculate = function(card, context, s)
+        if context.joker_main then return {mult = s.mult or 0, chips = s.chips or 0} end
+    end,
+    loc_vars = function(card, s) return {s.mult or 0, s.chips or 0} end,
+    preview_text = {'Retain the final {C:mult}+Mult{} and', '{C:chips}+Chips{} before Digivolving'}
+}
+
+H.sunmon = {shop_cost = function(card)
+    if G.shop_booster and card.area == G.shop_booster and BM.booster_kind(card) == 'Arcana' then return 1 end
+end}
+H.moonmon = {shop_cost = function(card)
+    if G.shop_booster and card.area == G.shop_booster and BM.booster_kind(card) == 'Celestial' then return 1 end
+end}
+
+H.coronamon = {
+    on_evolve = function(card, s, old) s.mult = old.mult or 0 end,
+    on_return = function(card, s) card.ability.extra.mult = s.mult or 0 end,
+    calculate = function(card, context, s) return BM.pack_scaling(card, context, s, 'mult', 4, false) end,
+    loc_vars = function(card, s) return {s.mult or 0} end,
+    preview_text = {'Gain {C:mult}+4{} Mult whenever', 'a {C:attention}Booster Pack{} is skipped'}
+}
+H.crescemon = {
+    on_evolve = function(card, s, old) s.chips = old.chips or 0 end,
+    on_return = function(card, s) card.ability.extra.chips = s.chips or 0 end,
+    calculate = function(card, context, s) return BM.pack_scaling(card, context, s, 'chips', 30, true) end,
+    loc_vars = function(card, s) return {s.chips or 0} end,
+    preview_text = {'Gain {C:chips}+30{} Chips whenever', 'a {C:attention}Booster Pack{} is opened'}
+}
+H.apollomon = {
+    calculate = function(card, context, s) return BM.pack_scaling(card, context, s, 'xmult', 0.08, true) end,
+    loc_vars = function(card, s) return {string.format('%.2f', s.xmult or 1)} end,
+    preview_text = {'Gain {X:mult,C:white}X0.08{} Mult whenever', 'a {C:attention}Booster Pack{} is opened'}
+}

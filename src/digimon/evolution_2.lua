@@ -247,3 +247,15 @@ BM.evolution_rules.yokomon = {vorvomon = {note = 'Standard route'}, biyomon = {n
 BM.evolution_rules.vorvomon = {lavorvomon = {note = 'Standard route'}}
 BM.evolution_rules.lavorvomon = {lavogaritamon = {note = 'Standard route'}}
 BM.evolution_rules.lavogaritamon.volcanicdramon = {note = 'Standard route'}
+
+BM.evolution_rules.celestiamon = {sunmon = {note = 'Standard route'}, moonmon = {note = 'Standard route'}}
+BM.evolution_rules.sunmon = {coronamon = {note = 'Standard route'}}
+BM.evolution_rules.moonmon = {lunamon = {note = 'Standard route'}}
+BM.evolution_rules.coronamon = {firamon = {note = 'Standard route'}}
+BM.evolution_rules.lunamon = {lekismon = {note = 'Standard route'}}
+BM.evolution_rules.firamon = {flaremon = {note = 'Standard route'}}
+BM.evolution_rules.lekismon = {crescemon = {note = 'Standard route'}}
+BM.evolution_rules.flaremon = {apollomon = {note = 'Standard route'}}
+BM.evolution_rules.crescemon = {dianamon = {note = 'Standard route'}}
+BM.evolution_rules.apollomon = {gracenovamon = {device = 'golden_digivice', note = 'Beyond route'}}
+BM.evolution_rules.dianamon = {gracenovamon = {device = 'golden_digivice', note = 'Beyond route'}}

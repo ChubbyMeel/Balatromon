@@ -522,6 +522,8 @@ local function layout_page(page, nodes, all_edges)
 end
 
 local function x_compatible(slug)
+    local def = BM.joker_defs and BM.joker_defs[slug]
+    if def and def.natural_x then return false end
     if BM.can_x_evolve_to then
         return BM.can_x_evolve_to(slug)
     end

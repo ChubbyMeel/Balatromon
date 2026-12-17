@@ -34,7 +34,13 @@ local normal = {
     footmon = {{'xchips', 'xchips'}},
     archillesmon = {{'chips', 'chips'}, {'xchips', 'xchips'}},
     climbmon = {{'xmult', 'xmult'}}, shivamon = {{'xmult', 'xmult'}},
-    fenrirloogamon_takemikazuchi = {{'emult', 'emult'}, {'echips', 'echips'}}
+    fenrirloogamon_takemikazuchi = {{'emult', 'emult'}, {'echips', 'echips'}},
+    sunmon = {{'mult', 'mult'}}, moonmon = {{'chips', 'chips'}},
+    coronamon = {{'mult', 'mult'}}, lunamon = {{'chips', 'chips'}},
+    firamon = {{'xmult', 'xmult'}}, lekismon = {{'chips', 'chips'}},
+    flaremon = {{'xmult', 'xmult'}}, crescemon = {{'chips', 'chips'}},
+    apollomon = {{'xmult', 'xmult'}}, dianamon = {{'xchips', 'xchips'}},
+    gracenovamon = {{'emult', 'emult'}, {'xchips', 'xchips'}}
 }
 
 local xforms = {

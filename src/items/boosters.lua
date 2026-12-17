@@ -710,3 +710,15 @@ for _, booster in ipairs(G.P_CENTER_POOLS.Booster or {}) do
     end
 end
 
+local calculate_context = SMODS.calculate_context
+function SMODS.calculate_context(context, ...)
+    if G.GAME then
+        if context.open_booster then
+            G.GAME.balatromon_opened_pack_kind = BM.booster_kind(context.card)
+        elseif context.skipping_booster then
+            context.bm_pack_kind = BM.booster_kind(context.card) or G.GAME.balatromon_opened_pack_kind
+            G.GAME.balatromon_opened_pack_kind = nil
+        end
+    end
+    return calculate_context(context, ...)
+end

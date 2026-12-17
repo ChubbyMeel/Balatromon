@@ -82,7 +82,7 @@ function BM.get_inherited(card)
 end
 
 function BM.inherited_shop_cost(card)
-    if not G.shop_jokers or card.area ~= G.shop_jokers then return end
+    if not card.area or (card.area ~= G.shop_jokers and card.area ~= G.shop_booster) then return end
     local discount = 0
     for _, joker in ipairs(BM.active_digimon()) do
         for _, slug in ipairs(BM.get_inherited(joker)) do
