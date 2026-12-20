@@ -222,6 +222,10 @@ BM.evolution_rules = {
         guardromon = {min_hunger = 2, note = 'Hungry route'},
         machmon = {min_care = 1, note = 'Rough-care route'},
     },
+    rapidmon = {
+        rapidmon_armor = {device = 'golden_digivice', note = 'Golden Digivice route'},
+        megagargomon = {valid = function(card, center, device) return device ~= 'golden_digivice' end, note = 'Standard route'},
+    },
     guardromon = {
         andromon = {note = 'Standard route'},
         tankdromon = {min_care = 1, note = 'Rough-care route'},

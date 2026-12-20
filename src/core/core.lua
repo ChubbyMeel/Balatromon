@@ -3236,9 +3236,11 @@ function BM.on_add(card, slug)
     if slug == 'vorvomon' then BM.vorvomon_suit(card, card.ability.extra) end
     if slug == 'volcanicdramon' then BM.ensure_target(card, 'target_suit', BM.SUITS, 'volcanicdramon_suit') end
 
-    if slug == 'digitamamon' then
+    if slug == 'digitamamon' or slug == 'cookie' then
         card.ability.rental = true
     end
+
+    if slug == 'rapidmon_armor' then BM.initialize_rapidmon_armor(card) end
 
     if slug == 'polarbearmon' or slug == 'skadimon' then
         G.E_MANAGER:add_event(Event({
@@ -3320,9 +3322,81 @@ function BM.on_remove(card, slug)
 end
 
 function BM.can_sell(card, slug)
+    if slug == 'cookie' then return false end
     if slug == 'espimon' then return (card.ability.extra.sell_rounds or 0) >= 2 end
     if slug == 'hoverespimon' then return (card.ability.extra.sell_rounds or 0) >= 3 end
     return true
+end
+
+local function cookie_target(card)
+    if not G.jokers or card.area ~= G.jokers or card.REMOVED or card.getting_sliced then return end
+    local i = BM.joker_index(card)
+    local target = i and G.jokers.cards[i + 1]
+    if not BM.is_digimon(target) or BM.get_stage(target) == 'Digitama' or target.REMOVED or target.getting_sliced then return end
+    if target.ability.extra.permanently_disabled and not BM.can_revive_starved() then return end
+    return target
+end
+
+local set_cost = Card.set_cost
+function Card:set_cost(...)
+    local result = set_cost(self, ...)
+    if BM.get_card_slug(self) == 'cookie' then
+        self.sell_cost = (self.ability.extra.cookie_value or 0) + (self.ability.extra_value or 0)
+        self.sell_cost_label = self.facing == 'back' and '?' or self.sell_cost
+    end
+    return result
+end
+
+G.FUNCS.balatromon_can_feed_cookie = function(e)
+    local target = cookie_target(e.config.ref_table)
+    e.config.colour = target and G.C.GREEN or G.C.UI.BACKGROUND_INACTIVE
+    e.config.button = target and 'balatromon_feed_cookie' or nil
+end
+
+G.FUNCS.balatromon_feed_cookie = function(e)
+    local card = e.config.ref_table
+    if BM.get_card_slug(card) ~= 'cookie' then return end
+    local target = cookie_target(card)
+    if not target then return end
+    BM.feed(target, 3, true)
+    if BM.get_card_slug(target) == 'santa_agumon' then
+        BM.queue_santa_gift(target)
+    end
+    card.getting_sliced = true
+    G.jokers:remove_card(card)
+    card:start_dissolve()
+end
+
+local function feed_button(node, card)
+    if not node then return end
+    local cfg = node.config
+    if cfg and (cfg.func == 'can_sell_card' or cfg.button == 'sell_card') then
+        cfg.func = 'balatromon_can_feed_cookie'
+        cfg.button = 'balatromon_feed_cookie'
+        cfg.ref_table = card
+        node.nodes = {{n = G.UIT.T, config = {text = 'Feed', colour = G.C.UI.TEXT_LIGHT, scale = 0.45, shadow = true}}}
+        return true
+    end
+    for _, child in ipairs(node.nodes or {}) do if feed_button(child, card) then return true end end
+end
+
+local use_and_sell_buttons = G.UIDEF.use_and_sell_buttons
+function G.UIDEF.use_and_sell_buttons(card, ...)
+    local ui = use_and_sell_buttons(card, ...)
+    if BM.get_card_slug(card) == 'cookie' and not feed_button(ui, card) then
+        return {n = G.UIT.ROOT, config = {align = 'cm', colour = G.C.CLEAR}, nodes = {
+            {n = G.UIT.C, config = {align = 'cm', padding = 0.1, r = 0.08, minh = 0.6, minw = 1.2, hover = true, shadow = true, ref_table = card, func = 'balatromon_can_feed_cookie', button = 'balatromon_feed_cookie'}, nodes = {
+                {n = G.UIT.T, config = {text = 'Feed', colour = G.C.UI.TEXT_LIGHT, scale = 0.45, shadow = true}}
+            }}
+        }}
+    end
+    return ui
+end
+
+local sell_card = G.FUNCS.sell_card
+function G.FUNCS.sell_card(e, ...)
+    if BM.get_card_slug(e.config.ref_table) == 'cookie' then return end
+    return sell_card(e, ...)
 end
 
 local function getEnhancements()

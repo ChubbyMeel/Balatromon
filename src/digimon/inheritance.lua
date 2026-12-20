@@ -138,7 +138,7 @@ end
 
 function BM.can_grant_inherited(card, slug, donor)
     local def = BM.inherited_defs[slug]
-    if not def or not BM.is_digimon(card) or BM.get_stage(card) == 'Digitama' or BM.get_card_slug(card) == slug then return false end
+    if not def or def.armor_only or not BM.is_digimon(card) or BM.get_stage(card) == 'Digitama' or BM.get_card_slug(card) == slug then return false end
     for _, ancestor in ipairs(BM.get_inherited(card)) do if ancestor == slug then return false end end
     if def.available then
         if not donor then return false end
@@ -381,7 +381,8 @@ local function description(card, key, vars)
         local slug = inherited[i]
         local def = BM.inherited_defs[slug]
         local offset = offsets[i]
-        local name = BM.joker_defs[slug] and BM.joker_defs[slug].name or slug
+        local source = def.source or slug
+        local name = BM.joker_defs[source] and BM.joker_defs[source].name or source
         local lines = {'{C:attention}Inherited from ' .. name .. '{}'}
         for _, line in ipairs(def.text or empty) do
             line = line:gsub('#(%d+)#', function(n) return '#' .. offset + tonumber(n) .. '#' end)

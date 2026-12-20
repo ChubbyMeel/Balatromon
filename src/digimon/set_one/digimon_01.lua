@@ -129,6 +129,18 @@ do
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
 
+BM.register_digimon({
+    slug = 'santa_agumon',
+    name = 'Santa Agumon',
+    stage = 'Rare',
+    attribute = 'Vaccine',
+    atlas = 'Joker_2nd',
+    pos = {x = 0, y = 11},
+    blueprint_compat = false,
+    text = {'When leaving the shop, turn the Digimon', 'to the left into a {C:attention}Cookie{}', 'Each Cookie fed to this Digimon makes a', 'random item in the next shop {C:money}free{}', 'If already free, make it {C:dark_edition}Negative{} instead'},
+    effect = 'Turn the left Digimon into a Cookie when leaving the shop. Each Cookie fed makes a random item in the next shop free, or Negative if already free'
+})
+
 do
     local slug = 'greymon'
     local stage = 'Champion'

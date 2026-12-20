@@ -410,6 +410,126 @@ H.andromon = {}
 
 H.tankdromon = {calculate = BM.effect_handlers.tankdromon}
 
+local armor_line = {'zerimon', 'gummymon', 'terriermon', 'gargomon', 'guardromon', 'machmon', 'rapidmon', 'andromon', 'tankdromon', 'tankdramon', 'loaderleomon'}
+
+local armor_text = {
+    zerimon = {'Each face card held in hand has a {C:green}#1# in #2#{}', 'chance to give {C:money}$1{}'},
+    gummymon = {'Add {C:money}$1{} sell value to all Jokers and', 'Consumables at end of round'},
+    terriermon = {'Scored 8, 10 or Jack has a {C:green}#1# in #2#{}', 'chance to create a Tarot'},
+    gargomon = {'Scored face cards, Aces and 2s give {C:mult}+5{} Mult'},
+    guardromon = {'When the round begins, add a random', 'playing card with a random seal to hand'},
+    machmon = {'Allows Straights with gaps of 1 rank'},
+    rapidmon = {'If the first discard of the round has only 1 card,', 'destroy it and earn {C:money}$3{}'},
+    andromon = {'Hearts and Diamonds count as the same suit,', 'as do Spades and Clubs'},
+    tankdromon = {'Activate Purple and Gold Seals held in hand', 'at the end of the round'},
+    tankdramon = {'Each D-Brigade Digimon has a {C:green}#1# in #2#{} chance', 'to create a random Food at end of round'},
+    loaderleomon = {'Gain {C:chips}+50{} Chips when {C:attention}#1#{} is discarded', '{C:inactive}(Changes each round; Currently {C:chips}+#2#{} Chips){}'}
+}
+
+local function straight_gap(context)
+    if not BM.contains_hand(context, 'Straight') then return false end
+    local cards = context.poker_hands.Straight[1]
+    local ranks = {}
+    for _, c in ipairs(cards) do ranks[#ranks + 1] = c:get_id() end
+    table.sort(ranks)
+    local function consecutive()
+        for i = 2, #ranks do if ranks[i] ~= ranks[i - 1] + 1 then return false end end
+        return true
+    end
+    if consecutive() then return false end
+    if ranks[#ranks] == 14 then
+        ranks[#ranks] = 1
+        table.sort(ranks)
+        if consecutive() then return false end
+    end
+    return true
+end
+
+local function mixed_flush(context)
+    if not BM.contains_hand(context, 'Flush') then return false end
+    local cards = context.poker_hands.Flush[1]
+    local native, group
+    for _, c in ipairs(cards) do
+        if not BM.has_enhancement(c, 'm_wild') then
+            local suit = c.base.suit
+            local colour = (suit == 'Hearts' or suit == 'Diamonds') and 'red' or 'black'
+            if group and group ~= colour then return false end
+            group = colour
+            if native and native ~= suit then native = 'mixed' else native = suit end
+        end
+    end
+    return native == 'mixed'
+end
+
+local function armor_effect(slug, card, context, s)
+    if slug == 'machmon' or slug == 'andromon' then
+        if context.before and context.main_eval and not context.blueprint and not context.retrigger_joker then
+            if (slug == 'machmon' and straight_gap(context)) or (slug == 'andromon' and mixed_flush(context)) then
+                return {dollars = 2}
+            end
+        end
+        return
+    end
+    local result
+    if slug == 'tankdramon' then
+        if not (context.end_of_round and context.main_eval and not context.blueprint and not context.retrigger_joker) then return end
+        local before = #G.consumeables.cards
+        BM.effect_handlers.tankdramon(card, context)
+        local made = #G.consumeables.cards - before
+        if made > 0 then return {dollars = 2 * made, message = 'Food!'} end
+        return
+    elseif slug == 'tankdromon' then
+        result = BM.effect_handlers.tankdromon(card, context)
+    elseif slug == 'rapidmon' then
+        result = BM.effect_handlers.rapidmon(card, context, s)
+    elseif slug == 'loaderleomon' then
+        s.chips = s.chips or 0
+        s.target_hand = BM.ensure_shared_target('loaderleomon_hand', BM.HANDS, 'loader_hand')
+        if context.end_of_round and context.main_eval and not context.blueprint then
+            s.target_hand = BM.reroll_shared_target('loaderleomon_hand', BM.HANDS, 'loader_hand')
+            return BM.target_change_return(card, 'Target: ' .. s.target_hand, G.C.ATTENTION)
+        end
+        if context.pre_discard and context.main_eval and not context.blueprint and BM.get_poker_hand_name(G.hand.highlighted) == s.target_hand then
+            local gain = BM.inherit_gain(card, 50)
+            s.chips = s.chips + gain
+            result = {message = '+' .. gain .. ' Chips'}
+        end
+        if context.joker_main and s.chips > 0 then result = {chips = s.chips} end
+    else
+        result = BM.effect_handlers[slug](card, context)
+    end
+    if result then result.dollars = (result.dollars or 0) + 2 end
+    return result
+end
+
+for _, source in ipairs(armor_line) do
+    local slug = source
+    local def = {
+        source = slug,
+        armor_only = true,
+        text = armor_text[slug],
+        calculate = function(card, context, s) return armor_effect(slug, card, context, s) end
+    }
+    if slug == 'zerimon' then def.loc_vars = function(card) return {SMODS.get_probability_vars(card, 1, 2, 'zerimon')} end end
+    if slug == 'terriermon' then def.loc_vars = function(card) return {SMODS.get_probability_vars(card, 1, 4, 'terriermon')} end end
+    if slug == 'tankdramon' then def.loc_vars = function(card) return {SMODS.get_probability_vars(card, 1, 10, 'tankdramon_food')} end end
+    if slug == 'loaderleomon' then def.loc_vars = function(card, s) return {s.target_hand or BM.ensure_shared_target('loaderleomon_hand', BM.HANDS, 'loader_hand') or 'High Card', s.chips or 0} end end
+    BM.inherited_defs['armor_' .. slug] = def
+end
+
+function BM.initialize_rapidmon_armor(card)
+    local e = card.ability.extra
+    if e.armor_initialized then return end
+    local inherited = {}
+    for _, ancestor in ipairs(BM.get_inherited(card)) do inherited[#inherited + 1] = ancestor end
+    for _, ancestor in ipairs(inherited) do BM.thrash(card, ancestor) end
+    e.bm_inherited_state = {}
+    e.bm_granted_inherited = {}
+    for _, ancestor in ipairs(armor_line) do e.bm_granted_inherited[#e.bm_granted_inherited + 1] = 'armor_' .. ancestor end
+    e.armor_initialized = true
+    BM.invalidate_optimiser('jokers')
+end
+
 H.conomon = {
     calculate = BM.effect_handlers.conomon,
     loc_vars = function(card) return {SMODS.get_probability_vars(card, 1, 2, 'conomon_face')} end,

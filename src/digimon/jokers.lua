@@ -205,3 +205,39 @@ do
         effect = 'Does nothing while recovering. Returns to its previous Digimon after 2 rounds'
     }
 end
+
+do
+    local slug = 'cookie'
+    local stage = 'Digitama'
+    SMODS.Joker {
+        key = slug,
+        loc_txt = {name = 'Cookie', text = {
+            'Cannot be sold. Holds double the',
+            'original Digimon\'s sell value',
+            'Feed to the Digimon directly to its right',
+            'to reduce its Hunger by {C:attention}3{}',
+            'Always {C:money}Rental{}',
+            '{C:inactive}(Sell value: {C:money}$#1#{C:inactive})'
+        }},
+        config = {extra = {cookie_value = 0}},
+        rarity = BM.stage_rarity(stage),
+        cost = 0,
+        atlas = 'Joker_2nd',
+        pos = {x = 1, y = 11},
+        unlocked = true,
+        blueprint_compat = false,
+        eternal_compat = false,
+        perishable_compat = false,
+        balatromon = true,
+        balatromon_stage = stage,
+        balatromon_attribute = 'None',
+        balatromon_evolves_to = '-',
+        in_pool = function() return false end,
+        can_sell = function(self, card, context) return BM.can_sell(card, slug) end,
+        loc_vars = function(self, info_queue, card)
+            return {vars = {card and card.sell_cost or 0}}
+        end,
+        add_to_deck = function(self, card, from_debuff) if not from_debuff then BM.on_add(card, slug) end end
+    }
+    BM.joker_defs[slug] = {name = 'Cookie', stage = stage, evolves_to = '-', effect = 'Feed to the Digimon to its right to reduce Hunger by 3. Holds twice the original sell value. Always Rental'}
+end

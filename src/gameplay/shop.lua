@@ -417,7 +417,7 @@ if not BM._shop_pool_patched and get_current_pool then
                     local key = BM.center_key(slug)
                     local center = G.P_CENTERS[key]
 
-                    if center and center.balatromon == true and not BM.is_extinct(key) then
+                    if center and center.balatromon == true and center.balatromon_stage ~= 'Digitama' and not BM.is_extinct(key) then
                         pool[#pool + 1] = key
                     end
                 end
@@ -561,3 +561,124 @@ if not BM._shop_pool_patched and get_current_pool then
 end
 
 assert(SMODS.load_file('src/gameplay/meat_farm.lua'))()
+
+function BM.santa_gift_count(card)
+    local id = card and card.ability and card.ability.extra and card.ability.extra.santa_gift_id
+    if not id then return 0 end
+    local count = 0
+    for _, gift in ipairs(G.GAME and G.GAME.bm_santa_gifts or {}) do
+        if gift.owner == id then count = count + 1 end
+    end
+    return count
+end
+
+function BM.start_santa_shake(card)
+    if card._bm_santa_shaking or BM.santa_gift_count(card) == 0 then return end
+    card._bm_santa_shaking = true
+    juice_card_until(card, function(c)
+        local pending = not c.REMOVED and c.area == G.jokers and BM.get_card_slug(c) == 'santa_agumon' and BM.santa_gift_count(c) > 0
+        if not pending then c._bm_santa_shaking = nil end
+        return pending
+    end, true)
+end
+
+function BM.queue_santa_gift(card)
+    local game, e = G.GAME, card.ability.extra
+    game.bm_santa_gifts = game.bm_santa_gifts or {}
+    if not e.santa_gift_id then
+        game.bm_santa_gift_id = (game.bm_santa_gift_id or 0) + 1
+        e.santa_gift_id = game.bm_santa_gift_id
+    end
+    local in_shop = G.STATE == G.STATES.SHOP or (G.shop and G.shop_jokers and G.pack_cards and not G.pack_cards.REMOVED)
+    game.bm_santa_gifts[#game.bm_santa_gifts + 1] = {owner = e.santa_gift_id, round = (game.round or 0) + (in_shop and 1 or 0)}
+    BM.start_santa_shake(card)
+    BM.care_animation(card, 'Gift!', G.C.MONEY)
+end
+
+local shop_items, shop_area
+local function santa_shop_items()
+    local items = {}
+    for _, name in ipairs({'shop_jokers', 'shop_vouchers', 'shop_booster'}) do
+        local area = G[name]
+        if not area then return end
+        for _, card in ipairs(area.cards) do
+            if not card.REMOVED and not card.getting_sliced and type(card.cost) == 'number' then items[#items + 1] = card end
+        end
+    end
+    return items
+end
+
+local function same_shop_items(a, b)
+    if not a or #a ~= #b then return false end
+    for i, item in ipairs(b) do if a[i] ~= item then return false end end
+    return true
+end
+
+local function santa_gifts()
+    local game = G.GAME
+    if not game then shop_items = nil; shop_area = nil; return end
+    if (game.bm_cookie_rewards or 0) > 0 then
+        game.bm_santa_gifts = game.bm_santa_gifts or {}
+        local round = (game.round or 0) + (G.STATE == G.STATES.SHOP and 1 or 0)
+        for i = 1, game.bm_cookie_rewards do game.bm_santa_gifts[#game.bm_santa_gifts + 1] = {round = round} end
+        game.bm_cookie_rewards = nil
+    end
+    local gifts = game.bm_santa_gifts
+    if not gifts or #gifts == 0 then shop_items = nil; shop_area = nil; return end
+    for _, card in ipairs(G.jokers and G.jokers.cards or {}) do
+        if BM.get_card_slug(card) == 'santa_agumon' then BM.start_santa_shake(card) end
+    end
+    if G.STATE ~= G.STATES.SHOP or not G.STATE_COMPLETE or G.OVERLAY_MENU then
+        shop_items = nil
+        shop_area = nil
+        return
+    end
+    local round = game.round or 0
+    local ready = false
+    for _, gift in ipairs(gifts) do if gift.round <= round then ready = true; break end end
+    if not ready then return end
+    local items = santa_shop_items()
+    if not items or #items == 0 then return end
+    if shop_area ~= G.shop_jokers or not same_shop_items(shop_items, items) then
+        shop_area, shop_items = G.shop_jokers, items
+        return
+    end
+    local i = 1
+    while i <= #gifts do
+        local gift = gifts[i]
+        if gift.round <= round then
+            local pool = {}
+            for _, item in ipairs(items) do
+                if item.cost > 0 or not (item.edition and item.edition.negative) then pool[#pool + 1] = item end
+            end
+            if #pool == 0 then gift.round = round + 1; i = i + 1
+            else
+                local item = BM.random_element(pool, 'santa_agumon_gift')
+                local free = item.cost == 0
+                item.ability.couponed = true
+                item.ability.bm_cookie_free = true
+                if free then item:set_edition({negative = true}, true) end
+                item:set_cost()
+                item.cost = 0
+                item:juice_up()
+                table.remove(gifts, i)
+            end
+        else
+            i = i + 1
+        end
+    end
+end
+
+local set_cost = Card.set_cost
+function Card:set_cost(...)
+    local result = set_cost(self, ...)
+    if self.ability.bm_cookie_free and self.area and (self.area == G.shop_jokers or self.area == G.shop_vouchers or self.area == G.shop_booster) then self.cost = 0 end
+    return result
+end
+
+local game_update = Game.update
+function Game:update(dt, ...)
+    local result = game_update(self, dt, ...)
+    santa_gifts()
+    return result
+end

@@ -425,7 +425,7 @@ do
         atlas = 'Joker', pos = {x = 1, y = 11},
         blueprint_compat = true, eternal_compat = true, perishable_compat = true,
         balatromon = true,
-        balatromon_stage = stage, balatromon_evolves_to = 'MegaGargomon',
+        balatromon_stage = stage, balatromon_evolves_to = 'MegaGargomon, Rapidmon (Armor)',
         loc_vars = function(self, info_queue, card)
             local e = card and card.ability and card.ability.extra or extra
             return {vars = {e.hunger or 1, e.bond or 0, e.care_mistakes or 0, elements = {BM.care_bars(e, stage)}}}
@@ -442,7 +442,7 @@ do
             return BM.run_effect(slug, card, context)
         end,
     }
-    BM.joker_defs[slug] = {name = 'Rapidmon', stage = stage, evolves_to = 'MegaGargomon', effect = 'If first discard of round has only 1 card, destroy it and earn $3'}
+    BM.joker_defs[slug] = {name = 'Rapidmon', stage = stage, evolves_to = 'MegaGargomon, Rapidmon (Armor)', effect = 'If first discard of round has only 1 card, destroy it and earn $3'}
     BM.register_inherited(slug, {
         'If first discard of round has only 1 card,',
         'destroy it and earn {C:money}$3{}',
@@ -581,6 +581,17 @@ do
     local weight = BM.stage_shop_weight(stage)
     if weight > 0 then BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {key = BM.center_key(slug), weight = weight, stage = stage} end
 end
+
+BM.register_digimon({
+    slug = 'rapidmon_armor',
+    name = 'Rapidmon (Armor)',
+    stage = 'Beyond',
+    attribute = 'Vaccine',
+    atlas = 'Joker_2nd',
+    pos = {x = 9, y = 10},
+    text = {'Trash all previous inherited effects', 'Inherit every main effect in the', '{C:attention}Zerimon{} line through Ultimate', 'Earn {C:money}$2{} whenever one triggers'},
+    effect = 'Inherit all main effects of the Zerimon line through Ultimate and earn $2 each time one triggers'
+})
 
 do
     local slug = 'hiandromon'

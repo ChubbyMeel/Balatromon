@@ -400,7 +400,7 @@ end
 local function leftmost_ready_stage(stages, device_key)
     for _, c in ipairs(G.jokers and G.jokers.cards or {}) do
         if BM.is_digimon(c)
-        and has_stage(stages, c.config.center.balatromon_stage)
+        and (has_stage(stages, c.config.center.balatromon_stage) or (device_key == 'golden_digivice' and BM.get_card_slug(c) == 'rapidmon'))
         and BM.can_digivolve_with(c, device_key) then
             return c
         end
@@ -1259,7 +1259,7 @@ SMODS.Consumable {
         name = 'Golden Digivice',
         text = {
             'Digivolve the leftmost eligible',
-            '{C:attention}Mega{} Digimon into {C:attention}Beyond{}',
+            '{C:attention}Mega{} Digimon or {C:attention}Rapidmon{} into {C:attention}Beyond{}',
             'If no Digimon can Digivolve,',
             'turn all cards in hand into',
             '{C:attention}Glass Cards{}'

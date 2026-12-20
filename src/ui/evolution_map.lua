@@ -872,6 +872,7 @@ function BM.build_evolution_map_layout()
 
     local map_only_line_members = {
         gabumon_naked = 'punimon',
+        santa_agumon = 'botamon',
     }
 
     local roots = {}

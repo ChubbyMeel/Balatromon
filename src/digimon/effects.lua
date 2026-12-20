@@ -1302,6 +1302,31 @@ H.tankdromon = function(card, context)
     end
 end
 
+H.santa_agumon = function(card, context)
+    if not context.ending_shop or context.blueprint or context.retrigger_joker or not BM.is_active_digimon(card) then return end
+    local i = BM.joker_index(card)
+    local left = i and G.jokers.cards[i - 1]
+    if not BM.is_digimon(left) or BM.get_card_slug(left) == 'cookie' or left.REMOVED or left.getting_sliced or left.ability.eternal then return end
+    local value = 2 * left.sell_cost
+    BM.on_remove(left, BM.get_card_slug(left))
+    SMODS.debuff_card(left, false, 'balatromon_hunger')
+    left._bm_suppress_on_add = true
+    left:set_ability(G.P_CENTERS[BM.center_key('cookie')], nil, true)
+    left._bm_suppress_on_add = nil
+    left.ability.extra = {cookie_value = value}
+    left.ability.extra_value = 0
+    left.ability.perishable = nil
+    left.ability.perish_tally = nil
+    BM.on_add(left, 'cookie')
+    BM.restore_normal_digimon_sprite(left)
+    SMODS.recalc_debuff(left)
+    left:set_cost()
+    G.jokers:handle_card_limit()
+    BM.invalidate_optimiser('jokers')
+    BM.care_animation(left, 'Cookie!', G.C.ATTENTION)
+    return {message = 'Cookie!'}
+end
+
 H.megagargomon = function(card, context)
     if context.ending_shop then
         local candidates = BM.get_copyable_consumables()
@@ -1545,7 +1570,7 @@ local function has_inherited_effect(slug)
     for _, joker in ipairs(G.jokers.cards) do
         if BM.is_digimon(joker) then
             for _, ancestor in ipairs(BM.get_inherited(joker)) do
-                if ancestor == slug and BM.is_active_digimon(joker) then return true end
+                if (ancestor == slug or ancestor == 'armor_' .. slug) and BM.is_active_digimon(joker) then return true end
             end
         end
     end
