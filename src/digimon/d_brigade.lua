@@ -4,6 +4,7 @@ BM.d_brigade = {
     bommon = true,
     missimon = true,
     commandramon = true,
+    troopmon = true,
     sealsdramon = true,
     hi_commandramon = true,
     cargodramon = true,

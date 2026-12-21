@@ -1332,3 +1332,80 @@ H.gracenovamon = function(card, context)
         return {xchips = e.xchips or 1}
     end
 end
+
+function BM.copy_digimon_effect(card, target, context, times)
+    if target == card or not BM.is_active_digimon(target) or target.REMOVED or target.getting_sliced or not target.config.center.blueprint_compat then return end
+    local results = {}
+    for i = 1, times or 1 do
+        local result = SMODS.blueprint_effect(card, target, context)
+        if result then results[#results + 1] = result end
+    end
+    if #results == 1 then return results[1] end
+    if #results > 1 then return SMODS.merge_effects(results) end
+end
+
+function BM.copy_probability_mutable(card)
+    for _, slug in ipairs(BM.get_inherited(card)) do if slug == 'kekkomon' then return true end end
+    return false
+end
+
+function BM.copy_probability_vars(card, odds, slug)
+    if BM.copy_probability_mutable(card) then return {SMODS.get_probability_vars(card, 1, odds, slug .. '_copy')} end
+    return {1, odds}
+end
+
+local copy_hands = setmetatable({}, {__mode = 'k'})
+local function chance_copy(card, context, slug, odds)
+    local scoring = context.before or context.after or context.scoring_hand or context.joker_main or context.individual or context.repetition or context.other_joker or context.destroying_card
+    if not scoring or context.end_of_round then return end
+    local hand = tostring(G.GAME.round or 0) .. ':' .. tostring(G.GAME.hands_played or G.GAME.current_round.hands_played or 0)
+    local state = copy_hands[card]
+    if context.before and not context.retrigger_joker and (not state or state.hand ~= hand or state.slug ~= slug) then
+        state = {hand = hand, slug = slug}
+        copy_hands[card] = state
+        local seed = slug .. '_copy'
+        local success
+        if BM.copy_probability_mutable(card) then success = SMODS.pseudorandom_probability(card, seed, 1, odds)
+        else success = pseudorandom(pseudoseed(seed)) < 1 / odds end
+        if success then
+            if slug == 'kekkomon' then
+                local pool = {}
+                for _, other in ipairs(G.jokers.cards) do
+                    if other ~= card and BM.is_digimon(other) and not other.REMOVED and not other.getting_sliced then pool[#pool + 1] = other end
+                end
+                if #pool > 0 then state.target = BM.random_element(pool, 'kekkomon_copy_target') end
+            else
+                state.target = BM.copy_target(card, slug)
+            end
+        end
+    end
+    if state and state.hand == hand and state.slug == slug and state.target then return BM.copy_digimon_effect(card, state.target, context) end
+end
+
+H.kekkomon = function(card, context) return chance_copy(card, context, 'kekkomon', 4) end
+H.gekkomon = function(card, context) return chance_copy(card, context, 'gekkomon', 6) end
+H.snakemon = function(card, context) return chance_copy(card, context, 'snakemon', 6) end
+H.armalizamon = function(card, context) return chance_copy(card, context, 'armalizamon', 4) end
+H.vipermon = function(card, context) return chance_copy(card, context, 'vipermon', 4) end
+H.monarchlizamon = function(card, context) return chance_copy(card, context, 'monarchlizamon', 2) end
+H.heliosboamon = function(card, context) return chance_copy(card, context, 'heliosboamon', 2) end
+
+H.troopmon = function(card, context) return BM.copy_digimon_effect(card, BM.copy_target(card, 'troopmon'), context) end
+H.atratusmon = function(card, context) return BM.copy_digimon_effect(card, BM.copy_target(card, 'atratusmon'), context) end
+H.albatusmon = function(card, context) return BM.copy_digimon_effect(card, BM.copy_target(card, 'albatusmon'), context) end
+
+function BM.volvemon_route(card)
+    for i = #(card.ability.extra.evolution_history or {}), 1, -1 do
+        local slug = card.ability.extra.evolution_history[i]
+        if slug == 'atratusmon' or slug == 'albatusmon' then return slug end
+    end
+end
+
+H.volvemon = function(card, context)
+    local route = BM.volvemon_route(card)
+    if route == 'atratusmon' then return H.albatusmon(card, context) end
+    if route == 'albatusmon' then return H.atratusmon(card, context) end
+    local right, left = H.atratusmon(card, context), H.albatusmon(card, context)
+    if right and left then return SMODS.merge_effects({right, left}) end
+    return right or left
+end

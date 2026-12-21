@@ -94,11 +94,12 @@ function BM.register_digimon(def)
                     }}
                 }}
             end
-            return {vars = vars}
+            return {vars = vars, main_end = def.copy_target and BM.copy_ui(card, slug) or nil}
         end,
 
         in_pool = function(self, args)
             if BM.is_extinct(self.key) then return false end
+            if BM.kekomon_line[slug] then return BM.kekomon_shop_allowed(slug) end
             return stage == 'Fresh' or stage == 'In-Training' or stage == 'Rookie'
                 or stage == 'Champion' or stage == 'Rare'
         end,
@@ -115,6 +116,7 @@ function BM.register_digimon(def)
             return BM.can_sell(card, slug)
         end,
 
+        update = def.copy_target and function(self, card) BM.copy_status(card, slug) end or nil,
         check_for_unlock = def.check_for_unlock,
         locked_loc_vars = def.locked_loc_vars,
 
@@ -138,12 +140,13 @@ function BM.register_digimon(def)
 
     if def.inherit then BM.register_inherited(slug, def.inherit) end
 
-    local weight = BM.stage_shop_weight(stage)
+    local weight = def.shop_weight or BM.stage_shop_weight(stage)
     if weight > 0 then
         BM.shop_joker_keys[#BM.shop_joker_keys + 1] = {
             key = BM.center_key(slug),
             weight = weight,
-            stage = stage
+            stage = stage,
+            shop_slug = slug
         }
     end
 end

@@ -113,6 +113,7 @@ local function get_rookie_families(
     cache
 )
     slug = BM.slug(slug or '')
+    slug = BM.family_variants[slug] or slug
 
     if slug == '' then
         return {}
@@ -417,7 +418,7 @@ if not BM._shop_pool_patched and get_current_pool then
                     local key = BM.center_key(slug)
                     local center = G.P_CENTERS[key]
 
-                    if center and center.balatromon == true and center.balatromon_stage ~= 'Digitama' and not BM.is_extinct(key) then
+                    if center and center.balatromon == true and center.balatromon_stage ~= 'Digitama' and not BM.is_extinct(key) and BM.kekomon_shop_allowed(slug) then
                         pool[#pool + 1] = key
                     end
                 end
@@ -455,7 +456,8 @@ if not BM._shop_pool_patched and get_current_pool then
                 local center = G.P_CENTERS[entry.key]
 
                 if center and not BM.is_extinct(entry.key) then
-                    local allowed = true
+                    local copy_line = BM.kekomon_line[entry.shop_slug]
+                    local allowed = BM.kekomon_shop_allowed(entry.shop_slug)
 
                     local special_shop_ultimate =
                         entry.stage == 'Ultimate'
@@ -471,6 +473,7 @@ if not BM._shop_pool_patched and get_current_pool then
                         and G.GAME.balatromon_mega_digivolution == true
 
                     if entry.stage == 'Ultimate'
+                    and not copy_line
                     and not special_shop_ultimate
                     and not voucher_ultimate then
                         allowed = false
@@ -490,7 +493,9 @@ if not BM._shop_pool_patched and get_current_pool then
                     if allowed then
                         local weight = entry.weight or 1
 
-                        if entry.stage == 'Rookie' then
+                        if entry.shop_slug == 'kekomon' then
+                            weight = G.GAME and G.GAME.balatromon_digivice_abundance and 3 or 1
+                        elseif entry.stage == 'Rookie' then
                             if G.GAME
                             and G.GAME.balatromon_digivice_abundance then
                                 weight = 10
@@ -517,7 +522,7 @@ if not BM._shop_pool_patched and get_current_pool then
 
                         local multiplier =
                             get_lineage_multiplier(
-                                entry.stage,
+                                entry.shop_slug == 'kekomon' and 'Champion' or entry.stage,
                                 family_pressure
                             )
 

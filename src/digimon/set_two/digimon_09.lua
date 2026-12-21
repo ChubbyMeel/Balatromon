@@ -18,7 +18,7 @@ BM.register_digimon({
     slug = 'missimon',
     name = 'Missimon',
     stage = 'In-Training',
-    evolves_to = 'Commandramon',
+    evolves_to = 'Commandramon, Troopmon',
     pos = {x = 3, y = 18},
     blueprint_compat = false,
     text = {
@@ -41,6 +41,18 @@ BM.register_digimon({
     dynamic_vars = function() return {2 * BM.count_d_brigade()} end,
     inherit = {'{C:mult}+3{} Mult for every {C:attention}D-Brigade{} Digimon owned'},
     effect = '+2 Mult for every D-Brigade Digimon owned'
+})
+
+BM.register_digimon({
+    slug = 'troopmon',
+    name = 'Troopmon',
+    stage = 'Rookie',
+    attribute = 'Data',
+    atlas = 'Joker',
+    pos = {x = 5, y = 9},
+    copy_target = true,
+    text = {'Copies the leftmost {C:attention}D-Brigade{}', 'Digimon effect'},
+    effect = 'Copies the leftmost D-Brigade Digimon effect'
 })
 
 BM.register_digimon({

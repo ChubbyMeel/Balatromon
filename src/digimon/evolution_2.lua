@@ -221,6 +221,7 @@ BM.evolution_rules.kazuchimon = {
 }
 
 BM.evolution_rules.bommon = {missimon = {note = 'Standard route'}}
+BM.evolution_rules.missimon = {commandramon = {note = 'Standard route'}, troopmon = {bad_path = true, note = 'Care Crisis route'}}
 BM.evolution_rules.commandramon = {
     sealsdramon = {note = 'Standard route'},
     hi_commandramon = {note = 'Alternate standard route'}
@@ -259,3 +260,14 @@ BM.evolution_rules.flaremon = {apollomon = {note = 'Standard route'}}
 BM.evolution_rules.crescemon = {dianamon = {note = 'Standard route'}}
 BM.evolution_rules.apollomon = {gracenovamon = {device = 'golden_digivice', note = 'Beyond route'}}
 BM.evolution_rules.dianamon = {gracenovamon = {device = 'golden_digivice', note = 'Beyond route'}}
+
+BM.evolution_rules.kekomon = {kekkomon = {note = 'Standard route'}}
+BM.evolution_rules.kekkomon = {gekkomon = {note = 'Standard route'}, snakemon = {note = 'Alternate standard route'}}
+BM.evolution_rules.gekkomon = {armalizamon = {note = 'Standard route'}}
+BM.evolution_rules.snakemon = {vipermon = {note = 'Standard route'}}
+BM.evolution_rules.armalizamon = {monarchlizamon = {note = 'Standard route'}}
+BM.evolution_rules.vipermon = {heliosboamon = {note = 'Standard route'}}
+BM.evolution_rules.monarchlizamon = {atratusmon = {note = 'Standard route'}}
+BM.evolution_rules.heliosboamon = {albatusmon = {note = 'Standard route'}}
+BM.evolution_rules.atratusmon = {volvemon = {device = 'golden_digivice', note = 'Beyond route'}}
+BM.evolution_rules.albatusmon = {volvemon = {device = 'golden_digivice', note = 'Beyond route'}}

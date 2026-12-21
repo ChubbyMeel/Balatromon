@@ -258,3 +258,23 @@ H.apollomon = {
     loc_vars = function(card, s) return {string.format('%.2f', s.xmult or 1)} end,
     preview_text = {'Gain {X:mult,C:white}X0.08{} Mult whenever', 'a {C:attention}Booster Pack{} is opened'}
 }
+
+H.kekkomon = {}
+
+H.atratusmon = {
+    calculate = function(card, context)
+        local times = BM.get_card_slug(card) == 'volvemon' and BM.volvemon_route(card) == 'atratusmon' and 2 or 1
+        return BM.copy_digimon_effect(card, BM.copy_target(card, 'atratusmon'), context, times)
+    end,
+    loc_vars = function(card) return {BM.get_card_slug(card) == 'volvemon' and BM.volvemon_route(card) == 'atratusmon' and 2 or 1} end,
+    preview_text = {'Copies the Digimon to the right'}
+}
+
+H.albatusmon = {
+    calculate = function(card, context)
+        local times = BM.get_card_slug(card) == 'volvemon' and BM.volvemon_route(card) == 'albatusmon' and 2 or 1
+        return BM.copy_digimon_effect(card, BM.copy_target(card, 'albatusmon'), context, times)
+    end,
+    loc_vars = function(card) return {BM.get_card_slug(card) == 'volvemon' and BM.volvemon_route(card) == 'albatusmon' and 2 or 1} end,
+    preview_text = {'Copies the leftmost Digimon'}
+}

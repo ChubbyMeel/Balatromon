@@ -147,6 +147,7 @@ function BM.echips(card, amount)
 end
 
 BM.joker_defs = BM.joker_defs or {}
+BM.family_variants = {gabumon_naked = 'gabumon', santa_agumon = 'agumon'}
 BM.shop_joker_keys = BM.shop_joker_keys or {}
 BM.last_sold_joker_key = BM.last_sold_joker_key or nil
 
@@ -2966,37 +2967,80 @@ function BM.joker_index(card)
     for i,c in ipairs(G.jokers.cards) do if c == card then return i end end
 end
 
+BM.kekomon_line = {kekkomon = true, gekkomon = true, snakemon = true, armalizamon = true, vipermon = true, monarchlizamon = true, heliosboamon = true, atratusmon = true, albatusmon = true, volvemon = true}
+
+function BM.kekomon_shop_allowed(slug)
+    if not BM.kekomon_line[slug] then return true end
+    for _, card in ipairs(G.jokers and G.jokers.cards or {}) do
+        if BM.get_card_slug(card) == 'kekomon' and not card.REMOVED and not card.getting_sliced then return true end
+    end
+    return false
+end
+
 function BM.copy_target(card, slug)
     if not G.jokers then return end
     local cards = G.jokers.cards
-    if slug == 'gekkomon' then
+    if slug == 'gekkomon' or slug == 'armalizamon' or slug == 'monarchlizamon' or slug == 'atratusmon' then
         local i = BM.joker_index(card)
-        return i and cards[i + 1]
+        local other = i and cards[i + 1]
+        return BM.is_digimon(other) and other or nil
+    elseif slug == 'snakemon' or slug == 'vipermon' or slug == 'heliosboamon' or slug == 'albatusmon' then
+        for _, other in ipairs(cards) do if BM.is_digimon(other) then return other end end
     elseif slug == 'troopmon' then
-        return cards[1]
+        for _, other in ipairs(cards) do if BM.is_d_brigade(other) then return other end end
     elseif slug == 'digitamamon' then
         return cards[#cards]
     end
 end
 
+local function copy_compatible(card, slug)
+    local other = BM.copy_target(card, slug)
+    return other and other ~= card and not other.debuff and not other.REMOVED and not other.getting_sliced
+        and other.config.center.blueprint_compat and (not BM.is_digimon(other) or BM.is_active_digimon(other))
+end
+
 function BM.copy_status(card, slug)
     if card.area ~= G.jokers then return end
-    local other = BM.copy_target(card, slug)
-    card.ability.blueprint_compat = other and other ~= card and not other.debuff
-        and other.config.center.blueprint_compat and not (BM.is_digimon(other)
-        and other.ability.extra.permanently_disabled) and 'compatible' or 'incompatible'
+    local compatible
+    if slug == 'volvemon' then
+        compatible = copy_compatible(card, 'albatusmon') or copy_compatible(card, 'atratusmon')
+    else
+        compatible = copy_compatible(card, slug)
+    end
+    card.ability.blueprint_compat = compatible and 'compatible' or 'incompatible'
+end
+
+local function copy_compat_text(data)
+    local compatible = copy_compatible(data.card, data.slug)
+    data.text = (data.label and data.label .. ': ' or '') .. localize(compatible and 'k_compatible' or 'k_incompatible')
+    return compatible and G.C.GREEN or G.C.RED
+end
+
+G.FUNCS.balatromon_copy_compat = function(e)
+    e.config.colour = copy_compat_text(e.config.ref_table)
+end
+
+local function copy_compat_badge(card, slug, label)
+    local data = {card = card, slug = slug, label = label}
+    local colour = copy_compat_text(data)
+    return {n = G.UIT.C, config = {ref_table = data, align = 'm', colour = colour, r = 0.05, padding = 0.06, func = 'balatromon_copy_compat'}, nodes = {
+        {n = G.UIT.T, config = {ref_table = data, ref_value = 'text', colour = G.C.UI.TEXT_LIGHT, scale = 0.32 * 0.8}}
+    }}
 end
 
 function BM.copy_ui(card, slug)
     if not card or not G.jokers or card.area ~= G.jokers then return end
     BM.copy_status(card, slug)
-    card.ability.blueprint_compat_ui = card.ability.blueprint_compat_ui or ''
-    card.ability.blueprint_compat_check = nil
-    return {{n = G.UIT.C, config = {align = 'bm', minh = 0.4}, nodes = {
-        {n = G.UIT.C, config = {ref_table = card, align = 'm', colour = G.C.JOKER_GREY, r = 0.05, padding = 0.06, func = 'blueprint_compat'}, nodes = {
-            {n = G.UIT.T, config = {ref_table = card.ability, ref_value = 'blueprint_compat_ui', colour = G.C.UI.TEXT_LIGHT, scale = 0.32 * 0.8}}
-        }}
-    }}}
+    local nodes
+    if slug == 'volvemon' then
+        nodes = {
+            {n = G.UIT.R, config = {align = 'cm'}, nodes = {copy_compat_badge(card, 'albatusmon', 'Left')}},
+            {n = G.UIT.R, config = {align = 'cm'}, nodes = {copy_compat_badge(card, 'atratusmon', 'Right')}}
+        }
+    else
+        nodes = {copy_compat_badge(card, slug)}
+    end
+    return {{n = G.UIT.C, config = {align = 'bm', minh = 0.4}, nodes = nodes}}
 end
 
 function BM.leftmost_digimon(exclude)

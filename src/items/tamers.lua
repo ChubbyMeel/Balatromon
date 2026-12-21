@@ -228,6 +228,7 @@ local function possible_fresh_roots(
 )
     slug =
         BM.slug(slug or '')
+    slug = BM.family_variants[slug] or slug
 
     local cache_key =
         include_x and 'x' or 'normal'

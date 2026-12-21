@@ -128,6 +128,9 @@ local function get_lineage(root)
     end
 
     walk(root)
+    for variant, original in pairs(BM.family_variants) do
+        if found[original] then found[variant] = true end
+    end
 
     lineage_cache[root] =
         found

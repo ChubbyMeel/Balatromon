@@ -2037,26 +2037,10 @@ local JOKER_RETRIGGER = {
 
 local BLUEPRINT = {}
 
-BLUEPRINT.gekkomon = function(card)
-    if not G.jokers then
-        return nil
-    end
-
-    for i, joker in ipairs(G.jokers.cards or {}) do
-        if joker == card then
-            return G.jokers.cards[i + 1]
-        end
-    end
-end
-
-BLUEPRINT.troopmon = function(card)
-    local first =
-        G.jokers
-        and G.jokers.cards
-        and G.jokers.cards[1]
-
-    if first ~= card then
-        return first
+for _, slug in ipairs({'troopmon', 'atratusmon', 'albatusmon'}) do
+    BLUEPRINT[slug] = function(card)
+        local target = BM.copy_target(card, slug)
+        if target ~= card then return target end
     end
 end
 

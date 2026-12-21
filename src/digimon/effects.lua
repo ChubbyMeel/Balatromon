@@ -1090,14 +1090,6 @@ H.wingdramon = function(card,context)
 end
 H.imperialdramon_dragon_mode = function(card,context) if context.repetition and context.cardarea==G.hand then return {repetitions=1} end end
 H.imperialdramon_fighter_mode = function(card,context) if context.repetition and context.cardarea==G.play then return {repetitions=2} end end
-H.gekkomon = function(card, context)
-    local other = BM.copy_target(card, 'gekkomon')
-    if other and other ~= card then return SMODS.blueprint_effect(card, other, context) end
-end
-H.troopmon = function(card, context)
-    local other = BM.copy_target(card, 'troopmon')
-    if other and other ~= card then return SMODS.blueprint_effect(card, other, context) end
-end
 H.digitamamon = function(card, context)
     local other = BM.copy_target(card, 'digitamamon')
     if context.retrigger_joker_check and other and other ~= card and context.other_card == other and not context.retrigger_joker then
