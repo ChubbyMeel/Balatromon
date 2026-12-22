@@ -644,67 +644,13 @@ local function mimi_effect(
     end
 end
 
-local RANDOM_ENHANCEMENTS = {
-    'm_bonus',
-    'm_mult',
-    'm_wild',
-    'm_glass',
-    'm_steel',
-    'm_stone',
-    'm_gold',
-    'm_lucky'
-}
-
-local function tk_effect(
-    card,
-    context
-)
-    if context.before
-    and context.main_eval
-    and not context.retrigger_joker
-    and (
-        G.GAME.current_round
-        .hands_left
-        or 0
-    ) == 0 then
-
-        local changed = false
-
-        for _, played in ipairs(
-            context.full_hand or {}
-        ) do
-            local enhancement =
-                BM.random_element(
-                    RANDOM_ENHANCEMENTS,
-                    'balatromon_tamer_tk_'
-                    .. tostring(
-                        played.sort_id
-                        or 0
-                    )
-                    .. '_'
-                    .. tostring(
-                        G.GAME.round_resets
-                        .ante
-                        or 0
-                    )
-                )
-
-            if enhancement then
-                BM.set_enhancement(
-                    played,
-                    enhancement
-                )
-
-                changed = true
-            end
-        end
-
-        if changed then
-            return {
-                message =
-                    'Enhanced!'
-            }
-        end
+local function tk_effect(card, context)
+    if not (context.mod_probability and G.GAME and G.GAME.current_round and context.trigger_obj and SMODS.is_playing_card(context.trigger_obj) and BM.has_enhancement(context.trigger_obj, 'm_lucky')) then return end
+    local id = tostring(context.identifier or ''):lower()
+    if not id:find('lucky', 1, true) then return end
+    local hands = G.GAME.current_round.hands_left
+    if hands == 0 and G.STATE == G.STATES.HAND_PLAYED or hands == 1 and not context.from_roll and G.STATE == G.STATES.SELECTING_HAND then
+        return {numerator = context.numerator * 2}
     end
 end
 
@@ -942,8 +888,8 @@ local TAMERS = {
         text = {
             {
                 'On the {C:attention}last hand{} of the round,',
-                'apply a random {C:attention}Enhancement{}',
-                'to every played card'
+                'double the probabilities of',
+                'all {C:attention}Lucky Cards{}'
             },
             {
                 '{C:inactive}Passive:{} Retrigger all Digimon',
