@@ -262,3 +262,73 @@ function()
         }
     }
 end
+
+local function end_screen_center(lost)
+    local pool = {}
+    if lost then
+        for _, slug in ipairs({'myotismon', 'piedmon'}) do
+            local center = G.P_CENTERS[BM.center_key(slug)]
+            if center then pool[#pool + 1] = center end
+        end
+    else
+        for slug, def in pairs(BM.joker_defs) do
+            if def.stage == 'Mega' then
+                local center = G.P_CENTERS[BM.center_key(slug)]
+                if center then pool[#pool + 1] = center end
+            end
+        end
+    end
+    if #pool > 0 then return pool[math.random(#pool)] end
+end
+
+local function end_screen_outcome(character)
+    if character.bm_end_outcome then return character.bm_end_outcome end
+    local overlay = G.OVERLAY_MENU
+    local spot = overlay and overlay:get_UIE_by_ID('jimbo_spot')
+    if spot and spot.config.object == character then
+        return G.STATE == G.STATES.GAME_OVER and 'loss' or 'win'
+    end
+end
+
+local function update_end_character(character)
+    local outcome = end_screen_outcome(character)
+    if not outcome then return end
+    local card = character.children and character.children.card
+    if not card or not card.children or not card.children.center then return end
+    if character.bm_end_selected ~= outcome then
+        local center = end_screen_center(outcome == 'loss')
+        if not center then return end
+        character.bm_end_center = center
+        character.bm_end_selected = outcome
+    end
+    local center = character.bm_end_center
+    if card.config.center ~= center then
+        card:set_ability(center)
+    end
+    local sprite = card.children.center
+    local atlas = G.ASSET_ATLAS[center.atlas]
+    if atlas and center.pos and (sprite ~= character.bm_end_sprite or sprite.atlas ~= atlas or not sprite.sprite_pos or sprite.sprite_pos.x ~= center.pos.x or sprite.sprite_pos.y ~= center.pos.y) then
+        sprite.atlas = atlas
+        sprite:set_sprite_pos(center.pos)
+        character.bm_end_sprite = sprite
+    end
+end
+
+local character_speech = Card_Character.add_speech_bubble
+function Card_Character:add_speech_bubble(text_key, align, loc_vars)
+    if type(text_key) == 'string' then
+        if text_key:match('^lq_') then
+            self.bm_end_outcome = 'loss'
+        elseif text_key:match('^wq_') then
+            self.bm_end_outcome = 'win'
+        end
+    end
+    update_end_character(self)
+    return character_speech(self, text_key, align, loc_vars)
+end
+
+local character_draw = Card_Character.draw
+function Card_Character:draw(...)
+    update_end_character(self)
+    return character_draw(self, ...)
+end
